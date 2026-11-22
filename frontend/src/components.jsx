@@ -1,0 +1,243 @@
+import React, { useState, useId } from "react";
+import { ExternalLink, Inbox } from "lucide-react";
+
+export const fmt = (v, n = 1) =>
+  v == null || !Number.isFinite(Number(v))
+    ? "—"
+    : Number(v).toLocaleString("ru-RU", { maximumFractionDigits: n });
+export const date = (v) =>
+  v ? String(v).slice(0, 10).split("-").reverse().join(".") : "—";
+export const link = (p, id) =>
+  "#/" + p + (id ? "/" + encodeURIComponent(id) : "");
+export function Source({ url, children = "Источник" }) {
+  return /^https?:\/\//.test(url || "") ? (
+    <a className="source" href={url} target="_blank" rel="noreferrer">
+      {children} <ExternalLink size={13} />
+    </a>
+  ) : null;
+}
+export function Empty({ children }) {
+  return (
+    <div className="empty">
+      <Inbox size={19} />
+      {children}
+    </div>
+  );
+}
+export function Panel({ title, sub, action, children, className = "" }) {
+  return (
+    <section className={"panel " + className}>
+      <header className="panelhead">
+        <div>
+          <h2>{title}</h2>
+          {sub && <small>{sub}</small>}
+        </div>
+        {action}
+      </header>
+      {children}
+    </section>
+  );
+}
+export function Stat({ title, value, note, icon: Icon, color = "mint" }) {
+  return (
+    <div className={"stat " + color}>
+      <div className="statlabel">
+        <span>{title}</span>
+        <Icon size={18} />
+      </div>
+      <strong>{value}</strong>
+      <small>{note}</small>
+    </div>
+  );
+}
+export const colors = [
+  "#48d5b3",
+  "#70a9eb",
+  "#ad9be1",
+  "#e8b270",
+  "#76b7c6",
+  "#de8f9e",
+];
+export function Chart({ series, unit = "%", height = 230 }) {
+  const [pos, setPos] = useState(null),
+    gid = useId().replace(/:/g, "");
+  const lines = series
+    .map((s) => ({
+      ...s,
+      points: s.points
+        .filter((p) => typeof p.v === "number" && Number.isFinite(p.v))
+        .sort((a, b) => a.d.localeCompare(b.d)),
+    }))
+    .filter((s) => s.points.length);
+  if (!lines.length) return <Empty>За этот период наблюдений нет.</Empty>;
+  const dates = [
+      ...new Set(lines.flatMap((s) => s.points.map((p) => p.d))),
+    ].sort(),
+    vals = lines.flatMap((s) => s.points.map((p) => p.v));
+  const lo = Math.min(...vals),
+    hi = Math.max(...vals),
+    pad = Math.max((hi - lo) * 0.1, 0.01);
+  const left = 45,
+    right = 706,
+    top = 18,
+    bottom = height - 34,
+    min = lo - pad,
+    max = hi + pad;
+  const first = Date.parse(dates[0]),
+    span = Date.parse(dates.at(-1)) - first;
+  const x = (d) =>
+      left + ((Date.parse(d) - first) / (span || 1)) * (right - left),
+    y = (v) => bottom - ((v - min) / (max - min)) * (bottom - top);
+  const active =
+    pos == null
+      ? null
+      : dates.reduce((a, b) =>
+          Math.abs(x(a) - pos) < Math.abs(x(b) - pos) ? a : b,
+        );
+  return (
+    <div className="chart" onMouseLeave={() => setPos(null)}>
+      <svg
+        role="img"
+        aria-label={"Динамика по датам, " + unit}
+        viewBox={`0 0 730 ${height}`}
+        onPointerMove={(e) => {
+          const r = e.currentTarget.getBoundingClientRect();
+          setPos(((e.clientX - r.left) / r.width) * 730);
+        }}
+      >
+        <defs>
+          <linearGradient id={gid} x2="0" y2="1">
+            <stop stopColor={lines[0].color || colors[0]} stopOpacity=".19" />
+            <stop offset="1" stopColor={colors[0]} stopOpacity="0" />
+          </linearGradient>
+        </defs>
+        {[0, 1, 2, 3, 4].map((i) => {
+          const v = min + ((max - min) * i) / 4;
+          return (
+            <g key={i}>
+              <line
+                x1={left}
+                x2={right}
+                y1={y(v)}
+                y2={y(v)}
+                stroke="#2b3942"
+                strokeDasharray="3 5"
+              />
+              <text x={left - 7} y={y(v) + 4} textAnchor="end">
+                {fmt(v, 1)}
+              </text>
+            </g>
+          );
+        })}
+        {lines.map((s, i) => {
+          const ps = s.points,
+            path = ps
+              .map((p, j) => (j ? "L" : "M") + x(p.d) + " " + y(p.v))
+              .join(" ");
+          return (
+            <g key={s.name}>
+              {i === 0 && (
+                <path
+                  d={
+                    path +
+                    " L" +
+                    x(ps.at(-1).d) +
+                    " " +
+                    bottom +
+                    " L" +
+                    x(ps[0].d) +
+                    " " +
+                    bottom +
+                    " Z"
+                  }
+                  fill={"url(#" + gid + ")"}
+                />
+              )}
+              <path
+                d={path}
+                stroke={s.color || colors[i]}
+                fill="none"
+                strokeWidth="2.6"
+              />
+              <circle
+                cx={x(ps.at(-1).d)}
+                cy={y(ps.at(-1).v)}
+                r="3.2"
+                fill={s.color || colors[i]}
+              />
+            </g>
+          );
+        })}
+        {[
+          ...new Set(
+            [0, 0.25, 0.5, 0.75, 1].map(
+              (i) => dates[Math.round(i * (dates.length - 1))],
+            ),
+          ),
+        ].map((d) => (
+          <text key={d} x={x(d)} y={height - 8} textAnchor="middle">
+            {date(d).slice(3)}
+          </text>
+        ))}
+        {active && (
+          <line
+            x1={x(active)}
+            x2={x(active)}
+            y1={top}
+            y2={bottom}
+            stroke="#97b1bc"
+            strokeDasharray="3 3"
+          />
+        )}
+      </svg>
+      {active && (
+        <div
+          className="tooltip"
+          style={{ left: Math.min(70, Math.max(5, (pos / 730) * 100)) + "%" }}
+        >
+          {date(active)}
+          {lines.map((s) => (
+            <div key={s.name}>
+              {s.name} · {fmt(s.points.find((p) => p.d === active)?.v, 2)}{" "}
+              {unit}
+            </div>
+          ))}
+        </div>
+      )}
+      <div className="legend">
+        {lines.map((s, i) => (
+          <span key={s.name}>
+            <i style={{ background: s.color || colors[i] }} />
+            {s.name}
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}
+export function Table({ heads, rows }) {
+  return rows.length ? (
+    <div className="tablewrap">
+      <table>
+        <thead>
+          <tr>
+            {heads.map((h, i) => (
+              <th key={i}>{h}</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r, i) => (
+            <tr key={i}>
+              {r.map((v, j) => (
+                <td key={j}>{v ?? "—"}</td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  ) : (
+    <Empty>Нет доступных записей.</Empty>
+  );
+}

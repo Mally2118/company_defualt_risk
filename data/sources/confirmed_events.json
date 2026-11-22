@@ -1,0 +1,29 @@
+[
+  {
+    "issuer_id": "5407249872", "issuer_name": "ООО «ОР»", "isin": "RU000A0JX8E6",
+    "date": "2022-01-20", "confirmed_on": "2022-02-03", "confirmed_published": "2022-02-03",
+    "source": "https://e-disclosure.ru/portal/event.aspx?EventId=qflgOTfwQUWg2KeBN7wpEg-B-B",
+    "corroboration": "https://sudact.ru/arbitral/doc/j3n1NaTyL31n/",
+    "description": "Эмитент не погасил остаток номинала БО-07. Даты начала просрочки и дефолта также установлены в деле А40-224519/2022."
+  },
+  {
+    "issuer_id": "5505207983", "issuer_name": "ООО «Калита»", "isin": "RU000A103UY6",
+    "date": "2022-04-11", "confirmed_on": "2022-04-26", "confirmed_published": "2022-04-28",
+    "source": "https://raexpert.ru/releases/2022/apr28c",
+    "onset_source": "https://www.e-disclosure.ru/portal/event.aspx?EventId=1fR8ykT2xU6NMAwBKihT-Aw-B-B",
+    "corroboration": "https://base.garant.ru/65775387/",
+    "description": "Просрочка шестого купона 001Р-03 перешла в дефолт. «Эксперт РА» 28 апреля подтвердило отсутствие выплаты по истечении льготного периода."
+  },
+  {
+    "issuer_id": "2462067684", "issuer_name": "ПАО УК «Голдман Групп»", "isin": "RU000A103FD1",
+    "date": "2023-11-13", "confirmed_on": "2023-11-28", "confirmed_published": "2023-11-28",
+    "source": "https://www.e-disclosure.ru/portal/event.aspx?EventId=U1Imo8awbEyfrGRlzGoU-Cw-B-B&q=",
+    "description": "ПВО зафиксировал пропуск 27-го купона 001Р-02 на 9,77 млн ₽. Десятый рабочий день истёк 27 ноября."
+  },
+  {
+    "issuer_id": "9724013480", "issuer_name": "ООО «КИВИ Финанс»", "isin": "RU000A107548",
+    "date": "2024-04-11", "confirmed_on": "2024-04-26", "confirmed_published": "2024-04-26",
+    "source": "https://lcpis.ru/upload/iblock/813/813c0638e87ff0318cdaeafeefa91ba6.pdf",
+    "description": "ПВО сообщил о дефолте по обязательству приобрести облигации 001Р-02 по оферте. Льготный срок истёк 25 апреля."
+  }
+]
