@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { Panel, Table, Empty, Source, Chart, date, fmt } from "./components";
+import { MarsFormula } from "./formula";
 import { predict } from "./models.js";
 import { labels } from "./labels";
 const targets = {
@@ -20,6 +21,7 @@ const names = {
   operating_cashflow: "Операционный денежный поток",
   market_price: "Медианная цена, % номинала",
   market_yield: "Медианная биржевая доходность, %",
+  market_volatility_6m: "Годовая волатильность по месячным ценам",
   market_volume: "Медианный объём, шт.",
   market_return_1m: "Изменение цены за месяц",
   market_return_3m: "Изменение цены за три месяца",
@@ -42,7 +44,11 @@ export function Passport({ db, row }) {
   const factors = p.factors.filter((x) => x.contribution !== 0).slice(0, 5);
   return (
     <details>
-      <summary>Паспорт оценки</summary>
+      <summary>Как получен результат?</summary>
+      <p>
+        Математика и подстановка{" "}
+        <MarsFormula model={model} prediction={p} title={targets[row.target]} />
+      </p>
       <dl>
         {Object.entries({
           Исход: targets[row.target],
@@ -50,8 +56,13 @@ export function Passport({ db, row }) {
           "Дата прогноза": date(row.date),
           "Конец горизонта": date(row.horizon),
           "Финансовый источник доступен с": date(row.report_date),
-          "Конец финансового периода":date(row.report_period),
-          "Возраст отчётности":row.report_age_days==null?'—':fmt(row.report_age_days)+' дней'+(row.report_age_days>730?' · старше двух лет':''),
+          "Конец финансового периода": date(row.report_period),
+          "Возраст отчётности":
+            row.report_age_days == null
+              ? "—"
+              : fmt(row.report_age_days) +
+                " дней" +
+                (row.report_age_days > 730 ? " · старше двух лет" : ""),
           Статус: row.validation,
           "Полнота признаков":
             used.filter((f) => row.features[f.name] != null).length +
@@ -125,6 +136,21 @@ export function History({ db, id }) {
           },
         ]}
       />
+      {id === "samolet" && (
+        <p>
+          В 2026 году в реестре отражены технические нарушения и отдельные даты
+          исполнения. Рост оценки режима «Д» осенью наблюдается после майского
+          эпизода. Шестимесячные окна осенних прогнозов ещё открыты на дату
+          снимка.
+        </p>
+      )}
+      {id === "eurotrans" && (
+        <p>
+          На зрелых срезах перед первым входом в режим «Д» оценки модели
+          остались ниже порога тревоги. Разверните таблицу, чтобы сопоставить
+          прогнозы с датами кредитных событий.
+        </p>
+      )}
       <details>
         <summary>
           Срезы, фактические исходы и признаки ({filtered.length})
@@ -157,54 +183,7 @@ export function History({ db, id }) {
     </Panel>
   );
 }
-function Curve({ points, title, xTitle, yTitle, diag = false }) {
-  if (!points?.length) return null;
-  const left = 50,
-    right = 394,
-    top = 14,
-    bottom = 172;
-  const x = (v) => left + (right - left) * v,
-    y = (v) => bottom - (bottom - top) * v;
-  return (
-    <Panel title={title} sub={yTitle + " / " + xTitle}>
-      <svg
-        className="curve"
-        viewBox="0 0 420 204"
-        role="img"
-        aria-label={title}
-      >
-        {[0, 0.25, 0.5, 0.75, 1].map((t) => (
-          <g key={t}>
-            <line x1={left} x2={right} y1={y(t)} y2={y(t)} stroke="#33414c" />
-            <text x={left - 7} y={y(t) + 4} textAnchor="end">
-              {fmt(t, 2)}
-            </text>
-            <text x={x(t)} y="193" textAnchor="middle">
-              {fmt(t, 2)}
-            </text>
-          </g>
-        ))}
-        {diag && (
-          <path
-            d={`M${left} ${bottom} L${right} ${top}`}
-            stroke="#748790"
-            strokeDasharray="4 4"
-          />
-        )}
-        <polyline
-          fill="none"
-          stroke="#53d7b3"
-          strokeWidth="2.4"
-          points={points.map(([a, b]) => x(a) + "," + y(b)).join(" ")}
-        />
-        {points.length < 10 &&
-          points.map(([a, b], i) => (
-            <circle key={i} cx={x(a)} cy={y(b)} r="3" fill="#53d7b3" />
-          ))}
-      </svg>
-    </Panel>
-  );
-}
+const Curve = React.lazy(() => import("./curve"));
 export function Results({ db }) {
   const r = db.research,
     exps = r.experiments || [];
@@ -293,7 +272,35 @@ export function Results({ db }) {
           с событием ограничивает сравнение.
         </p>
       </Panel>
-      {r.pairedMars?.length>0&&<Panel title="Вклад рыночных признаков" sub="Оценки A и B на одинаковых строках теста"><Table heads={['Исход','Строк','Эмитентов','ROC-AUC A','ROC-AUC B','AP A','AP B','Brier A','Brier B']} rows={r.pairedMars.map(v=>[targets[v.target],v.n,v.issuers,...['roc_auc','pr_auc','brier'].flatMap(k=>[fmt(v.A[k],3),fmt(v.B[k],3)])])}/></Panel>}
+      {r.pairedMars?.length > 0 && (
+        <Panel
+          title="Вклад рыночных признаков"
+          sub="Оценки A и B на одинаковых строках теста"
+        >
+          <Table
+            heads={[
+              "Исход",
+              "Строк",
+              "Эмитентов",
+              "ROC-AUC A",
+              "ROC-AUC B",
+              "AP A",
+              "AP B",
+              "Brier A",
+              "Brier B",
+            ]}
+            rows={r.pairedMars.map((v) => [
+              targets[v.target],
+              v.n,
+              v.issuers,
+              ...["roc_auc", "pr_auc", "brier"].flatMap((k) => [
+                fmt(v.A[k], 3),
+                fmt(v.B[k], 3),
+              ]),
+            ])}
+          />
+        </Panel>
+      )}
       <Panel title="Диагностика эксперимента">
         <select
           aria-label="Выберите эксперимент"
@@ -362,31 +369,33 @@ export function Results({ db }) {
         )}
       </Panel>
       {m && (
-        <div className="split">
-          <Curve
-            points={m.roc}
-            title="ROC-кривая"
-            xTitle="Доля ложных тревог"
-            yTitle="Полнота"
-            diag
-          />
-          <Curve
-            points={m.pr}
-            title="Точность и полнота"
-            xTitle="Полнота"
-            yTitle="Точность"
-          />
-          <Curve
-            points={m.calibration}
-            title="Калибровка на тесте"
-            xTitle="Средняя оценка"
-            yTitle="Частота события"
-            diag
-          />
-        </div>
+        <React.Suspense fallback={<p>Загрузка графиков…</p>}>
+          <div className="split">
+            <Curve
+              points={m.roc}
+              title="ROC-кривая"
+              xTitle="Доля ложных тревог"
+              yTitle="Полнота"
+              diag
+            />
+            <Curve
+              points={m.pr}
+              title="Точность и полнота"
+              xTitle="Полнота"
+              yTitle="Точность"
+            />
+            <Curve
+              points={m.calibration}
+              title="Калибровка на тесте"
+              xTitle="Средняя оценка"
+              yTitle="Частота события"
+              diag
+            />
+          </div>
+        </React.Suspense>
       )}
       <div className="split">
-        <Panel title="MARS">
+        <Panel title="MARS" action={<MarsFormula />}>
           <p>
             Прямой проход выбирает пары адаптивных сплайнов. Обратное удаление
             сокращает базис. Логистическая модель и отдельная калибровка

@@ -145,6 +145,13 @@ export function Overview({ db }) {
       return colors[i] + " " + start + "% " + pct + "%";
     })
     .join(",");
+  const validPD = db.issuers
+    .filter((i) => !db.defaultIds.has(i.id))
+    .map((i) => db.latest(i.id))
+    .filter((r) => r?.pd != null && r.date === db.retrieved.slice(0, 10));
+  const meanPD = validPD.length
+    ? (validPD.reduce((sum, r) => sum + r.pd, 0) * 100) / validPD.length
+    : null;
   const quality = db.research.experiments?.find(
     (e) => e.target === "board" && e.variant === "B",
   )?.metrics;
@@ -177,13 +184,13 @@ export function Overview({ db }) {
         />
         <Stat
           icon={ChartNoAxesCombined}
-          title="Горизонт прогноза"
-          value={
-            <>
-              6 <em>мес.</em>
-            </>
+          title="Средняя PD · 6 месяцев"
+          value={meanPD == null ? "—" : fmt(meanPD, 2) + "%"}
+          note={
+            meanPD == null
+              ? "Недостаточно данных"
+              : validPD.length + " эмитентов на дату снимка"
           }
-          note="На уровне эмитента"
           color="purple"
         />
       </div>

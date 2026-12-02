@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { UploadCloud, Download } from "lucide-react";
 import { featureName } from "./research";
+import { AltmanFormula, MarsFormula } from "./formula";
 import { RatioName } from "./financial";
 import { altman, ratios, predict } from "./models.js";
 import { Panel, Table, fmt, date } from "./components";
@@ -206,6 +207,7 @@ export function Upload({ db }) {
       issuer: issuer || null,
       proxy,
       proxy_model: proxyModel?.version,
+      proxy_variant: proxyModel?.variant,
       market_features: observedFeatures,
       market_sources: observed?.sources || [],
       altman: altman(report, meta.kind),
@@ -409,7 +411,13 @@ export function Upload({ db }) {
           }
         >
           <p className="kv">
-            MARS · PD 6М
+            <span>
+              MARS · PD 6М{" "}
+              <MarsFormula
+                model={db.research.models?.A}
+                prediction={result.prediction}
+              />
+            </span>
             <b>
               {result.prediction.pd == null
                 ? result.prediction.reason
@@ -417,7 +425,13 @@ export function Upload({ db }) {
             </b>
           </p>
           <p className="kv">
-            Вероятность входа в режим «Д» за 6М
+            <span>
+              Вероятность входа в режим «Д» за 6М{" "}
+              <MarsFormula
+                model={db.research.proxyModels?.[result.proxy_variant]}
+                prediction={result.proxy}
+              />
+            </span>
             <b>
               {result.proxy.pd == null
                 ? result.proxy.reason
@@ -425,7 +439,10 @@ export function Upload({ db }) {
             </b>
           </p>
           <p className="kv">
-            Альтман {result.altman.version}
+            <span>
+              Альтман {result.altman.version}{" "}
+              <AltmanFormula score={result.altman} kind={result.report.kind} />
+            </span>
             <b>
               {fmt(result.altman.score, 3)} · {result.altman.zone}
             </b>
@@ -464,7 +481,12 @@ export function Upload({ db }) {
           <Table
             heads={["Коэффициент", "Значение"]}
             rows={Object.entries(result.features).map(([k, v]) => [
-              <RatioName name={k} label={labels[k] || k} />,
+              <RatioName
+                name={k}
+                label={labels[k] || k}
+                report={result.report}
+                value={v}
+              />,
               v == null ? "Нет исходных данных или неприменим" : fmt(v, 3),
             ])}
           />

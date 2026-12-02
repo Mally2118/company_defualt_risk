@@ -7,17 +7,37 @@ import { fileURLToPath } from "node:url";
 import * as XLSX from "xlsx";
 
 // Exercise a Pages-style repository subpath without an application server.
-const root=fileURLToPath(new URL("./dist",import.meta.url));
-const prefix="/bondrisk-test/";
-const mime={".html":"text/html",".js":"application/javascript",".mjs":"application/javascript",".css":"text/css",".json":"application/json"};
-const server=createServer(async(req,res)=>{
- const url=new URL(req.url,"http://localhost");
- const file=resolve(root,decodeURIComponent(url.pathname.slice(prefix.length))||"index.html");
- if(!url.pathname.startsWith(prefix)||!file.startsWith(root+sep)){res.writeHead(404).end();return}
- try{const bytes=await readFile(file);res.writeHead(200,{"Content-Type":mime[extname(file)]||"application/octet-stream"}).end(bytes)}
- catch{res.writeHead(404).end()}
+const root = fileURLToPath(new URL("./dist", import.meta.url));
+const prefix = "/bondrisk-test/";
+const mime = {
+  ".html": "text/html",
+  ".js": "application/javascript",
+  ".mjs": "application/javascript",
+  ".css": "text/css",
+  ".json": "application/json",
+};
+const server = createServer(async (req, res) => {
+  const url = new URL(req.url, "http://localhost");
+  const file = resolve(
+    root,
+    decodeURIComponent(url.pathname.slice(prefix.length)) || "index.html",
+  );
+  if (!url.pathname.startsWith(prefix) || !file.startsWith(root + sep)) {
+    res.writeHead(404).end();
+    return;
+  }
+  try {
+    const bytes = await readFile(file);
+    res
+      .writeHead(200, {
+        "Content-Type": mime[extname(file)] || "application/octet-stream",
+      })
+      .end(bytes);
+  } catch {
+    res.writeHead(404).end();
+  }
 });
-await new Promise(done=>server.listen(0,"127.0.0.1",done));
+await new Promise((done) => server.listen(0, "127.0.0.1", done));
 const browser = await chromium.launch({
   executablePath: process.env.BROWSER_PATH,
   channel: process.env.BROWSER_PATH ? undefined : "msedge",
@@ -29,7 +49,9 @@ try {
   });
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
-  const base = process.env.TEST_URL || "http://127.0.0.1:"+server.address().port+prefix;
+  const base =
+    process.env.TEST_URL ||
+    "http://127.0.0.1:" + server.address().port + prefix;
   await page.goto(base);
   await page.getByText("Данные загружены", { exact: true }).waitFor();
   await page.getByRole("heading", { name: "Структура выборки" }).waitFor();
@@ -105,6 +127,21 @@ try {
   await page.getByRole("button", { name: "Подтвердить и рассчитать" }).click();
   await page.getByRole("heading", { name: "Результат анализа" }).waitFor();
   assert.ok((await page.locator("article").innerText()).includes("3,403"));
+  await page
+    .getByRole("button", { name: "Формула: Текущая ликвидность", exact: true })
+    .click();
+  const formula = page.getByRole("dialog", {
+    name: "Текущая ликвидность",
+    exact: true,
+  });
+  await formula.waitFor();
+  await formula.locator(".katex").nth(1).waitFor();
+  assert.equal(await formula.locator(".katex").count(), 2);
+  assert.match(await formula.innerText(), /50/);
+  assert.match(await formula.innerText(), /25/);
+  assert.equal(await formula.locator("p strong").innerText(), "2");
+  await page.keyboard.press("Escape");
+  assert.ok(!(await formula.isVisible()));
   await page.goto(base + "#/calculator");
   await page.getByLabel("Добавить облигацию").selectOption({ index: 1 });
   await page.getByLabel("Сценарная PD при отсутствии прогноза, %").fill("5");
@@ -113,6 +150,18 @@ try {
       .replace(/\s/g, "")
       .includes("30000"),
   );
+  await page
+    .getByRole("button", {
+      name: "Формула: Ожидаемый убыток портфеля",
+      exact: true,
+    })
+    .click();
+  await page
+    .getByRole("dialog", { name: "Ожидаемый убыток портфеля", exact: true })
+    .waitFor();
+  await page
+    .getByRole("button", { name: "Закрыть формулу", exact: true })
+    .click();
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(base + "#/overview");
   await page.getByRole("button", { name: "Открыть навигацию" }).click();
@@ -126,8 +175,12 @@ try {
   );
   assert.deepEqual(errors, []);
   console.log(
-    "Проверены маршруты, PDF, CSV, XLSX, коэффициенты, калькулятор и мобильная навигация.",
+    "Проверены маршруты, PDF, CSV, XLSX, коэффициенты, формулы, калькулятор и мобильная навигация.",
   );
 } finally {
-  try{await browser.close()}finally{server.close()}
+  try {
+    await browser.close();
+  } finally {
+    server.close();
+  }
 }

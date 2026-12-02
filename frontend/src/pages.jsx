@@ -11,7 +11,8 @@ import {
   Source,
 } from "./components";
 import { MarketChart, EventTable } from "./overview";
-import { altman, ratios } from "./models.js";
+import { Formula, AltmanFormula, texNum } from "./formula";
+import { ratioDefinitions, altman, ratios } from "./models.js";
 import { FinHistory, TradingStats, RatioName } from "./financial";
 import { Passport, History, featureName } from "./research";
 
@@ -33,7 +34,7 @@ const pd = (db, id) =>
 export function Catalog({ db }) {
   const [search, setSearch] = useState(""),
     [sector, setSector] = useState(""),
-    [status,setStatus]=useState("all"),
+    [status, setStatus] = useState("all"),
     [order, setOrder] = useState("name"),
     [selected, setSelected] = useState([]),
     [limit, setLimit] = useState(25);
@@ -44,14 +45,20 @@ export function Catalog({ db }) {
           .toLowerCase()
           .replaceAll("ё", "е")
           .includes(search.toLowerCase().replaceAll("ё", "е")) &&
-        (!sector || sector === i.sector) && (status==='all'||status==='default'&&db.defaultIds.has(i.id)||status==='board'&&db.proxy(i.id)?.pd!=null||status==='unrated'&&!ratings(db,i.id).some(r=>r.rating)),
+        (!sector || sector === i.sector) &&
+        (status === "all" ||
+          (status === "default" && db.defaultIds.has(i.id)) ||
+          (status === "board" && db.proxy(i.id)?.pd != null) ||
+          (status === "unrated" && !ratings(db, i.id).some((r) => r.rating))),
     )
     .sort((a, b) =>
       order === "issues"
         ? details(db, b.id).length - details(db, a.id).length
         : order === "risk"
           ? (db.latest(b.id)?.pd ?? -1) - (db.latest(a.id)?.pd ?? -1)
-          : order==="board"?(db.proxy(b.id)?.pd??-1)-(db.proxy(a.id)?.pd??-1):a.name.localeCompare(b.name, "ru"),
+          : order === "board"
+            ? (db.proxy(b.id)?.pd ?? -1) - (db.proxy(a.id)?.pd ?? -1)
+            : a.name.localeCompare(b.name, "ru"),
     );
   const head = [
     "Компания",
@@ -113,7 +120,16 @@ export function Catalog({ db }) {
               <option key={s}>{s}</option>
             ))}
           </select>
-          <select aria-label="Фильтр данных" value={status} onChange={e=>setStatus(e.target.value)}><option value="all">Все статусы</option><option value="default">Есть дефолт в реестре</option><option value="board">Есть оценка режима «Д»</option><option value="unrated">Без записей рейтинга</option></select>
+          <select
+            aria-label="Фильтр данных"
+            value={status}
+            onChange={(e) => setStatus(e.target.value)}
+          >
+            <option value="all">Все статусы</option>
+            <option value="default">Есть дефолт в реестре</option>
+            <option value="board">Есть оценка режима «Д»</option>
+            <option value="unrated">Без записей рейтинга</option>
+          </select>
           <select
             aria-label="Сортировка"
             value={order}
@@ -121,7 +137,8 @@ export function Catalog({ db }) {
           >
             <option value="name">По названию</option>
             <option value="issues">По числу выпусков</option>
-            <option value="risk">По PD эмитента</option><option value="board">По вероятности режима «Д»</option>
+            <option value="risk">По PD эмитента</option>
+            <option value="board">По вероятности режима «Д»</option>
           </select>
         </div>
         <Table
@@ -209,8 +226,17 @@ export function Bonds({ db, isin }) {
               "Оборот за сессию, в валюте торгов": fmt(q?.turnover, 2),
               "Рыночное наблюдение": date(q?.date),
               "Цена, % от номинала": fmt(q?.price, 2),
-              "Доходность по данным биржи, %": fmt(q?.yield, 2),
-              "Доходность к оферте, %": fmt(q?.offer_yield, 2),
+              "Доходность по данным биржи, %": (
+                <>
+                  {fmt(q?.yield, 2)} <YieldFormula issue={i} quote={q} />
+                </>
+              ),
+              "Доходность к оферте, %": (
+                <>
+                  {fmt(q?.offer_yield, 2)}{" "}
+                  <YieldFormula issue={i} quote={q} offer />
+                </>
+              ),
               Оферта: date(i.offer),
               "Следующий купон": date(i.next_coupon),
               "Торговый статус": i.status,
@@ -340,7 +366,9 @@ export function Issuer({ db, id }) {
           </dd>
           <dt>Публичная доступность источника</dt>
           <dd>{date(latest?.published)}</dd>
-          <dt>Оценка Альтмана</dt>
+          <dt>
+            Оценка Альтмана <AltmanFormula score={a} kind={kind} />
+          </dt>
           <dd>
             {a?.score != null
               ? fmt(a.score, 3) + " · " + a.zone
@@ -397,13 +425,23 @@ export function Issuer({ db, id }) {
             </p>
             <dl>
               {Object.entries({ ...latest, ...ratios(latest) })
-                .filter(([k, v]) => Number.isFinite(v))
+                .filter(
+                  ([k, v]) =>
+                    Number.isFinite(v) ||
+                    Object.hasOwn(ratioDefinitions, k) ||
+                    k === "fcf",
+                )
                 .map(([k, v]) => (
                   <React.Fragment key={k}>
                     <dt>
-                      <RatioName name={k} label={featureName(k)} />
+                      <RatioName
+                        name={k}
+                        label={featureName(k)}
+                        report={latest}
+                        value={v}
+                      />
                     </dt>
-                    <dd>{fmt(v, 3)}</dd>
+                    <dd>{v == null ? "Недостаточно данных" : fmt(v, 3)}</dd>
                   </React.Fragment>
                 ))}
             </dl>
@@ -641,17 +679,24 @@ export function CalculatorPage({ db }) {
     risk !== "" &&
     risk >= 0 &&
     risk <= 100 &&
-    Number.isInteger(Number(months)) && months > 0 && months <= (9999-Number(db.retrieved.slice(0,4)))*12 &&
+    Number.isInteger(Number(months)) &&
+    months > 0 &&
+    months <= (9999 - Number(db.retrieved.slice(0, 4))) * 12 &&
     (scenario === "" || (scenario >= 0 && scenario <= 100));
-  const endDate=new Date(db.retrieved.slice(0,10)+'T00:00:00Z');
-  const anchorDay=endDate.getUTCDate();endDate.setUTCDate(1);
-  endDate.setUTCMonth(endDate.getUTCMonth()+(valid?Number(months):0));
-  const lastDay=new Date(Date.UTC(endDate.getUTCFullYear(),endDate.getUTCMonth()+1,0)).getUTCDate();
-  endDate.setUTCDate(Math.min(anchorDay,lastDay));
-  const end=endDate.toISOString().slice(0,10);
+  const endDate = new Date(db.retrieved.slice(0, 10) + "T00:00:00Z");
+  const anchorDay = endDate.getUTCDate();
+  endDate.setUTCDate(1);
+  endDate.setUTCMonth(endDate.getUTCMonth() + (valid ? Number(months) : 0));
+  const lastDay = new Date(
+    Date.UTC(endDate.getUTCFullYear(), endDate.getUTCMonth() + 1, 0),
+  ).getUTCDate();
+  endDate.setUTCDate(Math.min(anchorDay, lastDay));
+  const end = endDate.toISOString().slice(0, 10);
   const rows = selected.map((i) => {
     const issuerPd =
-        Number(months) === 6 && db.latest(i.issuer_id)?.date===db.retrieved.slice(0,10) && !db.defaultIds.has(i.issuer_id)
+        Number(months) === 6 &&
+        db.latest(i.issuer_id)?.date === db.retrieved.slice(0, 10) &&
+        !db.defaultIds.has(i.issuer_id)
           ? db.latest(i.issuer_id)?.pd
           : null,
       p = issuerPd ?? (scenario !== "" ? Number(scenario) / 100 : null),
@@ -661,7 +706,17 @@ export function CalculatorPage({ db }) {
           : capital /
             numIssuers /
             selected.filter((b) => b.issuer_id === i.issuer_id).length,
-      reason=db.defaultIds.has(i.issuer_id)?'Есть подтверждённый дефолт':i.status==='Архив биржи'?'Архивный выпуск':!i.maturity?'Нет даты погашения':i.maturity<end?'Погашение до конца горизонта':p==null?'Нет PD':null,
+      reason = db.defaultIds.has(i.issuer_id)
+        ? "Есть подтверждённый дефолт"
+        : i.status === "Архив биржи"
+          ? "Архивный выпуск"
+          : !i.maturity
+            ? "Нет даты погашения"
+            : i.maturity < end
+              ? "Погашение до конца горизонта"
+              : p == null
+                ? "Нет PD"
+                : null,
       ok = !reason && p * 100 <= Number(risk);
     return {
       i,
@@ -747,7 +802,44 @@ export function CalculatorPage({ db }) {
                 fmt(r.ok ? r.ead : 0),
                 r.p == null ? "Нет данных" : fmt(100 * r.p, 2) + "%",
                 r.ok ? r.source : r.reason || "Выше лимита PD",
-                fmt(r.loss),
+                <>
+                  {fmt(r.loss)}{" "}
+                  <Formula
+                    title={"Ожидаемый кредитный убыток · " + r.i.name}
+                    tex={"EL=PD\\cdot LGD\\cdot EAD"}
+                    variables={[
+                      [
+                        "PD",
+                        "Вероятность дефолта на выбранном горизонте",
+                        r.p == null ? null : fmt(r.p * 100, 2) + "%",
+                      ],
+                      [
+                        "LGD",
+                        "Сценарная доля потери при дефолте",
+                        fmt(+lgd, 2) + "%",
+                      ],
+                      [
+                        "EAD",
+                        "Кредитная экспозиция",
+                        r.ok ? fmt(r.ead, 2) + " ₽" : null,
+                      ],
+                    ]}
+                    substitution={
+                      r.loss == null
+                        ? null
+                        : "EL=" +
+                          texNum(r.p) +
+                          "\\cdot" +
+                          texNum(lgd / 100) +
+                          "\\cdot" +
+                          texNum(r.ead) +
+                          "\\approx" +
+                          texNum(r.loss)
+                    }
+                    result={r.loss == null ? null : fmt(r.loss, 2) + " ₽"}
+                    meaning="Средний кредитный убыток при заданных предположениях. PD для сценария задаётся на выбранный горизонт."
+                  />
+                </>,
                 <button
                   onClick={() => setIds(ids.filter((id) => id !== r.i.isin))}
                 >
@@ -756,7 +848,38 @@ export function CalculatorPage({ db }) {
               ])}
             />
             <p className="kv">
-              Денежный остаток{" "}
+              <span>
+                Денежный остаток{" "}
+                <Formula
+                  title="Денежный остаток"
+                  tex={"C_{cash}=C-\\sum_i EAD_i"}
+                  variables={[
+                    ["C", "Начальный капитал", fmt(+capital, 2) + " ₽"],
+                    [
+                      "Σ EAD",
+                      "Размещённый капитал",
+                      fmt(
+                        rows.reduce((a, r) => a + (r.ok ? r.ead : 0), 0),
+                        2,
+                      ) + " ₽",
+                    ],
+                  ]}
+                  substitution={
+                    "C_{cash}=" +
+                    texNum(+capital) +
+                    "-" +
+                    texNum(rows.reduce((a, r) => a + (r.ok ? r.ead : 0), 0))
+                  }
+                  result={
+                    fmt(
+                      capital -
+                        rows.reduce((a, r) => a + (r.ok ? r.ead : 0), 0),
+                      2,
+                    ) + " ₽"
+                  }
+                  meaning="Капитал, оставшийся после распределения по подходящим выпускам."
+                />
+              </span>{" "}
               <b>
                 {fmt(
                   capital - rows.reduce((a, r) => a + (r.ok ? r.ead : 0), 0),
@@ -765,12 +888,71 @@ export function CalculatorPage({ db }) {
               </b>
             </p>
             <p className="kv">
-              Сценарный ожидаемый убыток{" "}
+              <span>
+                Сценарный ожидаемый убыток{" "}
+                <Formula
+                  title="Ожидаемый убыток портфеля"
+                  tex={"EL_{port}=\\sum_i PD_i\\,LGD_i\\,EAD_i"}
+                  variables={[
+                    [
+                      "i",
+                      "Выпуск, прошедший заданные ограничения",
+                      rows.filter((r) => r.ok).length,
+                    ],
+                  ]}
+                  substitution={
+                    rows.some((r) => r.ok)
+                      ? "EL_{port}=" +
+                        rows
+                          .filter((r) => r.ok)
+                          .map((r) => texNum(r.loss))
+                          .join("+")
+                      : null
+                  }
+                  result={
+                    fmt(
+                      rows.reduce((a, r) => a + (r.loss || 0), 0),
+                      2,
+                    ) + " ₽"
+                  }
+                  meaning="Сумма ожидаемых убытков. Она не характеризует вероятность общего убытка или корреляцию между эмитентами."
+                />
+              </span>{" "}
               <b>{fmt(rows.reduce((a, r) => a + (r.loss || 0), 0))} ₽</b>
             </p>
           </>
         )}
-        {valid&&rows.length>0&&<details><summary>Сравнить ограничения по риску</summary><Table heads={['Лимит PD','Вложено, ₽','Остаток, ₽','Ожидаемый убыток, ₽']} rows={[...new Set([Number(risk)/2,Number(risk),100])].map(limit=>{const eligible=rows.filter(r=>!r.reason&&r.p*100<=limit),amount=eligible.reduce((a,r)=>a+r.ead,0),loss=eligible.reduce((a,r)=>a+r.ead*r.p*lgd/100,0);return [fmt(limit,2)+'%',fmt(amount),fmt(capital-amount),fmt(loss)]})}/></details>}
+        {valid && rows.length > 0 && (
+          <details>
+            <summary>Сравнить ограничения по риску</summary>
+            <Table
+              heads={[
+                "Лимит PD",
+                "Вложено, ₽",
+                "Остаток, ₽",
+                "Ожидаемый убыток, ₽",
+              ]}
+              rows={[...new Set([Number(risk) / 2, Number(risk), 100])].map(
+                (limit) => {
+                  const eligible = rows.filter(
+                      (r) => !r.reason && r.p * 100 <= limit,
+                    ),
+                    amount = eligible.reduce((a, r) => a + r.ead, 0),
+                    loss = eligible.reduce(
+                      (a, r) => a + (r.ead * r.p * lgd) / 100,
+                      0,
+                    );
+                  return [
+                    fmt(limit, 2) + "%",
+                    fmt(amount),
+                    fmt(capital - amount),
+                    fmt(loss),
+                  ];
+                },
+              )}
+            />
+          </details>
+        )}
         <small>
           Сценарная PD задаётся на выбранный горизонт. Суммы вне лимита или без
           оценки остаются в деньгах. Купоны, лоты и комиссии в расчёт кредитного
@@ -778,5 +960,28 @@ export function CalculatorPage({ db }) {
         </small>
       </Panel>
     </>
+  );
+}
+function YieldFormula({ issue, quote, offer = false }) {
+  const value = offer ? quote?.offer_yield : quote?.yield;
+  return (
+    <Formula
+      title={offer ? "Доходность к оферте" : "Биржевая доходность"}
+      wide
+      tex={"P_{dirty}=\\sum_{k=1}^{N}\\frac{CF_k}{(1+y)^{\\tau_k}}"}
+      variables={[
+        ["Pdirty", "Цена с накопленным купонным доходом"],
+        ["CFₖ", "Купоны, амортизация и оставшийся номинал или цена выкупа"],
+        ["τₖ", "Время до выплаты"],
+        [
+          "y",
+          "Годовая доходность из ISS",
+          value == null ? null : fmt(value, 2) + "% · " + date(quote.date),
+        ],
+        ["T", "Дата события", date(offer ? issue.offer : issue.maturity)],
+      ]}
+      result={value == null ? null : fmt(value, 2) + "% годовых по данным ISS"}
+      meaning="Формула описывает принцип дисконтирования. В карточке используется опубликованное значение биржи. Для точной подстановки нужны денежные потоки, НКД и соответствующая дата расчёта на момент котировки. Тип биржевой доходности зависит от условий выпуска."
+    />
   );
 }

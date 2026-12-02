@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { Chart, Table, fmt, date, Empty } from "./components";
+import { Formula, RatioFormula, texNum } from "./formula";
 import { ratios } from "./models.js";
 
 export const formulas = {
@@ -23,15 +24,15 @@ export const formulas = {
   ocf_debt: "Годовой операционный денежный поток / долг",
   fcf: "Операционный денежный поток − капитальные затраты",
 };
-export function RatioName({ name, label }) {
+export function RatioName({ name, label, report, value }) {
   return (
-    <span
-      tabIndex={0}
-      title={formulas[name]}
-      className={formulas[name] ? "defined" : ""}
-    >
-      {label}
-    </span>
+    <RatioFormula
+      name={name}
+      label={label}
+      report={report}
+      value={value}
+      meaning={formulas[name]}
+    />
   );
 }
 const frequency = {
@@ -65,7 +66,19 @@ export function FinHistory({ rows }) {
   const matching = rows.filter((r) => group(r) === basis),
     points = matching
       .map((r) => ({ d: r.period, v: r[field] ?? ratios(r)[field] }))
-      .filter((r) => r.v != null);
+      .filter((r) => r.v != null)
+      .sort((a, b) => a.d.localeCompare(b.d));
+  const current = points.at(-1),
+    previous =
+      current &&
+      points.find(
+        (p) =>
+          Number(p.d.slice(0, 4)) === Number(current.d.slice(0, 4)) - 1 &&
+          p.d.slice(4) === current.d.slice(4),
+      );
+  const yoy = previous?.v
+    ? ((current.v - previous.v) / Math.abs(previous.v)) * 100
+    : null;
   return (
     <>
       <div className="filters">
@@ -90,6 +103,42 @@ export function FinHistory({ rows }) {
           ))}
         </select>
       </div>
+      <p className="kv">
+        <span>
+          Изменение за год{" "}
+          <Formula
+            title={"Изменение за год · " + metrics[field]}
+            tex={"R=100\\frac{X_t-X_{t-12}}{|X_{t-12}|}"}
+            variables={[
+              [
+                "Xₜ",
+                "Последний отчётный период",
+                current ? fmt(current.v, 3) + " · " + date(current.d) : null,
+              ],
+              [
+                "Xₜ₋₁₂",
+                "Сопоставимый период год назад",
+                previous ? fmt(previous.v, 3) + " · " + date(previous.d) : null,
+              ],
+            ]}
+            substitution={
+              yoy == null
+                ? null
+                : "R=100\\frac{" +
+                  texNum(current.v) +
+                  "-(" +
+                  texNum(previous.v) +
+                  ")}{|" +
+                  texNum(previous.v) +
+                  "|}\\approx" +
+                  texNum(yoy)
+            }
+            result={yoy == null ? null : fmt(yoy, 2) + "%"}
+            meaning="Изменение относительно модуля значения за год до среза. Сопоставляются только одинаковые стандарт, периметр и длительность периода."
+          />
+        </span>
+        <b>{yoy == null ? "—" : fmt(yoy, 2) + "%"}</b>
+      </p>
       <Chart
         unit={field === "net_debt_ebitda" ? "×" : matching[0]?.unit}
         series={[{ name: metrics[field], points }]}
@@ -110,7 +159,7 @@ export function TradingStats({ quotes = [] }) {
         (q) => Date.parse(q.date) <= t && Date.parse(q.date) >= t - 7 * day,
       )
       .at(-1);
-    return prev ? (last.price / prev.price - 1) * 100 : null;
+    return prev ? { prev, result: (last.price / prev.price - 1) * 100 } : {};
   }
   const recent = valid.filter((q) => Date.parse(q.date) >= end - 90 * day),
     returns = [];
@@ -139,10 +188,41 @@ export function TradingStats({ quotes = [] }) {
         rows={[
           [
             date(last.date),
-            ...[30, 90, 180].map((n) =>
-              change(n) == null ? "—" : fmt(change(n), 2) + "%",
-            ),
-            vol == null ? "—" : fmt(vol, 2) + "%",
+            ...[30, 90, 180].map((n) => (
+              <PriceChange key={n} days={n} value={change(n)} last={last} />
+            )),
+            <>
+              {vol == null ? "—" : fmt(vol, 2) + "%"}{" "}
+              <Formula
+                title="Волатильность цены"
+                tex={
+                  "\\sigma=100\\sqrt{252\\frac{\\sum_i(r_i-\\bar r)^2}{n-1}},\\quad r_i=\\ln(P_i/P_{i-1})"
+                }
+                variables={[
+                  ["P", "Цена закрытия"],
+                  ["n", "Число допустимых пар", returns.length],
+                  [
+                    "r̄",
+                    "Среднее изменение",
+                    returns.length ? fmt(mean, 6) : null,
+                  ],
+                ]}
+                substitution={
+                  vol == null
+                    ? null
+                    : "\\sigma=100\\sqrt{252\\cdot\\frac{" +
+                      texNum(
+                        returns.reduce((sum, r) => sum + (r - mean) ** 2, 0),
+                      ) +
+                      "}{" +
+                      (returns.length - 1) +
+                      "}}\\approx" +
+                      texNum(vol)
+                }
+                result={vol == null ? null : fmt(vol, 2) + "% годовых"}
+                meaning="Мера разброса изменений цены. Для расчёта нужны минимум 40 пар закрытий за 90 дней."
+              />
+            </>,
           ],
         ]}
       />
@@ -151,6 +231,41 @@ export function TradingStats({ quotes = [] }) {
         логарифмических изменений по соседним сессиям, минимум 40 пар, множитель
         √252. Перерывы более четырёх календарных дней исключены.
       </small>
+    </>
+  );
+}
+function PriceChange({ days, value: { prev, result }, last }) {
+  return (
+    <>
+      {result == null ? "—" : fmt(result, 2) + "%"}{" "}
+      <Formula
+        title={"Изменение цены за " + days + " дней"}
+        tex={"R=100\\left(\\frac{P_t}{P_0}-1\\right)"}
+        variables={[
+          [
+            "Pₜ",
+            "Цена последнего закрытия",
+            fmt(last.price, 2) + "% · " + date(last.date),
+          ],
+          [
+            "P₀",
+            "Цена закрытия в начале окна",
+            prev ? fmt(prev.price, 2) + "% · " + date(prev.date) : null,
+          ],
+        ]}
+        substitution={
+          prev
+            ? "R=100\\left(\\frac{" +
+              texNum(last.price) +
+              "}{" +
+              texNum(prev.price) +
+              "}-1\\right)\\approx" +
+              texNum(result)
+            : null
+        }
+        result={result == null ? null : fmt(result, 2) + "%"}
+        meaning="Процентное изменение цены без купонных выплат. Начальная цена берётся на границе окна или не более чем на семь дней раньше."
+      />
     </>
   );
 }

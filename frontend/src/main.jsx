@@ -25,6 +25,7 @@ import { Catalog, Issuer, Bonds, Method, CalculatorPage } from "./pages";
 import { Results } from "./research";
 import { Upload } from "./upload";
 import { date, link, Panel } from "./components";
+import "tailwindcss/utilities.css";
 import "./style.css";
 
 const nav = [
