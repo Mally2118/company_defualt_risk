@@ -74,12 +74,19 @@ def session(board, day):
 def build(previous_url=None, reuse=False):
     target = OUT.with_name("market-update.json")
     market = json.loads(OUT.with_name("market.json").read_text(encoding="utf8"))
-    previous = get(previous_url, allow_missing=True) if previous_url else None
-    if previous is None and target.exists():
-        previous = json.loads(target.read_text(encoding="utf8"))
-    previous = previous or {"quotes":[]}
-    if not isinstance(previous.get("quotes"),list):
-        raise ValueError("Неполный предыдущий снимок")
+    remote = get(previous_url, allow_missing=True) if previous_url else None
+    local = json.loads(target.read_text(encoding="utf8")) if target.exists() else None
+    backups = [snapshot for snapshot in (local, remote) if snapshot is not None]
+    saved = {}
+    for snapshot in backups:
+        if not isinstance(snapshot.get("quotes"),list):
+            raise ValueError("Неполный предыдущий снимок")
+        for r in snapshot["quotes"]:
+            saved[r["isin"],r["board"],r["date"]] = r
+    previous = {
+        "retrieved": max((s["retrieved"] for s in backups if s.get("retrieved")),default=None),
+        "quotes": list(saved.values()),
+    }
     if reuse:
         target.write_text(json.dumps(previous,ensure_ascii=False,allow_nan=False),encoding="utf8")
         return
@@ -106,14 +113,14 @@ def build(previous_url=None, reuse=False):
     if not quotes:
         raise ValueError("ISS не вернула ни одного закрытия каталога")
     if len(quotes)==len(previous["quotes"]) and newest==max(r["date"] for r in quotes.values()):
-        print("Новых наблюдений нет. Сохранён предыдущий снимок.")
+        print("No new sessions. Previous closing observations retained.")
         if target.exists() and previous_url is None:
             return
     snapshot={"retrieved":datetime.now(timezone.utc).isoformat(),"quotes":[quotes[k] for k in sorted(quotes)]}
     temp=target.with_suffix(".tmp")
     temp.write_text(json.dumps(snapshot,ensure_ascii=False,allow_nan=False,separators=(",",":")),encoding="utf8")
     temp.replace(target)
-    print(f"Закрытия: {len(quotes)}. Последняя сессия: {max(r['date'] for r in quotes.values())}.")
+    print(f"ISS observations: {len(quotes)}. Last session: {max(r['date'] for r in quotes.values())}.")
 
 
 if __name__=="__main__":

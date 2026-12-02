@@ -14,10 +14,12 @@ def main():
                                 for k in ("market","evidence","research")]
     ids={i["id"] for i in market["issuers"]}
     issues={i["isin"] for i in market["issues"]}
-    quotes={q["isin"] for q in market["quotes"] if q["price"] is not None}
+    overlay_path=PUBLIC/"market-update.json"
+    overlay=json.loads(overlay_path.read_text(encoding="utf8")) if overlay_path.exists() else {"quotes":[]}
+    quotes={q["isin"] for q in market["quotes"]+overlay["quotes"] if q["price"] is not None}
     rated={r["issuer_id"] for r in evidence["ratings"] if r.get("rating")}
     rows=[r for r in evidence["reports"] if r["issuer_id"] in ids]
-    reports=[r for r in rows if r["standard"] in ("МСФО","РСБУ")]
+    reports=[r for r in rows if r["standard"]=="МСФО" or r["standard"].startswith("РСБУ")]
     scope={(r["issuer_id"],r["period"]) for r in reports}
     confirmed=[e for e in evidence["events"] if e["type"]=="confirmed"]
     cohorts={t:{p["issuer_id"] for p in research["predictions"] if p["target"]==t and p["pd"] is not None}
