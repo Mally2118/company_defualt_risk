@@ -604,59 +604,8 @@ export function Issuer({ db, id }) {
             </select>
           </label>
         )}
-        <Table
-          heads={[
-            "Период",
-            "Доступен с",
-            "Стандарт",
-            "Активы",
-            "Обязательства",
-            "Капитал",
-            "Выручка",
-            "Прибыль",
-            "EBITDA",
-            "Опер. поток",
-            "Инвест. поток",
-            "Фин. поток",
-            "Долг / EBITDA",
-            "Единица",
-            "Источник",
-          ]}
-          rows={comparable.map((r) => [
-            date(r.period),
-            date(r.published),
-            r.standard + (r.scope === "group" ? " · группа" : " · юрлицо"),
-            fmt(r.assets),
-            fmt(r.liabilities),
-            fmt(r.equity),
-            fmt(r.revenue),
-            fmt(r.profit),
-            fmt(r.ebitda),
-            fmt(r.ocf),
-            fmt(r.investing_cf),
-            fmt(r.financing_cf),
-            <>
-              {fmt(ratios(r).debt_ebitda, 3)}{" "}
-              <RatioName
-                name="debt_ebitda"
-                label=""
-                report={r}
-                value={ratios(r).debt_ebitda}
-              />
-            </>,
-            r.unit || "—",
-            <>
-              <Source url={r.source} />
-              {r.derivation && (
-                <Source url={r.derivation.prior.source}>
-                  Предыдущий накопительный отчёт
-                </Source>
-              )}
-            </>,
-          ])}
-        />
         {latest && (
-          <details>
+          <details open>
             <summary>Показатели и коэффициенты выбранного отчёта</summary>
             <p>
               {latest.verification}.{" "}
@@ -727,6 +676,57 @@ export function Issuer({ db, id }) {
             </dl>
           </details>
         )}
+        <Table
+          heads={[
+            "Период",
+            "Доступен с",
+            "Стандарт",
+            "Активы",
+            "Обязательства",
+            "Капитал",
+            "Выручка",
+            "Прибыль",
+            "EBITDA",
+            "Опер. поток",
+            "Инвест. поток",
+            "Фин. поток",
+            "Долг / EBITDA",
+            "Единица",
+            "Источник",
+          ]}
+          rows={comparable.map((r) => [
+            date(r.period),
+            date(r.published),
+            r.standard + (r.scope === "group" ? " · группа" : " · юрлицо"),
+            fmt(r.assets),
+            fmt(r.liabilities),
+            fmt(r.equity),
+            fmt(r.revenue),
+            fmt(r.profit),
+            fmt(r.ebitda),
+            fmt(r.ocf),
+            fmt(r.investing_cf),
+            fmt(r.financing_cf),
+            <>
+              {fmt(ratios(r).debt_ebitda, 3)}{" "}
+              <RatioName
+                name="debt_ebitda"
+                label=""
+                report={r}
+                value={ratios(r).debt_ebitda}
+              />
+            </>,
+            r.unit || "—",
+            <>
+              <Source url={r.source} />
+              {r.derivation && (
+                <Source url={r.derivation.prior.source}>
+                  Предыдущий накопительный отчёт
+                </Source>
+              )}
+            </>,
+          ])}
+        />
         <FinHistory rows={rs} selected={latest} />
       </Panel>
       <Panel title="История рейтингов">

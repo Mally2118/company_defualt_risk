@@ -18,7 +18,11 @@ import {
   Table,
   Empty,
   colors,
+  Source,
 } from "./components";
+import { RatioFormula } from "./formula";
+import { ratios } from "./models";
+
 export function download(name, content, type) {
   const a = document.createElement("a"),
     url = URL.createObjectURL(new Blob([content], { type }));
@@ -194,6 +198,7 @@ export function Overview({ db }) {
           color="purple"
         />
       </div>
+      <FinancialPreview db={db} />
       <div className="dashgrid">
         <MarketChart db={db} />
         <Panel title="Структура выборки" sub="По отраслям эмитентов">
@@ -292,5 +297,92 @@ export function EventTable({ db, events }) {
         </a>,
       ])}
     />
+  );
+}
+function FinancialPreview({ db }) {
+  const [issuer, setIssuer] = useState("samolet");
+  const featured = [
+    "samolet",
+    "baltic",
+    "lsr",
+    "jetlend",
+    "etalon",
+    "eurotrans",
+  ];
+  const reports = db.reports
+    .filter((r) => r.issuer_id === issuer && Number.isFinite(r.assets))
+    .sort(
+      (a, b) =>
+        b.period.localeCompare(a.period) ||
+        b.published.localeCompare(a.published),
+    );
+  const report = reports[0];
+  const values = ratios(report);
+  const fields = [
+    ["equity_assets", "Капитал / активы"],
+    ["current_ratio", "Текущая ликвидность"],
+    ["liabilities_assets", "Обязательства / активы"],
+  ];
+  return (
+    <Panel
+      title="Финансовые показатели и формулы"
+      action={
+        <a className="btn" href={link("issuer", issuer)}>
+          Все показатели эмитента
+        </a>
+      }
+    >
+      <div className="filters">
+        <select
+          aria-label="Эмитент для финансовых показателей"
+          value={issuer}
+          onChange={(event) => setIssuer(event.target.value)}
+        >
+          {featured
+            .filter((id) => db.byId.has(id))
+            .map((id) => (
+              <option key={id} value={id}>
+                {db.byId.get(id).name}
+              </option>
+            ))}
+        </select>
+        {report && (
+          <small>
+            {date(report.period)} · {report.standard} ·{" "}
+            {report.scope === "group" ? "группа" : "юрлицо"} · {report.unit}
+          </small>
+        )}
+        {report && <Source url={report.source}>Отчётность</Source>}
+      </div>
+      {report ? (
+        <Table
+          heads={[
+            "Активы",
+            "Собственный капитал",
+            ...fields.map(([name, label]) => (
+              <RatioFormula
+                name={name}
+                label={label}
+                report={report}
+                value={values[name]}
+              />
+            )),
+          ]}
+          rows={[
+            [
+              fmt(report.assets, 2),
+              fmt(report.equity, 2),
+              ...fields.map(([name]) =>
+                values[name] == null
+                  ? "Недостаточно данных"
+                  : fmt(values[name], 4),
+              ),
+            ],
+          ]}
+        />
+      ) : (
+        <Empty>В снимке нет раскрытого баланса эмитента.</Empty>
+      )}
+    </Panel>
   );
 }

@@ -56,6 +56,15 @@ try {
   await page.getByText("Данные загружены", { exact: true }).waitFor();
   await page.getByRole("heading", { name: "Структура выборки" }).waitFor();
   assert.ok(await page.locator(".chart svg path").count());
+  await page
+    .getByRole("button", { name: "Формула: Капитал / активы", exact: true })
+    .click();
+  const preview = page.getByRole("dialog", {
+    name: "Капитал / активы",
+    exact: true,
+  });
+  await preview.locator(".katex").nth(1).waitFor();
+  await page.keyboard.press("Escape");
   const routes = [
     "catalog",
     "issuer/samolet",
@@ -80,7 +89,7 @@ try {
     .locator("option")
     .filter({ hasText: /30\.09\.2026.*расчёт отдельного квартала/s });
   await period.selectOption(await quarterOption.getAttribute("value"));
-  await page.getByText("Показатели и коэффициенты выбранного отчёта").click();
+  await page.getByText("Показатели и коэффициенты выбранного отчёта").waitFor();
   await page
     .getByRole("button", {
       name: "Формула: Чистая прибыль · отдельный квартал",
