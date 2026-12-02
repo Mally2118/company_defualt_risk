@@ -807,3 +807,8 @@ footer {
 }
 .formula-wrap{display:inline-flex;vertical-align:middle;margin-left:.25em}.formula-trigger{padding:0;width:1.55rem;height:1.55rem;border-radius:50%;color:var(--mint);border-color:#3a685d;font-weight:650;font-size:.8rem;flex-shrink:0}.formula-dialog{padding:0;border:1px solid #3b505c;border-radius:14px;background:var(--card);color:#e8eff2;width:min(460px,calc(100vw - 28px));max-height:85dvh;overflow:auto;box-shadow:0 20px 85px #0009}.formula-wide{width:min(650px,calc(100vw - 28px))}.formula-dialog::backdrop{background:#071016ad}.formula-card{padding:19px}.formula-card header{display:flex;align-items:center;justify-content:space-between;gap:12px}.formula-card h2{margin:0;font-size:1.09rem}.formula-card header button{font-size:1.2rem;padding:3px 11px}.formula-card dl{grid-template-columns:58px 1fr}.formula-math{padding:0 10px;overflow:auto;background:#101b22;border-radius:7px;margin:12px 0}.formula-card p{overflow-wrap:anywhere}.formula-dialog[open]{animation:formula-in .14s ease-out}@keyframes formula-in{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}@media(prefers-reduced-motion:reduce){.formula-dialog[open]{animation:none}}
 
+.credit-heading { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
+.credit-badge { white-space: normal; font-size: .9rem; }
+.credit-badge.mint { color: #68ddba; }
+.credit-factors { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: .75rem 1.5rem; }
+.credit-factors li { margin: .35rem 0; }

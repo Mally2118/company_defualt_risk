@@ -13,8 +13,8 @@ import {
   Source,
 } from "./components";
 import { MarketChart, EventTable } from "./overview";
-import { Formula, AltmanFormula, texNum } from "./formula";
-import { ratioDefinitions, altman, ratios } from "./models.js";
+import { Formula, texNum } from "./formula";
+import { ratioDefinitions, ratios } from "./models.js";
 import {
   FinancialCompare,
   FinHistory,
@@ -22,6 +22,7 @@ import {
   RatioName,
 } from "./financial";
 import { Passport, History, featureName } from "./research";
+import { CreditBadge, CreditDiagnosis } from "./creditDiagnosis";
 
 const details = (db, id) => db.issues.filter((b) => b.issuer_id === id);
 const ratings = (db, id) =>
@@ -52,7 +53,7 @@ export function Catalog({ db }) {
   const [search, setSearch] = useState(""),
     [sector, setSector] = useState(""),
     [status, setStatus] = useState("all"),
-    [order, setOrder] = useState("name"),
+    [order, setOrder] = useState("risk"),
     [selected, setSelected] = useState([]),
     [limit, setLimit] = useState(25);
   const companies = db.issuers
@@ -72,7 +73,9 @@ export function Catalog({ db }) {
       order === "issues"
         ? details(db, b.id).length - details(db, a.id).length
         : order === "risk"
-          ? (db.latest(b.id)?.pd ?? -1) - (db.latest(a.id)?.pd ?? -1)
+          ? db.diagnostics.get(b.id).tier - db.diagnostics.get(a.id).tier
+            || (db.diagnostics.get(b.id).score ?? -1) - (db.diagnostics.get(a.id).score ?? -1)
+            || a.name.localeCompare(b.name, "ru")
           : order === "board"
             ? (db.proxy(b.id)?.pd ?? -1) - (db.proxy(a.id)?.pd ?? -1)
             : a.name.localeCompare(b.name, "ru"),
@@ -80,38 +83,34 @@ export function Catalog({ db }) {
   const head = [
     "Компания",
     "Отрасль",
-    "Последняя запись рейтинга",
+    "Кредитное состояние",
+    "Баллы / 100",
+    "Ключевые признаки",
+    "Покрытие",
     "Юридическая PD 6М",
-    "Режим «Д», 6М · последний срез",
-    "Изменение PD",
-    "Выпуски",
-    "Дата данных",
+    "Режим «Д», 6М · MARS",
+    "Альтман",
+    "Дата анализа",
   ];
   const line = (i) => {
-    const r = ratings(db, i.id)[0],
-      issues = details(db, i.id),
-      dates = [
-        r?.date,
-        reports(db, i.id)[0]?.published,
-        ...issues.map((b) => db.q.get(b.isin)?.at(-1)?.date),
-      ]
-        .filter(Boolean)
-        .sort();
+    const diagnosis = db.diagnostics.get(i.id);
+    const altman = diagnosis.altman;
+    const signals = diagnosis.negatives.length ? diagnosis.negatives : diagnosis.positives;
     return [
       <a href={link("issuer", i.id)}>{i.name}</a>,
       i.sector,
-      r?.rating || r?.status,
+      <CreditBadge diagnosis={diagnosis} />,
+      diagnosis.score,
+      <small>{signals.slice(0,2).map((f) => f.text).join(" · ") || (diagnosis.score === null ? diagnosis.gaps[0] : "—")}</small>,
+      diagnosis.coverage,
       db.latest(i.id) && !db.defaultIds.has(i.id) ? (
         <>{pd(db, i.id)} · {date(db.latest(i.id).date)} <Passport db={db} row={db.latest(i.id)} /></>
       ) : pd(db, i.id),
       db.proxy(i.id)?.pd != null
         ? fmt(100 * db.proxy(i.id).pd, 2) + "% · " + date(db.proxy(i.id).date)
         : "—",
-      db.latest(i.id)?.change == null
-        ? "—"
-        : fmt(db.latest(i.id).change * 100, 2) + " п.п.",
-      issues.length,
-      date(dates.at(-1)),
+      altman ? fmt(altman.score,3)+" · "+altman.version+" · "+altman.zone : "—",
+      date(diagnosis.t),
     ];
   };
   return (
@@ -156,7 +155,7 @@ export function Catalog({ db }) {
           >
             <option value="name">По названию</option>
             <option value="issues">По числу выпусков</option>
-            <option value="risk">По PD эмитента</option>
+            <option value="risk">По кредитному состоянию</option>
             <option value="board">По вероятности режима «Д»</option>
           </select>
         </div>
@@ -265,6 +264,7 @@ export function Bonds({ db, isin }) {
         : null;
     return (
       <>
+        <CreditDiagnosis diagnosis={db.diagnostics.get(i.issuer_id)} issuerName={db.byId.get(i.issuer_id)?.name} />
         <Panel
           title={i.name}
           sub={isin}
@@ -283,6 +283,7 @@ export function Bonds({ db, isin }) {
                 date(db.marketRetrieved || db.retrieved)}{" "}
             {live && " · " + new Date(live.retrieved).toLocaleString("ru-RU")}
           </p>
+          {live && <p>Котировки выпуска обновлены отдельно. Диагноз эмитента рассчитан по общему срезу выпусков.</p>}
           {live && (
             <details>
               <summary>Торговые режимы ISS</summary>
@@ -531,11 +532,6 @@ export function Issuer({ db, id }) {
       .filter((e) => e.issuer_id === id)
       .sort((a, b) => b.date.localeCompare(a.date)),
     latest = rs[reportIndex],
-    kind =
-      latest?.kind ||
-      i.altman_kind ||
-      (/банк|финанс|лизинг|финтех/i.test(i.sector) ? "financial" : "unknown"),
-    a = latest && altman(latest, kind),
     prediction = db.latest(id);
   const comparable = rs.filter((r) =>
     ["frequency", "standard", "scope", "unit"].every(
@@ -544,6 +540,7 @@ export function Issuer({ db, id }) {
   );
   return (
     <>
+      <CreditDiagnosis diagnosis={db.diagnostics.get(id)} issuerName={i.name} />
       <Panel
         title={i.name}
         sub={[
@@ -559,7 +556,7 @@ export function Issuer({ db, id }) {
         )}
         <Source url={i.source}>Карточка источника</Source>
         <dl>
-          <dt>Прогноз MARS · 6 месяцев</dt>
+          <dt>Юридическая PD · 6 месяцев</dt>
           <dd>{pd(db, id)}</dd>
           <dt>Последнее рейтинговое действие</dt>
           <dd>
@@ -584,15 +581,6 @@ export function Issuer({ db, id }) {
           </dd>
           <dt>Публичная доступность источника</dt>
           <dd>{date(latest?.published)}</dd>
-          <dt>
-            Оценка Альтмана{" "}
-            <AltmanFormula score={a} kind={kind} source={latest?.source} />
-          </dt>
-          <dd>
-            {a?.score != null
-              ? fmt(a.score, 3) + " · " + a.zone
-              : "Недостаточно данных или метод неприменим"}
-          </dd>
         </dl>
         {prediction?.pd != null && <Passport row={prediction} db={db} />}
       </Panel>

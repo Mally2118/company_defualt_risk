@@ -1,5 +1,6 @@
 """Append confirmed ISS closing observations to the separate Pages market overlay."""
 import argparse
+import csv
 import gzip
 import json
 import time
@@ -10,6 +11,7 @@ from ml.collect_evidence import OUT, ROOT
 from ml.moex_transport import open_source
 
 BASE = "https://iss.moex.com/iss/history/engines/stock/markets/bonds/boards"
+YIELDS = "https://iss.moex.com/iss/history/engines/stock/markets/bonds/yields.json"
 BOARDS = ("TQCB", "TQRD")
 FIELDS = dict(price="CLOSE", yield_="YIELDCLOSE", volume="VOLUME",
               offer_yield="YIELDTOOFFER", duration_days="DURATION", zspread="ZSPREAD",
@@ -70,8 +72,43 @@ def session(board, day):
         if not batch:
             raise ValueError("Пропущена страница ISS")
 
+def seed_monthly(market, saved):
+    """Keep enough published monthly closes to evaluate 30/90-day moves in the catalogue."""
+    symbols={i["isin"] for i in market["issues"]}
+    since=(date.fromisoformat(market["retrieved"][:10])-timedelta(days=180)).isoformat()
+    with gzip.open(ROOT/"data/processed/market_months.csv.gz","rt",encoding="utf8") as stream:
+        for row in csv.DictReader(stream):
+            isin,day=row["isin"],row["date"]
+            if isin not in symbols or day < since or not row["price"]:
+                continue
+            data={k:float(row[k]) for k in ("price","yield","volume","numtrades","turnover","zspread") if row.get(k)}
+            saved.setdefault((isin,"TQCB",day),dict(**data,isin=isin,date=day,board="TQCB",
+                             source=f"{BASE}/TQCB/securities.json?date={day}",monthly=True))
 
-def build(previous_url=None, reuse=False):
+def enrich_spreads(saved):
+    day=max(row["date"] for row in saved.values())
+    eligible={row["isin"]:row for row in saved.values() if row["date"]==day and row["board"]=="TQCB"}
+    matched=0
+    for offset in range(0,10000,100):
+        query=urlencode({"date":day,"from":day,"till":day,"start":offset,"iss.meta":"off",
+                         "history_yields.columns":"TRADEDATE,SECID,BOARDID,PRICE,GSPREADBP"})
+        url=f"{YIELDS}?{query}"
+        batch=table(get(url),"history_yields")
+        for item in batch:
+            row=eligible.get(item["SECID"])
+            price,spread=item.get("PRICE"),item.get("GSPREADBP")
+            if (row and item["TRADEDATE"]==day and item["BOARDID"]=="TQCB" and price is not None
+                    and spread is not None and abs(price-row["price"])<=0.01):
+                row.update(ofz_spread_bp=spread,spread_source=url)
+                matched+=1
+        if len(batch)<100:
+            break
+        time.sleep(0.1)
+    if not matched:
+        raise ValueError(f"ISS не вернула сопоставимые спреды GSPREADBP за {day}")
+    print(f"Спреды GSPREADBP на {day}: {matched}")
+
+def build(previous_url=None, reuse=False, spreads=False):
     target = OUT.with_name("market-update.json")
     market = json.loads(OUT.with_name("market.json").read_text(encoding="utf8"))
     remote = get(previous_url, allow_missing=True) if previous_url else None
@@ -82,7 +119,13 @@ def build(previous_url=None, reuse=False):
         if not isinstance(snapshot.get("quotes"),list):
             raise ValueError("Неполный предыдущий снимок")
         for r in snapshot["quotes"]:
-            saved[r["isin"],r["board"],r["date"]] = r
+            key=r["isin"],r["board"],r["date"]
+            old=saved.get(key)
+            if old is None or not r.get("monthly"):
+                saved[key] = {**(old or {}),**r} if old and old["price"]==r["price"] else r
+    seed_monthly(market,saved)
+    if spreads:
+        enrich_spreads(saved)
     previous = {
         "retrieved": max((s["retrieved"] for s in backups if s.get("retrieved")),default=None),
         "quotes": list(saved.values()),
@@ -109,7 +152,9 @@ def build(previous_url=None, reuse=False):
                 key=(quote["isin"],board,quote["date"])
                 old=quotes.get(key)
                 if old is None or quote["session"]==3 or old.get("session")!=3:
-                    quotes[key]={k:(old or {}).get(k) if v is None else v for k,v in quote.items()}
+                    same_price=old and old.get("price")==quote["price"]
+                    overlap={k:(old or {}).get(k) if v is None else v for k,v in quote.items()}
+                    quotes[key]={**(old if same_price else {}),**overlap}
     if not quotes:
         raise ValueError("ISS не вернула ни одного закрытия каталога")
     if len(quotes)==len(previous["quotes"]) and newest==max(r["date"] for r in quotes.values()):
@@ -127,5 +172,6 @@ if __name__=="__main__":
     parser=argparse.ArgumentParser()
     parser.add_argument("--previous-url")
     parser.add_argument("--reuse",action="store_true")
+    parser.add_argument("--enrich-spreads",action="store_true")
     args=parser.parse_args()
-    build(args.previous_url,args.reuse)
+    build(args.previous_url,args.reuse,args.enrich_spreads)

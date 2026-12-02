@@ -97,9 +97,9 @@ function App() {
   const views = db && {
     overview: <Overview db={db} />,
     catalog: <Catalog db={db} />,
-    issuer: <Issuer db={db} id={id} />,
+    issuer: <Issuer key={id} db={db} id={id} />,
     bonds: <Bonds db={db} />,
-    issue: <Bonds db={db} isin={id} />,
+    issue: <Bonds key={id} db={db} isin={id} />,
     upload: <Upload db={db} />,
     calculator: <CalculatorPage db={db} />,
     method: <Method db={db} />,

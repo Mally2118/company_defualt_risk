@@ -1,3 +1,5 @@
+import { catalogDiagnostics } from "./creditAssessment.js";
+
 interface Issuer {
   id: string;
   name: string;
@@ -82,10 +84,11 @@ export async function loadSnapshot() {
     )
       merged.set(key, { ...q, prepared: true });
   }
-  return {
-    ...prepared({ ...m, quotes: [...merged.values()] }, e, r),
-    marketRetrieved: overlay?.retrieved || m.retrieved,
-  };
+  const db = prepared({ ...m, quotes: [...merged.values()] }, e, r);
+  const analysisDate = [m.retrieved, e.retrieved, ...[...db.q.values()].map((quotes) => quotes.at(-1)?.date)]
+    .filter((d): d is string => !!d).map((d) => d.slice(0, 10)).sort().at(-1)!;
+  return { ...db, marketRetrieved: overlay?.retrieved || m.retrieved,
+    diagnostics: catalogDiagnostics(db.issuers, db.issues, db.q, e, analysisDate) };
 }
 function prepared(m: Market, e: Evidence, r: Research) {
   const db = { ...m, ...e, research: r },
