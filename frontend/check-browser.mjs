@@ -73,6 +73,122 @@ try {
     await page.locator("article .panel").first().waitFor();
     assert.ok(await page.locator("article h2").count(), route);
   }
+
+  await page.goto(base + "#/issuer/etalon");
+  const period = page.getByLabel("Отчёт для коэффициентов и Альтмана");
+  const quarterOption = period
+    .locator("option")
+    .filter({ hasText: /30\.09\.2026.*расчёт отдельного квартала/s });
+  await period.selectOption(await quarterOption.getAttribute("value"));
+  await page.getByText("Показатели и коэффициенты выбранного отчёта").click();
+  await page
+    .getByRole("button", {
+      name: "Формула: Чистая прибыль · отдельный квартал",
+      exact: true,
+    })
+    .click();
+  const quarter = page.getByRole("dialog", {
+    name: "Чистая прибыль · отдельный квартал",
+    exact: true,
+  });
+  await quarter.locator(".katex").nth(1).waitFor();
+  assert.match(
+    (await quarter.locator("p strong").innerText()).replace(/\s/g, ""),
+    /2194,847/,
+  );
+  await page.keyboard.press("Escape");
+
+  await page.goto(base + "#/issue/RU000A100QA0");
+  if (process.env.TEST_LIVE_ISS) {
+    await page.getByRole("button", { name: "Обновить из MOEX ISS" }).click();
+    await page
+      .getByText("Ответ ISS получен", { exact: false })
+      .waitFor({ timeout: 45000 });
+  } else {
+    let calls = 0;
+    await page.route("https://iss.moex.com/**", async (route) => {
+      calls++;
+      const url = new URL(route.request().url()),
+        ymd = new Date().toISOString().slice(0, 10);
+      let body;
+      if (url.pathname.includes("/history/")) {
+        const start = Number(url.searchParams.get("start"));
+        body = {
+          history: {
+            columns: [
+              "TRADEDATE",
+              "NUMTRADES",
+              "CLOSE",
+              "COUPONPERCENT",
+              "FACEVALUE",
+              "TRADINGSESSION",
+            ],
+            data: [[ymd, 12, start ? 81 : 80, 16, 1000, start ? 3 : 2]],
+          },
+          "history.cursor": {
+            columns: ["INDEX", "TOTAL", "PAGESIZE"],
+            data: [[start, 2, 1]],
+          },
+        };
+      } else {
+        body = {
+          description: {
+            columns: ["name", "value"],
+            data: [["ISIN", "RU000A100QA0"]],
+          },
+          boards: {
+            columns: [
+              "boardid",
+              "title",
+              "engine",
+              "market",
+              "history_till",
+              "is_traded",
+            ],
+            data: [["TQCB", "Тестовый режим", "stock", "bonds", ymd, 1]],
+          },
+        };
+      }
+      await route.fulfill({
+        json: body,
+        headers: { "access-control-allow-origin": "*" },
+      });
+    });
+    const refresh = page.getByRole("button", { name: "Обновить из MOEX ISS" });
+    await refresh.click();
+    await page.getByText("Ответ ISS получен", { exact: false }).waitFor();
+    assert.equal(calls, 3);
+    await refresh.click();
+    await page.getByText("Ответ ISS получен", { exact: false }).waitFor();
+    assert.equal(calls, 3);
+    await page
+      .getByRole("button", {
+        name: "Формула: Текущая купонная доходность",
+        exact: true,
+      })
+      .click();
+    const cy = page.getByRole("dialog", {
+      name: "Текущая купонная доходность",
+      exact: true,
+    });
+    await cy.locator(".katex").nth(1).waitFor();
+    assert.match(await cy.locator("p strong").innerText(), /19,75%/);
+    await page.keyboard.press("Escape");
+    await page.unroute("https://iss.moex.com/**");
+  }
+  await page.goto(base + "#/issuer/samolet");
+  await page
+    .getByRole("button", { name: "Как получен результат?", exact: true })
+    .first()
+    .click();
+  const detail = page.getByRole("dialog", {
+    name: "Вход в режим «Д»",
+    exact: true,
+  });
+  await detail.locator(".katex").nth(1).waitFor();
+  await detail.getByText("Границы отсечения", { exact: true }).waitFor();
+  await page.keyboard.press("Escape");
+  await page.goto(base + "#/upload");
   const doc = await browser.newPage();
   await doc.setContent(
     "<html><body><p>assets: 200</p><p>equity: 50</p></body></html>",

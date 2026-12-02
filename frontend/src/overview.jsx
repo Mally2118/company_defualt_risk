@@ -41,7 +41,7 @@ export function exportCsv(name, rows) {
     "text/csv;charset=utf-8",
   );
 }
-export function MarketChart({ db, issuer, isin, fixed = false }) {
+export function MarketChart({ db, issuer, isin, fixed = false, issueQuotes }) {
   const candidates = db.issues.filter(
     (i) =>
       db.q.get(i.isin)?.some((r) => r.price != null) &&
@@ -57,7 +57,7 @@ export function MarketChart({ db, issuer, isin, fixed = false }) {
   const issue =
     candidates.find((i) => i.isin === (fixed ? isin : choice)) ||
     (!fixed && candidates[0]);
-  const quotes = (db.q.get(issue?.isin) || []).filter((q) =>
+  const quotes = (issueQuotes || db.q.get(issue?.isin) || []).filter((q) =>
       Number.isFinite(q[metric]),
     ),
     last = quotes.at(-1),

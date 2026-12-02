@@ -118,7 +118,11 @@ def build():
     for key, file in [("reports","data/sources/additional_reports.json"), ("reports","data/sources/issuer_reports.json"), ("reports","data/processed/reports_fns.json"), ("ratings","data/processed/ratings_nkr.json")]:
         path = ROOT / file
         if path.exists():
-            curated[key].extend(json.loads(path.read_text(encoding="utf-8-sig")))
+            records = json.loads(path.read_text(encoding="utf-8-sig"))
+            if file.endswith("reports_fns.json"):
+                for record in records:
+                    record["standard"] = "ФНС · доходы и расходы"
+            curated[key].extend(records)
     data = dict(**curated, events=sorted(events,key=lambda r:r["date"]), board_events=list(first.values()),
                 coverage=[], board_coverage=coverage, retrieved=received)
     legal_path = ROOT / "data/processed/coverage_chayko.json"
@@ -139,7 +143,13 @@ def build():
                 series[report["issuer_id"]].append(report)
         for issuer, reports in series.items():
             history = sorted(reports,key=lambda r:r["period"])
-            data["reports"].extend(history[-8:] if issuer in catalog else history[-1:])
+            data["reports"].extend(history if issuer in catalog else history[-1:])
+    supplemental = ROOT / "data/sources/supplemental_reports.json"
+    if supplemental.exists():
+        data["reports"].extend(json.loads(supplemental.read_text(encoding="utf8")))
+    supplemental_ratings = ROOT / "data/sources/supplemental_ratings.json"
+    if supplemental_ratings.exists():
+        data["ratings"].extend(json.loads(supplemental_ratings.read_text(encoding="utf8")))
     merge_imports(data, ROOT / "data/imports")
     data["expanded_coverage"] = [r for r in data["coverage"] if r.get("scope")=="all_events"]
     OUT.parent.mkdir(parents=True,exist_ok=True)

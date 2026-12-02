@@ -42,7 +42,7 @@ const frequency = {
   nine_months: "9 месяцев",
   ttm: "12 месяцев",
 };
-export function FinHistory({ rows }) {
+export function FinHistory({ rows, selected }) {
   const group = (r) =>
     [
       r.standard,
@@ -50,25 +50,35 @@ export function FinHistory({ rows }) {
       frequency[r.frequency] || r.frequency,
       r.unit,
     ].join(" · ");
-  const keys = [...new Set(rows.map(group))],
-    [basis, setBasis] = useState(
-      keys.find((k) => k.includes(" · год · ")) || keys[0],
-    ),
-    [field, setField] = useState("revenue");
+  const [field, setField] = useState("assets");
   if (!rows.length) return null;
   const metrics = {
+    assets: "Активы",
+    liabilities: "Обязательства",
+    ocf: "Операционный денежный поток",
+    fcf: "Свободный денежный поток",
+    ebitda: "EBITDA",
+    debt_ebitda: "Долг / EBITDA",
+    current_ratio: "Текущая ликвидность",
     revenue: "Выручка",
     profit: "Чистая прибыль",
     debt: "Долг",
     net_debt_ebitda: "Чистый долг / EBITDA",
     equity: "Собственный капитал",
   };
-  const matching = rows.filter((r) => group(r) === basis),
+  const matching = [
+      ...new Map(
+        rows
+          .filter((r) => group(r) === group(selected || rows[0]))
+          .map((r) => [r.period, r])
+          .reverse(),
+      ).values(),
+    ],
     points = matching
       .map((r) => ({ d: r.period, v: r[field] ?? ratios(r)[field] }))
       .filter((r) => r.v != null)
       .sort((a, b) => a.d.localeCompare(b.d));
-  const current = points.at(-1),
+  const current = points.find((p) => p.d === selected?.period),
     previous =
       current &&
       points.find(
@@ -93,20 +103,12 @@ export function FinHistory({ rows }) {
             </option>
           ))}
         </select>
-        <select
-          aria-label="Сопоставимые периоды"
-          value={basis}
-          onChange={(e) => setBasis(e.target.value)}
-        >
-          {keys.map((k) => (
-            <option key={k}>{k}</option>
-          ))}
-        </select>
       </div>
       <p className="kv">
         <span>
           Изменение за год{" "}
           <Formula
+            source={selected?.source}
             title={"Изменение за год · " + metrics[field]}
             tex={"R=100\\frac{X_t-X_{t-12}}{|X_{t-12}|}"}
             variables={[
@@ -140,7 +142,11 @@ export function FinHistory({ rows }) {
         <b>{yoy == null ? "—" : fmt(yoy, 2) + "%"}</b>
       </p>
       <Chart
-        unit={field === "net_debt_ebitda" ? "×" : matching[0]?.unit}
+        unit={
+          ["net_debt_ebitda", "debt_ebitda", "current_ratio"].includes(field)
+            ? "×"
+            : matching[0]?.unit
+        }
         series={[{ name: metrics[field], points }]}
       />
     </>
@@ -266,6 +272,75 @@ function PriceChange({ days, value: { prev, result }, last }) {
         result={result == null ? null : fmt(result, 2) + "%"}
         meaning="Процентное изменение цены без купонных выплат. Начальная цена берётся на границе окна или не более чем на семь дней раньше."
       />
+    </>
+  );
+}
+export function FinancialCompare({ db, ids }) {
+  const [metric, setMetric] = useState("assets"),
+    [basis, setBasis] = useState("МСФО / group");
+  const [standard, scope] = basis.split(" / ");
+  const choices = {
+    assets: "Активы",
+    liabilities: "Обязательства",
+    equity: "Капитал",
+    revenue: "Выручка",
+    profit: "Чистая прибыль",
+    ocf: "Операционный денежный поток",
+  };
+  const series = ids.slice(0, 6).map((id) => {
+    const reports = db.reports.filter(
+      (r) =>
+        r.issuer_id === id &&
+        r.standard === standard &&
+        r.scope === scope &&
+        r.frequency === "annual" &&
+        r.unit === "млн ₽" &&
+        Number.isFinite(r[metric]),
+    );
+    reports.sort((a, b) => a.published.localeCompare(b.published));
+    const unique = [...new Map(reports.map((r) => [r.period, r])).values()];
+    return {
+      name: db.byId.get(id).name,
+      points: unique.map((r) => ({ d: r.period, v: r[metric] })),
+    };
+  });
+  return (
+    <>
+      <div className="filters">
+        <select
+          aria-label="Стандарт сравнения"
+          value={basis}
+          onChange={(e) => setBasis(e.target.value)}
+        >
+          <option value="МСФО / group">Год · МСФО группы</option>
+          <option value="РСБУ / entity">Год · РСБУ юрлица</option>
+        </select>
+        <select
+          aria-label="Метрика сравнения"
+          value={metric}
+          onChange={(e) => setMetric(e.target.value)}
+        >
+          {Object.entries(choices).map(([v, n]) => (
+            <option key={v} value={v}>
+              {n}
+            </option>
+          ))}
+        </select>
+      </div>
+      <Chart series={series} unit="млн ₽" />
+      {ids.length > 6 && (
+        <p>График показывает первые шесть выбранных компаний.</p>
+      )}
+      {series.some((s) => !s.points.length) && (
+        <small>
+          Нет сопоставимых данных:{" "}
+          {series
+            .filter((s) => !s.points.length)
+            .map((s) => s.name)
+            .join(", ")}
+          .
+        </small>
+      )}
     </>
   );
 }

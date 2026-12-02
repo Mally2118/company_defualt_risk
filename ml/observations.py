@@ -44,7 +44,8 @@ def available(record):
     return max(day,record.get("available_from") or day) if day else None
 
 def latest_report(reports,t):
-    known=[r for r in reports if r.get("published") and r["period"]<=r["published"] and available(r)<=t]
+    known=[r for r in reports if r.get("standard") != "ФНС · доходы и расходы"
+           and r.get("published") and r["period"]<=r["published"] and available(r)<=t]
     return max(known,key=lambda r:(r["period"],r.get("scope")=="group",r["published"]),default={})
 
 def financial(reports,t,ratings):

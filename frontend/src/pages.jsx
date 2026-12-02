@@ -1,3 +1,5 @@
+import { individualQuarters, flows } from "./periods";
+import { moexIssue } from "./services/moex";
 import React, { useState } from "react";
 import { Search, ArrowUpRight } from "lucide-react";
 import {
@@ -13,7 +15,12 @@ import {
 import { MarketChart, EventTable } from "./overview";
 import { Formula, AltmanFormula, texNum } from "./formula";
 import { ratioDefinitions, altman, ratios } from "./models.js";
-import { FinHistory, TradingStats, RatioName } from "./financial";
+import {
+  FinancialCompare,
+  FinHistory,
+  TradingStats,
+  RatioName,
+} from "./financial";
 import { Passport, History, featureName } from "./research";
 
 const details = (db, id) => db.issues.filter((b) => b.issuer_id === id);
@@ -24,7 +31,11 @@ const ratings = (db, id) =>
 const reports = (db, id) =>
   db.reports
     .filter((r) => r.issuer_id === id)
-    .sort((a, b) => b.published.localeCompare(a.published));
+    .sort(
+      (a, b) =>
+        b.period.localeCompare(a.period) ||
+        b.published.localeCompare(a.published),
+    );
 const pd = (db, id) =>
   db.defaultIds.has(id)
     ? "После дефолта"
@@ -167,6 +178,7 @@ export function Catalog({ db }) {
       </Panel>
       {selected.length > 0 && (
         <Panel title="Сравнение компаний">
+          {selected.length > 1 && <FinancialCompare db={db} ids={selected} />}
           <Table
             heads={head}
             rows={selected.map((id) => line(db.byId.get(id)))}
@@ -196,30 +208,203 @@ function IssueTable({ db, rows }) {
 export function Bonds({ db, isin }) {
   const [s, setS] = useState(""),
     [n, setN] = useState(50);
+  const [live, setLive] = useState(null),
+    [marketStatus, setMarketStatus] = useState("");
+  async function refreshMarket() {
+    setMarketStatus("Загрузка данных ISS…");
+    try {
+      const data = await moexIssue(isin);
+      setLive(data);
+      setMarketStatus(
+        data.quotes.length
+          ? "Ответ ISS получен"
+          : "ISS не вернула закрытий за последний год",
+      );
+    } catch (error) {
+      setMarketStatus(
+        "ISS недоступна · показан сохранённый снимок. " +
+          (error.message || "Сетевая ошибка"),
+      );
+    }
+  }
   if (isin) {
     const i = db.issues.find((i) => i.isin === isin);
     if (!i) return <Empty>Выпуск отсутствует в каталоге.</Empty>;
-    const q = db.q.get(isin)?.at(-1),
+    const combined = new Map((db.q.get(isin) || []).map((q) => [q.date, q]));
+    for (const observed of live?.quotes || []) {
+      const previous = combined.get(observed.date);
+      if (
+        !previous?.source ||
+        ["TQRD", "TQCB", "EQDB", "EQOB"].indexOf(observed.board) <=
+          ["TQRD", "TQCB", "EQDB", "EQOB"].indexOf(previous.board)
+      )
+        combined.set(observed.date, observed);
+    }
+    const quotes = [...combined.values()].sort((a, b) =>
+      a.date.localeCompare(b.date),
+    );
+    const q = quotes.at(-1),
       e = db.events.filter((e) => e.isin === isin);
+    const annualCoupon =
+      Number.isFinite(q?.coupon) && q.face > 0
+        ? (q.face * q.coupon) / 100
+        : null;
+    const cleanPrice =
+      q?.price > 0 && q.face > 0 ? (q.price * q.face) / 100 : null;
+    const runningYield =
+      annualCoupon != null && cleanPrice > 0
+        ? (100 * annualCoupon) / cleanPrice
+        : null;
     return (
       <>
-        <Panel title={i.name} sub={isin}>
+        <Panel
+          title={i.name}
+          sub={isin}
+          action={
+            <button
+              onClick={refreshMarket}
+              disabled={marketStatus.startsWith("Загрузка")}
+            >
+              Обновить из MOEX ISS
+            </button>
+          }
+        >
+          <p role="status">
+            {marketStatus ||
+              "Подготовленная выгрузка от " +
+                date(db.marketRetrieved || db.retrieved)}{" "}
+            {live && " · " + new Date(live.retrieved).toLocaleString("ru-RU")}
+          </p>
+          {live && (
+            <details>
+              <summary>Торговые режимы ISS</summary>
+              <Table
+                heads={["Режим", "Код", "Последняя сессия", "Допуск сейчас"]}
+                rows={live.boards.map((b) => [
+                  b.title,
+                  b.boardid,
+                  date(b.history_till),
+                  b.is_traded ? "Да" : "Нет",
+                ])}
+              />
+              <Source url={live.source}>Карточка ISS</Source>
+            </details>
+          )}
           <a href={link("issuer", i.issuer_id)}>
             {db.byId.get(i.issuer_id)?.name}
           </a>
           <dl>
             {Object.entries({
               Номинал:
-                fmt(i.face) +
+                fmt(q?.face ?? i.face) +
                 " " +
                 (i.currency === "SUR" ? "₽" : i.currency || ""),
-              "Купон, % годовых": fmt(i.coupon, 2),
+              "Купонная ставка, % годовых": fmt(q?.coupon ?? i.coupon, 2),
+              "Купонная ставка (метод)": (
+                <Formula
+                  title="Номинальная купонная ставка"
+                  source={q?.source || i.source}
+                  tex={"C_{ann}=N\\cdot c/100"}
+                  variables={[
+                    ["N", "Номинал на дату котировки", q?.face],
+                    ["c", "Ставка ISS, % годовых", q?.coupon],
+                  ]}
+                  substitution={
+                    annualCoupon == null
+                      ? null
+                      : "C_{ann}=" +
+                        texNum(q.face) +
+                        "\\cdot" +
+                        texNum(q.coupon) +
+                        "/100=" +
+                        texNum(annualCoupon)
+                  }
+                  result={
+                    annualCoupon == null
+                      ? null
+                      : fmt(annualCoupon, 2) + " в валюте номинала в год"
+                  }
+                  meaning="Годовой эквивалент по опубликованной ставке. Фактические купоны определяются условиями выпуска."
+                />
+              ),
+              "Текущая купонная доходность": (
+                <>
+                  {runningYield == null ? "—" : fmt(runningYield, 2) + "%"}{" "}
+                  <Formula
+                    title="Текущая купонная доходность"
+                    source={q?.source}
+                    tex={"CY=100\\cdot C_{ann}/P_{clean}"}
+                    variables={[
+                      ["Cₐₙₙ", "Годовой эквивалент купона", annualCoupon],
+                      [
+                        "Pclean",
+                        "Чистая цена за бумагу на дату торгов",
+                        cleanPrice == null ? null : fmt(cleanPrice, 4),
+                      ],
+                    ]}
+                    substitution={
+                      runningYield == null
+                        ? null
+                        : "CY=100\\cdot" +
+                          texNum(annualCoupon) +
+                          "/" +
+                          texNum(cleanPrice) +
+                          "\\approx" +
+                          texNum(runningYield)
+                    }
+                    result={
+                      runningYield == null
+                        ? null
+                        : fmt(runningYield, 2) + "% годовых"
+                    }
+                    meaning="Купонный доход при сохранении ставки относительно чистой цены. Изменение цены, НКД, амортизация и реинвестирование в этот показатель не входят."
+                  />
+                </>
+              ),
+              "Купонный период, дней": fmt(i.coupon_period_days),
+              "Режим наблюдения": q?.board || i.board,
+              "Тип биржевой доходности": q?.yield_basis || "Не указан в снимке",
+              "Дано по котировке": (
+                <Source url={q?.source || i.market_source}>
+                  {q?.source && !q.prepared
+                    ? "Ответ API · история сессии"
+                    : "Подготовленная выгрузка"}
+                </Source>
+              ),
               Погашение: date(i.maturity),
+              "До погашения на дату наблюдения, дней":
+                q?.date && i.maturity
+                  ? fmt(
+                      (Date.parse(i.maturity) - Date.parse(q.date)) / 86400000,
+                      0,
+                    )
+                  : "—",
               "Начало торгов": date(i.first_trade),
               "Дюрация на дату среза, дней": fmt(q?.duration_days),
-              "Спред к бескупонной кривой ОФЗ по данным биржи, п.п.": fmt(
-                q?.zspread,
-                2,
+              "Спред к бескупонной кривой ОФЗ, п.п.": (
+                <>
+                  {fmt(q?.zspread, 2)}{" "}
+                  <Formula
+                    title="Z-спред к ОФЗ"
+                    source={q?.source || i.market_source}
+                    tex={"P_{dirty}=\\sum_k CF_k/(1+r_k+s)^{t_k}"}
+                    variables={[
+                      ["rₖ", "Точка бескупонной кривой ОФЗ на срок tₖ"],
+                      ["CFₖ", "Денежный поток облигации"],
+                      [
+                        "s",
+                        "Спред ISS",
+                        q?.zspread == null ? null : fmt(q.zspread, 2) + " п.п.",
+                      ],
+                    ]}
+                    result={
+                      q?.zspread == null
+                        ? null
+                        : fmt(q.zspread, 2) + " п.п. по данным ISS"
+                    }
+                    meaning="Постоянная надбавка к кривой ОФЗ. Формула раскрывает принцип расчёта. Значение взято из ISS, для независимой подстановки необходимы кривая, НКД и полный график денежных потоков на дату котировки."
+                  />
+                </>
               ),
               "Число сделок за сессию": fmt(q?.numtrades),
               "Объём за сессию, облигаций": fmt(q?.volume),
@@ -239,7 +424,15 @@ export function Bonds({ db, isin }) {
               ),
               Оферта: date(i.offer),
               "Следующий купон": date(i.next_coupon),
-              "Торговый статус": i.status,
+              "Торговый статус": live
+                ? live.boards.some((b) => b.is_traded)
+                  ? "Допущен · " +
+                    live.boards
+                      .filter((b) => b.is_traded)
+                      .map((b) => b.boardid)
+                      .join(", ")
+                  : "Нет действующего допуска в проверенных режимах"
+                : i.status,
               "Риск эмитента на 6М": pd(db, i.issuer_id),
               "Последнее событие выпуска": e.length
                 ? db.eventLabel(
@@ -256,9 +449,9 @@ export function Bonds({ db, isin }) {
           </dl>
           <Source url={i.source} />
         </Panel>
-        <MarketChart db={db} fixed isin={isin} />
+        <MarketChart db={db} fixed isin={isin} issueQuotes={quotes} />
         <Panel title="Изменение рыночной цены">
-          <TradingStats quotes={db.q.get(isin)} />
+          <TradingStats quotes={quotes} />
           <Source url={i.market_source}>История торгов</Source>
         </Panel>
         <Panel
@@ -312,7 +505,8 @@ export function Issuer({ db, id }) {
   const [reportIndex, setReportIndex] = useState(0);
   const i = db.byId.get(id);
   if (!i) return <Empty>Эмитент отсутствует в каталоге.</Empty>;
-  const rs = reports(db, id),
+  const originals = reports(db, id);
+  const rs = [...originals, ...individualQuarters(originals)],
     rt = ratings(db, id),
     ev = db.events
       .filter((e) => e.issuer_id === id)
@@ -324,6 +518,11 @@ export function Issuer({ db, id }) {
       (/банк|финанс|лизинг|финтех/i.test(i.sector) ? "financial" : "unknown"),
     a = latest && altman(latest, kind),
     prediction = db.latest(id);
+  const comparable = rs.filter((r) =>
+    ["frequency", "standard", "scope", "unit"].every(
+      (k) => r[k] === latest?.[k],
+    ),
+  );
   return (
     <>
       <Panel
@@ -367,7 +566,8 @@ export function Issuer({ db, id }) {
           <dt>Публичная доступность источника</dt>
           <dd>{date(latest?.published)}</dd>
           <dt>
-            Оценка Альтмана <AltmanFormula score={a} kind={kind} />
+            Оценка Альтмана{" "}
+            <AltmanFormula score={a} kind={kind} source={latest?.source} />
           </dt>
           <dd>
             {a?.score != null
@@ -387,8 +587,18 @@ export function Issuer({ db, id }) {
             >
               {rs.map((r, j) => (
                 <option key={j} value={j}>
-                  {date(r.period)} · {r.standard} · источник от{" "}
-                  {date(r.published)}
+                  {date(r.period)} · {r.standard} ·{" "}
+                  {r.scope === "group" ? "группа" : "юрлицо"} ·{" "}
+                  {
+                    {
+                      annual: "год",
+                      half: "полугодие",
+                      quarter: "квартал",
+                      nine_months: "9 месяцев",
+                    }[r.frequency]
+                  }{" "}
+                  {r.derivation ? " · расчёт отдельного квартала" : ""} ·
+                  источник от {date(r.published)}
                 </option>
               ))}
             </select>
@@ -399,19 +609,50 @@ export function Issuer({ db, id }) {
             "Период",
             "Доступен с",
             "Стандарт",
+            "Активы",
+            "Обязательства",
+            "Капитал",
             "Выручка",
             "Прибыль",
+            "EBITDA",
+            "Опер. поток",
+            "Инвест. поток",
+            "Фин. поток",
+            "Долг / EBITDA",
             "Единица",
             "Источник",
           ]}
-          rows={rs.map((r) => [
+          rows={comparable.map((r) => [
             date(r.period),
             date(r.published),
             r.standard + (r.scope === "group" ? " · группа" : " · юрлицо"),
+            fmt(r.assets),
+            fmt(r.liabilities),
+            fmt(r.equity),
             fmt(r.revenue),
             fmt(r.profit),
+            fmt(r.ebitda),
+            fmt(r.ocf),
+            fmt(r.investing_cf),
+            fmt(r.financing_cf),
+            <>
+              {fmt(ratios(r).debt_ebitda, 3)}{" "}
+              <RatioName
+                name="debt_ebitda"
+                label=""
+                report={r}
+                value={ratios(r).debt_ebitda}
+              />
+            </>,
             r.unit || "—",
-            <Source url={r.source} />,
+            <>
+              <Source url={r.source} />
+              {r.derivation && (
+                <Source url={r.derivation.prior.source}>
+                  Предыдущий накопительный отчёт
+                </Source>
+              )}
+            </>,
           ])}
         />
         {latest && (
@@ -434,6 +675,45 @@ export function Issuer({ db, id }) {
                 .map(([k, v]) => (
                   <React.Fragment key={k}>
                     <dt>
+                      {latest.derivation &&
+                        flows.includes(k) &&
+                        Number.isFinite(latest.derivation.current[k]) &&
+                        Number.isFinite(latest.derivation.prior[k]) &&
+                        latest.derivation.current[k] -
+                          latest.derivation.prior[k] ===
+                          v && (
+                          <Formula
+                            title={featureName(k) + " · отдельный квартал"}
+                            source={latest.source}
+                            tex={"X_q=X_{YTD,q}-X_{YTD,q-1}"}
+                            variables={[
+                              [
+                                "X YTD",
+                                "Накопительный показатель",
+                                fmt(latest.derivation.current[k], 3),
+                              ],
+                              [
+                                "X prev",
+                                "Предыдущее накопительное значение",
+                                fmt(latest.derivation.prior[k], 3),
+                              ],
+                            ]}
+                            substitution={
+                              "X_q=" +
+                              texNum(latest.derivation.current[k]) +
+                              "-(" +
+                              texNum(latest.derivation.prior[k]) +
+                              ")\\approx" +
+                              texNum(v)
+                            }
+                            result={fmt(v, 3) + " " + latest.unit}
+                            meaning="Разность потоков за два последовательных накопительных периода. Потоки относятся к отдельному кварталу."
+                          >
+                            <Source url={latest.derivation.prior.source}>
+                              Предыдущий отчёт
+                            </Source>
+                          </Formula>
+                        )}
                       <RatioName
                         name={k}
                         label={featureName(k)}
@@ -447,17 +727,25 @@ export function Issuer({ db, id }) {
             </dl>
           </details>
         )}
-        <FinHistory rows={rs} />
+        <FinHistory rows={rs} selected={latest} />
       </Panel>
       <Panel title="История рейтингов">
         <RatingPlot rows={rt} />
         <Table
-          heads={["Дата", "Агентство", "Рейтинг", "Прогноз", "Основание"]}
+          heads={[
+            "Дата",
+            "Агентство",
+            "Рейтинг",
+            "Прогноз",
+            "Действие",
+            "Основание",
+          ]}
           rows={rt.map((r) => [
             date(r.date),
             r.agency,
             r.rating || r.status,
             r.outlook,
+            r.status || "—",
             <Source url={r.source} />,
           ])}
         />
@@ -967,6 +1255,7 @@ function YieldFormula({ issue, quote, offer = false }) {
   return (
     <Formula
       title={offer ? "Доходность к оферте" : "Биржевая доходность"}
+      source={quote?.source || issue.market_source}
       wide
       tex={"P_{dirty}=\\sum_{k=1}^{N}\\frac{CF_k}{(1+y)^{\\tau_k}}"}
       variables={[

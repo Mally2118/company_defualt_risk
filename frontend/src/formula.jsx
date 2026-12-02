@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { fmt } from "./components";
+import { fmt, Source } from "./components";
 import { labels } from "./labels";
 import { ratioDefinitions, altmanVersions } from "./models.js";
 
@@ -31,25 +31,56 @@ export function Formula({
   variables = [],
   meaning,
   wide = false,
+  source,
+  triggerLabel,
+  children,
 }) {
   const panel = useRef(null),
+    trigger = useRef(null),
     [notice, setNotice] = useState(""),
     [open, setOpen] = useState(false);
   useEffect(() => {
-    if (open) panel.current?.showModal();
-  }, [open]);
+    if (!open) return;
+    const dialog = panel.current;
+    dialog.showModal();
+    if (wide || !matchMedia("(min-width: 760px)").matches) return;
+    function position() {
+      const button = trigger.current.getBoundingClientRect();
+      const bounds = dialog.getBoundingClientRect();
+      dialog.style.left =
+        Math.max(12, Math.min(button.left, innerWidth - bounds.width - 12)) +
+        "px";
+      dialog.style.top =
+        Math.max(
+          12,
+          Math.min(button.bottom + 8, innerHeight - bounds.height - 12),
+        ) + "px";
+      dialog.style.margin = "0";
+    }
+    const observer = new ResizeObserver(position);
+    observer.observe(dialog);
+    position();
+    window.addEventListener("resize", position);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", position);
+    };
+  }, [open, wide]);
   return (
     <span className="formula-wrap">
       <button
-        className="formula-trigger"
+        className={triggerLabel ? "formula-explain" : "formula-trigger"}
         type="button"
-        aria-label={"Формула: " + title}
+        ref={trigger}
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        aria-label={triggerLabel || "Формула: " + title}
         onClick={() => {
           setNotice("");
           setOpen(true);
         }}
       >
-        ?
+        {triggerLabel || "?"}
       </button>
       {open &&
         createPortal(
@@ -92,6 +123,8 @@ export function Formula({
                 <strong>{result ?? "Недостаточно данных"}</strong>
               </p>
               <p>{meaning}</p>
+              <Source url={source}>Исходные данные</Source>
+              {children}
               <button
                 type="button"
                 onClick={async () => {
@@ -162,7 +195,7 @@ export function RatioFormula({ name, label, report, value, meaning }) {
     <>
       {label}{" "}
       <Formula
-        title={label}
+        title={label || labels[name] || name}
         tex={"K=" + expr(symbols)}
         variables={fields.map((f, i) => [
           "X" + (i + 1),
@@ -177,13 +210,14 @@ export function RatioFormula({ name, label, report, value, meaning }) {
             : "K=" + expr(amounts) + "\\approx" + texNum(value)
         }
         result={value == null ? null : fmt(value, 4)}
+        source={report?.source}
         meaning={meanings[name] || meaning}
       />
     </>
   );
 }
 
-export function AltmanFormula({ score, kind }) {
+export function AltmanFormula({ score, kind, source }) {
   const available = altmanVersions[kind];
   if (!available) return null;
   const [version, weights] = available,
@@ -199,6 +233,7 @@ export function AltmanFormula({ score, kind }) {
   return (
     <Formula
       wide
+      source={source}
       title={"Оценка Альтмана " + version}
       tex={z + "=" + weights.map((w, i) => w + "X_" + (i + 1)).join("+")}
       substitution={
@@ -231,11 +266,14 @@ export function MarsFormula({
   model,
   prediction,
   title = "Вероятность события за 6 месяцев",
+  children,
+  triggerLabel,
 }) {
   return (
     <Formula
       wide
       title={title}
+      triggerLabel={triggerLabel}
       tex={
         "\\begin{aligned} f(x)&=\\beta_0+\\sum_m\\beta_m B_m(x)\\\\ B_m(x)&=\\prod_j\\max(0,s_j(z_j-k_j))\\\\ g(x)&=a f(x)+b\\\\ p&=(1+e^{-g(x)})^{-1}\\end{aligned}"
       }
@@ -276,6 +314,8 @@ export function MarsFormula({
           : fmt(100 * prediction.pd, 3) + "%"
       }
       meaning="Вероятность относится к указанному исходу и срезу. Медианы, границы отсечения и масштабы рассчитаны на обучающей выборке. Калибровка выполнена на отдельном временном отрезке."
-    />
+    >
+      {children}
+    </Formula>
   );
 }

@@ -9,6 +9,12 @@ const targets = {
   board: "Вход в режим «Д»",
 };
 const names = {
+  noncurrent_assets: "Внеоборотные активы",
+  long_liabilities: "Долгосрочные обязательства",
+  cost_of_sales: "Себестоимость",
+  investing_cf: "Инвестиционный денежный поток",
+  financing_cf: "Финансовый денежный поток",
+  payables: "Кредиторская задолженность",
   income_total: "Доходы по данным ФНС",
   expense_total: "Расходы по данным ФНС",
   adjusted_ebitda: "Скорректированная EBITDA",
@@ -43,12 +49,12 @@ export function Passport({ db, row }) {
   const used = model?.preprocess || [];
   const factors = p.factors.filter((x) => x.contribution !== 0).slice(0, 5);
   return (
-    <details>
-      <summary>Как получен результат?</summary>
-      <p>
-        Математика и подстановка{" "}
-        <MarsFormula model={model} prediction={p} title={targets[row.target]} />
-      </p>
+    <MarsFormula
+      model={model}
+      prediction={p}
+      title={targets[row.target]}
+      triggerLabel="Как получен результат?"
+    >
       <dl>
         {Object.entries({
           Исход: targets[row.target],
@@ -76,12 +82,21 @@ export function Passport({ db, row }) {
         ))}
       </dl>
       <Table
-        heads={["Признак модели", "Значение"]}
+        heads={[
+          "Признак модели",
+          "Исходное значение",
+          "Медиана",
+          "Границы отсечения",
+          "Масштаб",
+        ]}
         rows={used.map((f) => [
           featureName(f.name),
           row.features[f.name] == null
             ? "Пропуск"
             : fmt(row.features[f.name], 4),
+          fmt(f.median, 4),
+          fmt(f.low, 4) + " … " + fmt(f.high, 4),
+          fmt(f.scale, 4),
         ])}
       />
       {factors.length > 0 && (
@@ -100,7 +115,7 @@ export function Passport({ db, row }) {
           </Source>
         ))}
       </div>
-    </details>
+    </MarsFormula>
   );
 }
 export function History({ db, id }) {
