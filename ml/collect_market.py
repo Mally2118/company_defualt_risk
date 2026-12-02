@@ -16,7 +16,10 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from urllib.error import HTTPError
 from urllib.parse import urlencode
-from urllib.request import urlopen
+if __package__:
+    from .moex_transport import open_source
+else:
+    from moex_transport import open_source
 
 ROOT = Path(__file__).resolve().parents[1]
 RAW = ROOT / "data/raw/market"
@@ -42,7 +45,7 @@ def read(path, **params):
             return json.load(stream)
     for attempt in range(3):
         try:
-            with urlopen(url, timeout=30) as stream:
+            with open_source(url, timeout=30) as stream:
                 obj = json.load(stream)
             break
         except HTTPError as exc:

@@ -6,9 +6,8 @@ import time
 from datetime import date, datetime, timedelta, timezone
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
-from urllib.request import urlopen
-
 from ml.collect_evidence import OUT, ROOT
+from ml.moex_transport import open_source
 
 BASE = "https://iss.moex.com/iss/history/engines/stock/markets/bonds/boards"
 BOARDS = ("TQCB", "TQRD")
@@ -22,7 +21,7 @@ FIELDS = dict(price="CLOSE", yield_="YIELDCLOSE", volume="VOLUME",
 def get(url, allow_missing=False):
     for attempt in range(3):
         try:
-            with urlopen(url, timeout=25) as response:
+            with open_source(url, timeout=25) as response:
                 return json.load(response)
         except HTTPError as exc:
             if allow_missing and exc.code == 404:

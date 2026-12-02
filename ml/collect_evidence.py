@@ -5,13 +5,14 @@ import json
 from collections import defaultdict
 from datetime import date, timedelta
 from pathlib import Path
-from urllib.request import urlopen
 if __package__:
     from .collect_market import eligible, issuer_id, SPECIAL
     from .imports import merge_imports
+    from .moex_transport import open_source
 else:
     from collect_market import eligible, issuer_id, SPECIAL
     from imports import merge_imports
+    from moex_transport import open_source
 
 ROOT = Path(__file__).resolve().parents[1]
 RAW = ROOT / "data/raw"
@@ -21,7 +22,7 @@ ISS = "https://iss.moex.com/iss/history/engines/stock/markets/bonds/boards"
 
 
 def retrieve(url):
-    with urlopen(url, timeout=45) as r:
+    with open_source(url, timeout=45) as r:
         return json.load(r)
 
 
