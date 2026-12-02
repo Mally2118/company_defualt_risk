@@ -44,6 +44,6 @@ class Snapshot(unittest.TestCase):
                 self.assertNotIn(key,keys)
                 keys.add(key)
                 if r["horizon"] > cutoff:
-                    self.assertTrue(all(r[k] is None for k in ["confirmed","expanded","board"]))
+                    self.assertTrue(all(r[k] is None for k in ["confirmed","technical","expanded","board","market_stress"]))
         self.assertEqual(len(keys),self.research["counts"]["observations"])
 

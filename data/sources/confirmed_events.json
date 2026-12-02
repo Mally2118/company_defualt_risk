@@ -1,5 +1,26 @@
 [
   {
+    "issuer_id": "4345404971", "issuer_name": "ООО «Дэни Колл»", "isin": "RU000A100M47",
+    "date": "2020-10-20", "confirmed_on": "2020-11-05", "confirmed_published": "2020-11-06",
+    "source": "https://lcpis.ru/upload/iblock/93f/93f90e564a5792a958f7e3ef7548258f.pdf",
+    "corroboration": "https://www.moex.com/n30986",
+    "description": "ПВО зафиксировал неисполнение по пятому купону БО-01 после льготного срока. Для даты публичной доступности использовано подтверждение от 6 ноября."
+  },
+  {
+    "issuer_id": "7725791850", "issuer_name": "ООО «Селлер»", "isin": "RU000A1083C2",
+    "date": "2024-12-23", "confirmed_on": "2025-01-16", "confirmed_published": "2025-01-17",
+    "source": "https://raexpert.ru/releases/2025/jan17b",
+    "corroboration": "https://cbonds.ru/news/3233927/",
+    "description": "Дефолт по девятому купонному периоду БО-03. Эмитент сообщил об окончании льготного срока 15 января. Подтверждение агентства опубликовано 17 января."
+  },
+  {
+    "issuer_id": "7726637843", "issuer_name": "АО «Коммерческая недвижимость ФПК «Гарант-Инвест»", "isin": "RU000A106SK2",
+    "date": "2025-03-14", "confirmed_on": "2025-03-31", "confirmed_published": "2025-03-31",
+    "source": "https://www.ra-national.ru/press_release/vypusk-birzhevyh-obligacij-ao-kommercheskaja-nedvizhimost-fpk-garant-invest-002r-07/40683/?print-posts=pdf",
+    "corroboration": "https://www.aton.ru/support/notice/issuer/?corp_nav=page-3673",
+    "description": "Дефолт по оферте выпуска 002Р-07. Эмитент сопоставлен по ИНН отдельно от банка и других юридических лиц группы."
+  },
+  {
     "issuer_id": "5407249872", "issuer_name": "ООО «ОР»", "isin": "RU000A0JX8E6",
     "date": "2022-01-20", "confirmed_on": "2022-02-03", "confirmed_published": "2022-02-03",
     "source": "https://e-disclosure.ru/portal/event.aspx?EventId=qflgOTfwQUWg2KeBN7wpEg-B-B",
@@ -25,5 +46,72 @@
     "date": "2024-04-11", "confirmed_on": "2024-04-26", "confirmed_published": "2024-04-26",
     "source": "https://lcpis.ru/upload/iblock/813/813c0638e87ff0318cdaeafeefa91ba6.pdf",
     "description": "ПВО сообщил о дефолте по обязательству приобрести облигации 001Р-02 по оферте. Льготный срок истёк 25 апреля."
+  },
+  {
+    "issuer_id": "5050116514", "issuer_name": "ООО «ЭБИС»", "isin": "RU000A1045V1",
+    "date": "2022-08-30", "confirmed_on": "2022-09-15", "confirmed_published": "2022-09-15",
+    "source": "https://raexpert.ru/releases/2022/sep15c",
+    "corroboration": "https://sudact.ru/arbitral/doc/HJGq0vVashJn/",
+    "description": "Не выплачен купон. 15 сентября «Эксперт РА» подтвердило дефолт. Использована дата документированного подтверждения."
+  },
+  {
+    "issuer_id": "7724294887", "issuer_name": "АО «Росгеология»", "isin": "RU000A103SV6",
+    "date": "2024-09-26", "confirmed_on": "2024-10-10", "confirmed_published": "2024-10-10",
+    "source": "https://disclosure.1prime.ru/Portal/GetMessage.aspx?emId=7724294887&guid=%7B22DCC021-ADEC-434C-8178-A9B9CEA7E030%7D",
+    "corroboration": "https://www.finmarket.ru/news/6266011",
+    "description": "Эмитент раскрыл дефолт по погашению номинала выпуска серии 01."
+  },
+  {
+    "issuer_id": "5404345962", "issuer_name": "ООО ТК «Нафтатранс плюс»", "isin": "RU000A10ADH7",
+    "date": "2025-06-16", "confirmed_on": "2025-07-02", "confirmed_published": "2025-07-02",
+    "source": "https://www.e-disclosure.ru/portal/event.aspx?EventId=ZAIMiU9saESBgrrrHqlOcA-B-B",
+    "corroboration": "https://www.ra-national.ru/press_release/ooo-tk-naftatrans-pljus/41539/?print-posts=pdf",
+    "description": "Невыплата купона. Дату начала просрочки взяли из реестра MOEX, дату подтверждения — из публикации 2 июля. НРА подтверждает выпуск и вид обязательства."
+  },
+  {
+    "issuer_id": "5404345962", "issuer_name": "ООО ТК «Нафтатранс плюс»", "isin": "RU000A105CF8",
+    "date": "2025-06-17", "confirmed_on": "2025-07-02", "confirmed_published": "2025-07-02",
+    "source": "https://disclosure.1prime.ru/catalog/-12/%7B4BE1ACDF-EEA4-47C7-86AB-8861172E033B%7D.uif",
+    "corroboration": "https://www.aton.ru/support/notice/issuer/?corp_nav=page-23&p=3351",
+    "description": "ПВО сообщил о невыплате купона БО-04 по истечении технического дефолта 1 июля."
+  },
+  {
+    "issuer_id": "5404345962", "issuer_name": "ООО ТК «Нафтатранс плюс»", "isin": "RU000A106Y21",
+    "date": "2025-06-17", "confirmed_on": "2025-07-02", "confirmed_published": "2025-07-02",
+    "source": "https://www.aton.ru/support/notice/issuer/?corp_nav=page-21&p=3423",
+    "corroboration": "https://cbonds.ru/news/3477699/",
+    "description": "Сообщение НРД по невыплаченному купону БО-05 и подтверждение ПВО для акцепта оферты с 3 июля."
+  },
+  {
+    "issuer_id": "5503168016", "issuer_name": "ООО «СибАвтоТранс»", "isin": "RU000A107KV4",
+    "date": "2026-04-16", "confirmed_on": "2026-05-04", "confirmed_published": "2026-05-04",
+    "source": "https://www.e-disclosure.ru/portal/event.aspx?EventId=nDtyxNa4MUCHaPldVe66xw-B-B",
+    "corroboration": "https://www.ra-national.ru/press_release/sibavtotrans/44004/?print-posts=print",
+    "description": "Не выплачены купон и часть номинала выпуска 001Р-03. Просрочка превысила десять рабочих дней."
+  },
+  {
+    "issuer_id": "5029169023", "issuer_name": "ПАО «ЕвроТранс»", "isin": "RU000A10CZB9",
+    "date": "2026-07-30", "confirmed_on": "2026-08-14", "confirmed_published": "2026-08-14",
+    "source": "https://bonteq.ru/blog/defolt-obligacii-evrotrans-bo-001r-08-ru000a10czb9-kak-vzyskat",
+    "corroboration": "https://www.sberbank.ru/ru/person/investments/depository/broker-news/article?blockID=121000567&lang=ru&newsID=056fa1c6-28ef-49c8-9703-20c899754081&regionID=77&type=NEWS",
+    "description": "Десятый купон БО-001Р-08. Льготный срок истёк 13 августа. На 11 августа депозитарное сообщение ещё относило выпуск к техническому дефолту."
+  },
+  {
+    "issuer_id": "7801271157", "issuer_name": "ООО «Михайловский Молочный Завод»", "isin": "RU000A10B255",
+    "date": "2026-08-04", "confirmed_on": "2026-08-19", "confirmed_published": "2026-08-19",
+    "source": "https://e-disclosure.ru/portal/event.aspx?EventId=Ky4eFO4WEkyYHTYKo2alyg-B-B",
+    "description": "Эмитент раскрыл дефолт по 17-му купонному периоду серии 001Р-02."
+  },
+  {
+    "issuer_id": "5503168016", "issuer_name": "ООО «СибАвтоТранс»", "isin": "RU000A10A1U9",
+    "date": "2026-07-06", "confirmed_on": "2026-07-20", "confirmed_published": "2026-07-21",
+    "source": "https://e-disclosure.ru/portal/event.aspx?EventId=atW-A0YPxHEK4bU7MquKSIA-B-B",
+    "description": "Эмитент раскрыл дефолт по купону. Дата дефолта и дата публикации различаются."
+  },
+  {
+    "issuer_id": "7801271157", "issuer_name": "ООО «Михайловский Молочный Завод»", "isin": "RU000A108YZ4",
+    "date": "2026-07-31", "confirmed_on": "2026-08-17", "confirmed_published": "2026-08-17",
+    "source": "https://e-disclosure.ru/portal/event.aspx?EventId=x6HLopN4KEuNnslUVf9KBA-B-B",
+    "description": "Эмитент раскрыл дефолт по частичному погашению номинала выпуска 001Р-01."
   }
 ]

@@ -3,9 +3,52 @@ import json
 import subprocess
 import unittest
 from ml.features import altman,ratios
-from ml.observations import label,latest_report,months,ROOT
+from ml.observations import label,latest_report,legal_label,legal_records,market_outcomes,months,ROOT
 
 class Timing(unittest.TestCase):
+    def test_legal_provenance(self):
+        technical=dict(isin="A",date="2025-01-03",published="2025-01-03",type="technical")
+        undated=dict(isin="B",date="2025-01-04",published="2025-01-04",type="confirmed")
+        dated=dict(**{**undated,"date":"2025-01-15","published":"2025-01-25"},
+                   confirmed_on="2025-01-22",confirmed_published="2025-01-25")
+        events,ambiguous=legal_records([technical,undated,dated])
+        self.assertEqual(ambiguous,"2025-01-04")
+        self.assertEqual([(e["date"],e["confirmed_published"]) for e in events],[("2025-01-22","2025-01-25")])
+        self.assertEqual(legal_label("2024-12-29",events,ambiguous,[],"2025-12-31"),1)
+        self.assertIsNone(legal_label("2025-01-05",events,ambiguous,[],"2025-12-31"))
+        self.assertIsNone(legal_label("2024-07-14",events,ambiguous,[],"2025-12-31"))
+
+    def test_market_stress_requires_maturity_and_monthly_coverage(self):
+        prices=[("2025-01-31",100),("2025-04-30",65)]
+        series=[dict(date=d,horizon=months(d,6),features={"market_min_price":p}) for d,p in prices]
+        market_outcomes(series,"2025-07-30")
+        self.assertIsNone(series[0]["market_stress"])
+        market_outcomes(series,"2025-07-31")
+        self.assertEqual(series[0]["market_stress"],1)
+        series[1]["features"]["market_min_price"]=80
+        market_outcomes(series,"2025-07-31")
+        self.assertIsNone(series[0]["market_stress"])
+
+    def test_market_features_exclude_future_trades_and_amortization(self):
+        from datetime import date
+        from ml.market_features import issue_features
+        t=date(2025,4,30)
+        prior,future=date(2025,1,30),date(2025,5,1)
+        start,end={"price":100,"yield":10},{"price":65,"yield":20}
+        daily=([prior,future],{prior:start,future:{"price":20,"yield":50}})
+        result=issue_features(t,end,{prior:start},daily,[])
+        self.assertAlmostEqual(result["return_90d"],-35)
+        blocked=issue_features(t,end,{prior:start},daily,[date(2025,3,1)])
+        self.assertNotIn("return_90d",blocked)
+        self.assertNotIn("yield_change_90d",blocked)
+
+    def test_legal_market_and_fundamental_variants(self):
+        from ml.research import feature_names, usable
+        rows=[{"features":{"market_price":90,"equity_assets":0.1}}]
+        for variant,expected in [("A",["equity_assets"]),("B",["market_price"]),("C",["equity_assets","market_price"])]:
+            self.assertEqual(feature_names(rows,"confirmed",variant),expected)
+        self.assertFalse(usable({"market_price":90},["market_price","equity_assets"],"confirmed","C"))
+
     def test_boundaries(self):
         self.assertEqual(months("2024-08-31",6),"2025-02-28")
         t="2024-08-31"

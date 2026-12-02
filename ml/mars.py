@@ -68,7 +68,7 @@ def choose_terms(x,y,max_pairs=5):
         design_cols=np.column_stack((design_cols,pair))
     return terms[1:]
 
-def train(train_rows,val_rows,cal_rows,names):
+def train(train_rows,val_rows,cal_rows,names,require_both_groups=False):
     params=fit_preprocess(train_rows,names)
     x=transform(train_rows,params)
     y=np.array([r["y"] for r in train_rows])
@@ -91,7 +91,11 @@ def train(train_rows,val_rows,cal_rows,names):
         raise ValueError("На обучении отсутствуют информативные базисные функции")
     _,terms,reg=min(options,key=lambda o:(o[0],len(o[1])))
     used=sorted({j%len(params) for term in terms for j,k,s in term})
-    cal_rows=[r for r in cal_rows if any(r.get(params[j]["name"]) is not None for j in used)]
+    used_names=[params[j]["name"] for j in used]
+    def available(row):
+        groups={name.startswith("market_") for name in used_names if row.get(name) is not None}
+        return groups=={False,True} if require_both_groups else bool(groups)
+    cal_rows=[r for r in cal_rows if available(r)]
     if len({r["y"] for r in cal_rows})<2:
         raise ValueError("Недостаточно известных исходов с наблюдаемыми признаками для калибровки.")
     logits=reg.decision_function(design(transform(cal_rows,params),terms)).reshape(-1,1)
@@ -102,7 +106,7 @@ def train(train_rows,val_rows,cal_rows,names):
     terms=[[[indices[j%len(params)]+(len(used) if j>=len(params) else 0),k,s] for j,k,s in term] for term in terms]
     params=[params[j] for j in used]
     return dict(preprocess=params,terms=terms,coefficients=reg.coef_[0].tolist(),intercept=float(reg.intercept_[0]),
-                calibration=[float(platt.coef_[0,0]),float(platt.intercept_[0])])
+                calibration=[float(platt.coef_[0,0]),float(platt.intercept_[0])],require_both_groups=require_both_groups)
 
 def probability(model,rows):
     z=design(transform(rows,model["preprocess"]),model["terms"])

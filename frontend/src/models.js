@@ -123,8 +123,12 @@ export function predict(model, features = {}, asOf = null) {
       reason: "Модель ещё не была доступна на дату прогноза",
     };
   const data = model.preprocess;
-  if (!data.some((p) => Number.isFinite(features[p.name])))
+  const observed = data.filter((p) => Number.isFinite(features[p.name]));
+  if (!observed.length)
     return { pd: null, factors: [], reason: "Недостаточно данных" };
+  if (model.require_both_groups &&
+      new Set(observed.map((p) => p.name.startsWith("market_"))).size < 2)
+    return { pd: null, factors: [], reason: "Для MARS-C нужны финансовые и рыночные признаки" };
   const x = data.map((p) => {
     const value = Number.isFinite(features[p.name])
       ? features[p.name]

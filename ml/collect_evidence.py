@@ -74,13 +74,14 @@ def build():
         if paid:
             events.append({**e, "type": "cured", "date": paid, "description": f"{row['liabilityType']}. В реестре указана дата фактического исполнения."})
     for row in json.loads((ROOT / "data/sources/confirmed_events.json").read_text(encoding="utf8")):
+        row["issuer_id"] = SPECIAL.get(row["issuer_id"], row["issuer_id"])
         matches = [e for e in events if e["issuer_id"]==row["issuer_id"] and e["isin"]==row["isin"]
                    and e["date"]==row["date"] and e["type"]=="confirmed"]
         event = {**row, "type":"confirmed", "retrieved":received, "published":row["confirmed_published"],
                  "available_from":row["confirmed_published"], "verification":"Датированное раскрытие"}
         if matches:
-            for match in matches:
-                match.update({**event, "registry_source":match["source"]})
+            match=matches[0]
+            match.update({**event, "registry_source":match["source"]})
         else:
             events.append(event)
     with gzip.open(RAW / "listing_windows.json.gz", "rt", encoding="utf8") as f:

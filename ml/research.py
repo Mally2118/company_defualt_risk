@@ -11,14 +11,30 @@ import numpy as np
 from sklearn.metrics import (average_precision_score,brier_score_loss,confusion_matrix,
                             precision_recall_curve,precision_recall_fscore_support,roc_auc_score,roc_curve)
 from sklearn.calibration import calibration_curve
-from ml.observations import rows,ROOT,PUBLIC,PROCESSED
+from ml.observations import TARGETS,rows,ROOT,PUBLIC,PROCESSED
 from ml.mars import train,probability,design,transform
 from ml.write_reports import write as write_reports
+from ml.market_experiment import DAILY_PATH, RATE_PATH, assess
 
-VERSION="mars-6m-v1"
+VERSION="mars-6m-v2"
 TEST="2025-03-01"
 CASES={"samolet","eurotrans"}
 DATES=("2022-04-01","2023-08-01",TEST)
+LEGAL_VARIANTS=("A","B","C")
+LEGACY_MARKET={"market_price","market_yield","market_volume","market_maturity_days",
+               "market_volatility_6m",*(f"market_return_{n}m" for n in (1,3,6))}
+NEW_FINANCIAL={"cash_assets","ocf_assets","profit_assets","equity_q","equity_y"}
+
+def feature_names(data,target,variant):
+    features={k for r in data for k in r["features"]}
+    if target=="confirmed":
+        return sorted(k for k in features if variant=="C" or k.startswith("market_")==(variant=="B"))
+    return sorted(k for k in features if (not k.startswith("market_") and k not in NEW_FINANCIAL)
+                  or (variant=="B" and k in LEGACY_MARKET))
+
+def usable(features,names,target,variant):
+    present={name.startswith("market_") for name in names if features.get(name) is not None}
+    return present=={False,True} if target=="confirmed" and variant=="C" else bool(present)
 
 def dump(path,obj):
     path.parent.mkdir(exist_ok=True,parents=True)
@@ -53,25 +69,33 @@ def metrics(y,p,threshold):
                 pr=points(recall,precision),calibration=points(mean,obs),threshold=float(threshold))
 
 def experiment(data,target,variant,holdout):
-    names=sorted({k for r in data for k in r["features"] if variant=="B" or not k.startswith("market_")})
+    names=feature_names(data,target,variant)
     sets={k:[] for k in ("train","validation","calibration","test")}
     for r in data:
         part=split(r,target)
         if part not in sets or r[target] is None or (part!="test" and r["issuer_id"] in holdout):
             continue
-        if any(r["features"].get(k) is not None for k in names):
+        if usable(r["features"],names,target,variant):
             sets[part].append(dict(**{k:r["features"].get(k) for k in names},y=r[target],issuer_id=r["issuer_id"]))
     counts={k:dict(n=len(v),positive=sum(r["y"] for r in v),issuers=len(set(r["issuer_id"] for r in v)),
-                   default_issuers=len(set(r["issuer_id"] for r in v if r["y"]))) for k,v in sets.items()}
+                   default_issuers=len(set(r["issuer_id"] for r in v if r["y"])),
+                   no_default_issuers=len(set(r["issuer_id"] for r in v if not r["y"]))) for k,v in sets.items()}
     result=dict(target=target,variant=variant,counts=counts,metrics=None)
+    if target=="confirmed":
+        stages={"train":"обучение","validation":"настройка","calibration":"калибровка","test":"тест"}
+        insufficient=[stages[part] for part,c in counts.items() if min(c["default_issuers"],c["no_default_issuers"])<3]
+        if insufficient:
+            return dict(**result,reason="Меньше трёх эмитентов каждого класса ("+", ".join(insufficient)+").",
+                        status="insufficient_evidence"),None
     if any(c["positive"]==0 or c["positive"]==c["n"] for c in counts.values()):
         return dict(**result,reason="Для временной проверки нужны оба класса в каждом временном отрезке."),None
     try:
-        model=train(sets["train"],sets["validation"],sets["calibration"],names)
+        model=train(sets["train"],sets["validation"],sets["calibration"],names,
+                    require_both_groups=target=="confirmed" and variant=="C")
     except ValueError as e:
         return dict(**result,reason=str(e)),None
     def predict_part(part):
-        selected=[r for r in sets[part] if any(r.get(p["name"]) is not None for p in model["preprocess"])]
+        selected=[r for r in sets[part] if usable(r,[p["name"] for p in model["preprocess"]],target,variant)]
         return selected,probability(model,selected)
     c,p=predict_part("calibration")
     v=[r["y"] for r in c]
@@ -126,12 +150,13 @@ def run(holdout=CASES):
     inputs=[PUBLIC/"market.json",PUBLIC/"evidence.json",PROCESSED/"market_months.csv.gz"]
     if archive.exists():
         inputs.append(archive)
+    inputs.extend(path for path in (RATE_PATH,DAILY_PATH) if path.exists())
     def digest(path):
         read=gzip.open if path.suffix==".gz" else open
         with read(path,"rb") as stream:
             return hashlib.file_digest(stream,"sha256").hexdigest()
     manifest={p.relative_to(ROOT).as_posix():digest(p) for p in inputs}
-    code={f:digest(ROOT/"ml"/f) for f in ("research.py","mars.py","features.py","observations.py")}
+    code={f:digest(ROOT/"ml"/f) for f in ("research.py","mars.py","features.py","observations.py","market_features.py","market_experiment.py")}
     run_hash=hashlib.sha256(json.dumps([manifest,code,sorted(holdout)],sort_keys=True).encode()).hexdigest()
     version=VERSION+"-"+run_hash[:12]
     created=datetime.now(timezone.utc).isoformat(timespec="seconds")
@@ -141,12 +166,12 @@ def run(holdout=CASES):
         for r in data:
             f.write(json.dumps(r,ensure_ascii=False,allow_nan=False)+"\n")
     counts=dict(observations=len(data),issuers=len(set(r["issuer_id"] for r in data)))
-    for t in ("confirmed","expanded","board"):
+    for t in TARGETS:
         counts[t]={str(key):value for key,value in Counter(r[t] for r in data).items()}
     result=dict(version=version,run_hash=run_hash,generated_at=created,data_hashes=manifest,code_hashes=code,status="Исследовательская проверка",reason="Покрытие юридических дефолтов неполно. Отсутствие записи в реестре не даёт отрицательной метки.",
                 models={},proxyModels={},experiments=[],predictions=[],stress=[],counts=counts,excluded=sorted(holdout))
     for target in ("confirmed","expanded","board"):
-        for variant in ("A","B"):
+        for variant in LEGAL_VARIANTS if target=="confirmed" else ("A","B"):
             exp,model=experiment(data,target,variant,holdout)
             result["experiments"].append(exp)
             if model:
@@ -159,14 +184,15 @@ def run(holdout=CASES):
         test=[r for r in data if r["date"]>=TEST and r["z_version"]==v and r["z"] is not None and r["confirmed"] is not None]
         labels=[r["confirmed"] for r in test]
         auc=roc_auc_score(labels,[-r["z"] for r in test]) if len(set(labels))==2 else None
-        result["altman"].append(dict(version=v,n=len(test),roc_auc=auc))
+        result["altman"].append(dict(version=v,n=len(test),positive=sum(labels),roc_auc=auc))
     result["pairedMars"]=[]
     for target,key in (("confirmed","models"),("expanded","expandedModels"),("board","proxyModels")):
         pair=result.get(key,{})
-        if "A" not in pair or "B" not in pair:
+        if not set(LEGAL_VARIANTS if target=="confirmed" else ("A","B"))<=pair.keys():
             continue
         sample=[r for r in data if r["date"]>=TEST and r[target] is not None and
-                all(any(r["features"].get(p["name"]) is not None for p in m["preprocess"]) for m in pair.values())]
+                all(usable(r["features"],[p["name"] for p in m["preprocess"]],target,variant)
+                    for variant,m in pair.items())]
         y=[r[target] for r in sample]
         comp=dict(target=target,n=len(y),positive=sum(y),issuers=len({r["issuer_id"] for r in sample}))
         for variant,m in pair.items():
@@ -175,13 +201,16 @@ def run(holdout=CASES):
             comp[variant]=metrics(y,pred,exp["metrics"]["threshold"]) if len(set(y))==2 else None
         result["pairedMars"].append(comp)
     result["pairedAltman"]=[]
-    comparator=result["proxyModels"].get("B")
-    if comparator:
+    for target,group in (("confirmed","models"),("board","proxyModels")):
+        variant=next((v for v in ("C","B","A") if v in result[group]),None)
+        if not variant:
+            continue
+        comparator=result[group][variant]
         for v in ("Z","Z′","Z″"):
-            sample=[r for r in data if r["date"]>=TEST and r["z_version"]==v and r["z"] is not None and r["board"] is not None
-                    and any(r["features"].get(p["name"]) is not None for p in comparator["preprocess"])]
-            y=[r["board"] for r in sample]
-            result["pairedAltman"].append(dict(target="board",version=v,n=len(sample),positive=sum(y),
+            sample=[r for r in data if r["date"]>=TEST and r["z_version"]==v and r["z"] is not None and r[target] is not None
+                    and usable(r["features"],[p["name"] for p in comparator["preprocess"]],target,variant)]
+            y=[r[target] for r in sample]
+            result["pairedAltman"].append(dict(target=target,variant=variant,version=v,n=len(sample),positive=sum(y),
                  issuers=len({r["issuer_id"] for r in sample}),
                  z_auc=float(roc_auc_score(y,[-r["z"] for r in sample])) if len(set(y))==2 else None,
                  mars_auc=float(roc_auc_score(y,probability(comparator,[r["features"] for r in sample]))) if len(set(y))==2 else None))
@@ -191,22 +220,30 @@ def run(holdout=CASES):
             continue
         x=r["features"]
         for target,group in (("confirmed","models"),("board","proxyModels")):
-            variants={"A":None,"B":None}
+            ordered=LEGAL_VARIANTS if target=="confirmed" else ("A","B")
+            variants=dict.fromkeys(ordered)
             for variant,m in result[group].items():
-                if not r[target+"_active"] and any(x.get(p["name"]) is not None for p in m["preprocess"]):
+                if not r[target+"_active"] and usable(x,[p["name"] for p in m["preprocess"]],target,variant):
                     variants[variant]=float(probability(m,[x])[0])
-            preferred=next((v for v in ("B","A") if variants[v] is not None),None)
+            preferred=next((v for v in reversed(ordered) if variants[v] is not None),None)
             model=result[group].get(preferred)
             score=variants.get(preferred)
             point=dict(issuer_id=r["issuer_id"],date=r["date"],horizon=r["horizon"],target=target,pd=score,variants=variants,selected_variant=preferred,
                        outcome=r[target],model=version+"-"+target+"-"+(model["variant"] if model else "—"),
                        features={k:v for k,v in x.items() if v is not None},report_date=r["report_date"],
                        report_period=r["report_period"],report_age_days=r["report_age_days"],sources=list(filter(None,[r["report_source"],*r["rating_sources"],"https://iss.moex.com/iss/history/engines/stock/markets/bonds/boards/TQCB/securities.json?date="+r["date"]])),
+                       ratings=r["ratings"],z=r["z"],z_version=r["z_version"],
+                       daily_features=r.get("daily_features",{}),
+                       technical_outcome=r["technical"],market_stress_outcome=r["market_stress"],
                        validation="Временная тестовая выборка" if score is not None else "Расчёт недоступен")
             if score is not None:
                 result["predictions"].append(point)
             if r["issuer_id"] in CASES:
                 result["stress"].append(point)
+    result["priceExperiment"]=assess(data,evidence,TEST)
+    result["legalEvents"]=[{k:e.get(k) for k in ("issuer_id","issuer_name","isin","date","confirmed_on",
+                           "confirmed_published","cured_on","source","confirmation_source")}
+                           for e in evidence["events"] if e["type"]=="confirmed" and e.get("confirmed_on")]
     write_reports(ROOT,result)
     dump(PUBLIC/"research.json",result)
     dump(ROOT/"models/artifacts/models.json",{k:result[k] for k in ("version","run_hash","generated_at","data_hashes","code_hashes","models","proxyModels")})

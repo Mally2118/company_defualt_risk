@@ -38,10 +38,16 @@ const reports = (db, id) =>
     );
 const pd = (db, id) =>
   db.defaultIds.has(id)
-    ? "После дефолта"
+    ? "Компания уже имеет подтверждённый дефолт"
     : db.latest(id)?.pd != null
       ? fmt(db.latest(id).pd * 100, 2) + "%"
-      : "Недостаточно данных";
+      : Object.keys(db.research.models || {}).length === 0
+        ? "Модель юридической PD не обучена"
+        : !details(db, id).some((b) => db.q.get(b.isin)?.length)
+          ? "Нет доступных котировок на дату"
+          : !reports(db, id).length && !ratings(db, id).some((r) => r.rating)
+            ? "Отсутствуют финансовые признаки и рейтинг"
+            : "Нет пригодной независимой оценки";
 export function Catalog({ db }) {
   const [search, setSearch] = useState(""),
     [sector, setSector] = useState(""),
@@ -75,7 +81,7 @@ export function Catalog({ db }) {
     "Компания",
     "Отрасль",
     "Последняя запись рейтинга",
-    "PD 6М",
+    "Юридическая PD 6М",
     "Режим «Д», 6М · последний срез",
     "Изменение PD",
     "Выпуски",
@@ -95,7 +101,9 @@ export function Catalog({ db }) {
       <a href={link("issuer", i.id)}>{i.name}</a>,
       i.sector,
       r?.rating || r?.status,
-      pd(db, i.id),
+      db.latest(i.id) && !db.defaultIds.has(i.id) ? (
+        <>{pd(db, i.id)} · {date(db.latest(i.id).date)} <Passport db={db} row={db.latest(i.id)} /></>
+      ) : pd(db, i.id),
       db.proxy(i.id)?.pd != null
         ? fmt(100 * db.proxy(i.id).pd, 2) + "% · " + date(db.proxy(i.id).date)
         : "—",
@@ -433,7 +441,18 @@ export function Bonds({ db, isin }) {
                       .join(", ")
                   : "Нет действующего допуска в проверенных режимах"
                 : i.status,
-              "Риск эмитента на 6М": pd(db, i.issuer_id),
+              "Юридическая PD эмитента на 6М": (
+                <>
+                  {pd(db, i.issuer_id)}
+                  {!db.defaultIds.has(i.issuer_id) && db.latest(i.issuer_id) && <>
+                    {" · " + date(db.latest(i.issuer_id).date)}{" "}
+                    <Passport db={db} row={db.latest(i.issuer_id)} />
+                  </>}
+                </>
+              ),
+              "Оценка входа эмитента в режим «Д»": db.proxy(i.issuer_id)?.pd != null
+                ? fmt(100 * db.proxy(i.issuer_id).pd, 2) + "% · " + date(db.proxy(i.issuer_id).date)
+                : "—",
               "Последнее событие выпуска": e.length
                 ? db.eventLabel(
                     [...e].sort((a, b) => b.date.localeCompare(a.date))[0],

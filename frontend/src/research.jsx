@@ -26,6 +26,15 @@ const names = {
   operating_profit: "Операционная прибыль",
   operating_cashflow: "Операционный денежный поток",
   market_price: "Медианная цена, % номинала",
+  market_min_price: "Минимальная цена, % номинала",
+  market_worst_return_90d: "Худшее изменение цены за 90 дней, %",
+  market_trades: "Медиана числа сделок за сессию",
+  market_zspread: "Z-спред по данным ISS, б. п.",
+  market_quote_age_days: "Дней от последней сделки",
+  market_volatility_daily_30d: "Годовая волатильность по дневным ценам за 30 дней",
+  market_large_down_sessions_30d: "Сессии с падением от 3% за 30 дней",
+  market_discount_to_par: "Дисконт минимальной цены к номиналу, п. п.",
+  market_trades_weighted_price: "Цена, взвешенная по числу сделок, % номинала",
   market_yield: "Медианная биржевая доходность, %",
   market_volatility_6m: "Годовая волатильность по месячным ценам",
   market_volume: "Медианный объём, шт.",
@@ -39,12 +48,23 @@ const names = {
   ra_change_12: "Изменение рейтинга за год",
 };
 export function featureName(k) {
+  const movement = k.match(/^market_(return|drawdown|below_peak|yield_change|spread_change)_(\d+)d$/);
+  if (movement) {
+    const [_, metric, days] = movement;
+    return {
+      return: "Изменение цены, %",
+      drawdown: "Наибольшая просадка, %",
+      below_peak: "Отклонение от максимума, %",
+      yield_change: "Изменение доходности, п. п.",
+      spread_change: "Изменение Z-спреда, б. п.",
+    }[metric] + " · " + days + " дней";
+  }
   return labels[k] || names[k] || k;
 }
 export function Passport({ db, row }) {
   const group =
       row.target === "board" ? db.research.proxyModels : db.research.models,
-    model = group?.B || group?.A;
+    model = row.selected_variant ? group?.[row.selected_variant] : null;
   const p = predict(model, row.features, row.date);
   const used = model?.preprocess || [];
   const factors = p.factors.filter((x) => x.contribution !== 0).slice(0, 5);
@@ -99,6 +119,21 @@ export function Passport({ db, row }) {
           fmt(f.scale, 4),
         ])}
       />
+      {used.length === 0 && (
+        <Table
+          heads={["Наблюдаемый признак", "Значение на дату среза"]}
+          rows={Object.entries(row.features).map(([k, v]) => [featureName(k), fmt(v, 4)])}
+        />
+      )}
+      {Object.keys(row.daily_features || {}).length > 0 && (
+        <details>
+          <summary>Показатели по дневным котировкам</summary>
+          <Table
+            heads={["Показатель", "Значение на дату среза"]}
+            rows={Object.entries(row.daily_features).map(([k, v]) => [featureName(k), fmt(v, 4)])}
+          />
+        </details>
+      )}
       {factors.length > 0 && (
         <Table
           heads={["Базисный член", "Вклад в логарифм шансов"]}
@@ -125,6 +160,10 @@ export function History({ db, id }) {
       .filter((r) => r.target === target)
       .sort((a, b) => a.date.localeCompare(b.date));
   const all = db.events.filter((e) => e.issuer_id === id);
+  const series = (name, value) => ({ name, points: filtered.map((r) => ({ d: r.date, v: value(r) })) });
+  const probability = (value) => value == null ? null : value * 100;
+  const score = (value) => value == null ? "—" : fmt(value * 100, 2) + "%";
+  const zVersions = [...new Set(filtered.filter((r) => r.z != null).map((r) => r.z_version))];
   return (
     <Panel
       title={"Ретроспектива · " + (db.byId.get(id)?.name || id)}
@@ -140,17 +179,19 @@ export function History({ db, id }) {
           </option>
         ))}
       </select>
-      <Chart
-        series={[
-          {
-            name: targets[target] + " за 6М, %",
-            points: filtered.map((r) => ({
-              d: r.date,
-              v: r.pd == null ? null : r.pd * 100,
-            })),
-          },
-        ]}
-      />
+      {target === "board" || filtered.some((r) => r.pd != null) ? (
+        <Chart series={target === "confirmed"
+          ? ["A", "B", "C"].map((k) => series("MARS-" + k, (r) => probability(r.variants?.[k])))
+          : [series(targets[target] + " за 6М", (r) => probability(r.pd))]} />
+      ) : <Empty>Модель юридической PD не обучена. Ниже доступны наблюдавшиеся показатели.</Empty>}
+      {target === "confirmed" && <>
+        <Chart unit="% номинала" series={[
+          series("Минимальная цена", (r) => r.features.market_min_price),
+          series("Медианная цена", (r) => r.features.market_price),
+        ]} />
+        {zVersions.length > 0 && <Chart unit="баллы" series={zVersions.map((v) =>
+          series("Альтман " + v, (r) => r.z_version === v ? r.z : null))} />}
+      </>}
       {id === "samolet" && (
         <p>
           В 2026 году в реестре отражены технические нарушения и отдельные даты
@@ -173,23 +214,28 @@ export function History({ db, id }) {
         <Table
           heads={[
             "Дата",
-            "Оценка 6М",
+            ...(target === "confirmed" ? ["MARS-A", "MARS-B", "MARS-C", "Альтман", "Мин. цена / доходность ISS", "Рейтинг"] : ["Оценка 6М"]),
             "Исход к концу горизонта",
             "Кредитные события в окне",
             "Расчёт",
           ]}
           rows={filtered.map((r) => [
             date(r.date),
-            r.pd == null ? "Нет оценки" : fmt(r.pd * 100, 2) + "%",
+            ...(target === "confirmed" ? [
+              ...["A", "B", "C"].map((k) => score(r.variants?.[k])),
+              r.z == null ? "—" : r.z_version + " = " + fmt(r.z, 3),
+              fmt(r.features.market_min_price, 2) + " / " + fmt(r.features.market_yield, 2),
+              r.ratings?.map((q) => [q.agency, q.rating, date(q.date)].filter(Boolean).join(" ")).join(", ") || "—",
+            ] : [score(r.pd)]),
             r.outcome == null
               ? "Не установлен"
               : r.outcome
                 ? "Наступил"
                 : "Не наступил",
             all
-              .filter((e) => r.date < e.date && e.date <= r.horizon)
+              .filter((e) => r.date < (e.confirmed_on || e.date) && (e.confirmed_on || e.date) <= r.horizon)
               .slice(0, 2)
-              .map((e) => date(e.date) + " · " + db.eventLabel(e))
+              .map((e) => date(e.confirmed_on || e.date) + " · " + db.eventLabel(e))
               .join(", ") || "Нет записей",
             <Passport db={db} row={r} />,
           ])}
@@ -216,9 +262,8 @@ export function Results({ db }) {
       <Panel title="Временная проверка" sub={r.version}>
         <p>{r.reason}</p>
         <p>
-          Вариант A использует финансовые и рейтинговые признаки, вариант B
-          дополнительно учитывает рынок. Вход в специальный режим биржи «Д»
-          анализируется как отдельный наблюдаемый исход.
+          Для юридической цели A использует отчётность и рейтинги, B — котировки,
+          C — оба набора. Биржевая модель B сохраняет комбинированный набор признаков.
         </p>
         <Table
           heads={[
@@ -247,9 +292,9 @@ export function Results({ db }) {
               ].map((k) => fmt(e.metrics?.[k], 3)),
             ]),
             ...(r.altman || []).map((a) => [
-              "Альтман " + a.version,
+              "Альтман " + a.version + " · подтверждённый дефолт",
               a.n,
-              "—",
+              a.positive ?? "—",
               fmt(a.roc_auc, 3),
               "—",
               "—",
@@ -262,7 +307,7 @@ export function Results({ db }) {
       </Panel>
       <Panel
         title="Сравнение на одних и тех же срезах"
-        sub="Ранжирование для биржевого исхода. Чем ниже балл Альтмана, тем выше риск."
+        sub="Чем ниже балл Альтмана, тем выше риск."
       >
         <Table
           heads={[
@@ -274,7 +319,7 @@ export function Results({ db }) {
             "ROC-AUC MARS",
           ]}
           rows={(r.pairedAltman || []).map((a) => [
-            a.version,
+            a.version + " · " + targets[a.target] + " · MARS " + (a.variant || "B"),
             a.n,
             a.issuers,
             a.positive,
@@ -290,7 +335,7 @@ export function Results({ db }) {
       {r.pairedMars?.length > 0 && (
         <Panel
           title="Вклад рыночных признаков"
-          sub="Оценки A и B на одинаковых строках теста"
+          sub="Оценки моделей на одинаковых строках теста"
         >
           <Table
             heads={[
@@ -299,21 +344,34 @@ export function Results({ db }) {
               "Эмитентов",
               "ROC-AUC A",
               "ROC-AUC B",
+              "ROC-AUC C",
               "AP A",
               "AP B",
+              "AP C",
               "Brier A",
               "Brier B",
+              "Brier C",
             ]}
             rows={r.pairedMars.map((v) => [
               targets[v.target],
               v.n,
               v.issuers,
-              ...["roc_auc", "pr_auc", "brier"].flatMap((k) => [
-                fmt(v.A[k], 3),
-                fmt(v.B[k], 3),
-              ]),
+              ...["roc_auc", "pr_auc", "brier"].flatMap((k) =>
+                ["A", "B", "C"].map((variant) => fmt(v[variant]?.[k], 3))),
             ])}
           />
+        </Panel>
+      )}
+      {r.priceExperiment?.rules?.length > 0 && (
+        <Panel title="Рыночные сигналы перед подтверждённым дефолтом">
+          <Table
+            heads={["Сигнал", "Эмитентов с дефолтом", "Обнаружено окон", "Пропущено окон", "Ложных тревог", "Без тревоги"]}
+            rows={r.priceExperiment.rules.map((rule) => {
+              const { default_issuers, tp, fn, fp, tn } = rule.groups["Все размеченные окна"];
+              return [rule.name, default_issuers, tp, fn, fp, tn];
+            })}
+          />
+          <p>Окна одного эмитента пересекаются. Частоты описывают размеченную выборку.</p>
         </Panel>
       )}
       <Panel title="Диагностика эксперимента">

@@ -61,3 +61,77 @@ def write(root,result):
                 lines+=["",f"{name}. Для дат с завершённым горизонтом в архиве нет положительного окна по этому исходу. По незавершённым окнам нельзя оценить своевременность прогноза."]
     lines+=["","Для каждой даты значения рассчитанных признаков, источники и версия модели находятся в таблице ретроспективы в приложении и в массиве stress файла research.json."]
     (folder/"results.md").write_text("\n".join(lines)+"\n",encoding="utf8")
+    write_legal(folder,result)
+
+
+def write_legal(folder, result):
+    counts=result["counts"]
+    lines=["# Юридический дефолт и сигналы рынка","",
+           f"Версия исследования — {result['version']}.",
+           "", "| Исход 6М | 1 | 0 | Не установлен |", "|---|---:|---:|---:|"]
+    names={"confirmed":"Подтверждённый дефолт","technical":"Технический дефолт",
+           "expanded":"Техническое или подтверждённое нарушение","board":"Первый вход в режим «Д»",
+           "market_stress":"Пересечение 70% номинала по месячным ценам"}
+    for key,name in names.items():
+        c=counts[key]
+        lines.append(f"| {name} | {c.get('1',0)} | {c.get('0',0)} | {c.get('None',0)} |")
+    lines+=["","## Датированные подтверждения","",
+            "| Юридическое лицо | ISIN | Срок неисполненного платежа | Дефолт | Публикация | Источник |",
+            "|---|---|---|---|---|---|"]
+    for e in sorted(result["legalEvents"],key=lambda e:(e["confirmed_on"],e["isin"])):
+        lines.append(f"| {e.get('issuer_name') or e['issuer_id']} | {e['isin']} | {e['date']} | {e['confirmed_on']} | {e['confirmed_published']} | [Раскрытие]({e['confirmation_source'] or e['source']}) |")
+    lines+=["","## Временное сравнение моделей","",
+            "В таблице приведено количество уникальных положительных и отрицательных эмитентов (плюсы / минусы). MARS-A использует финансы и рейтинги, MARS-B — рынок, MARS-C требует оба набора.",
+            "", "| Вариант | Обучение | Настройка | Калибровка | Тест | Статус |",
+            "|---|---:|---:|---:|---:|---|"]
+    for e in result["experiments"]:
+        if e["target"]!="confirmed":
+            continue
+        parts=" | ".join(f"{c['default_issuers']} / {c['no_default_issuers']}" for c in e["counts"].values())
+        lines.append(f"| MARS-{e['variant']} | {parts} | {e.get('reason') or 'Оценка в отчёте сравнения моделей'} |")
+    lines+=["","| Вариант Альтмана | Тестовые окна | Положительные окна | ROC-AUC |","|---|---:|---:|---:|"]
+    for a in result["altman"]:
+        auc="—" if a["roc_auc"] is None else f"{a['roc_auc']:.4f}"
+        lines.append(f"| {a['version']} | {a['n']} | {a['positive']} | {auc} |")
+    experiment=result["priceExperiment"]
+    lines+=["","## Проверка заранее заданных рыночных сигналов","",
+            "В расчёт входят только размеченные окна с доступным сигналом. Повторные окна одного эмитента зависимы. Частоты ложных тревог описывают архивную группу с установленным исходом. Они не оценивают долю ложных тревог по всему рынку.",
+            "Группы ликвидности строятся по медиане числа сделок выпусков за сессию наблюдения."]
+    if experiment["rate_source"]:
+        lines.extend(["",f"Классы процентных ставок построены на фактической ставке на дату среза. [Банк России]({experiment['rate_source']})"])
+    def rate(a,b):
+        return "—" if not b else f"{a/b:.1%}"
+    for rule in experiment["rules"]:
+        lines+=["",f"### {rule['name']}","",
+                "| Группа | Эмитенты с дефолтом | TP | FN | FP | TN | Recall | Доля ложных тревог |",
+                "|---|---:|---:|---:|---:|---:|---:|---:|"]
+        for name,c in rule["groups"].items():
+            lines.append(f"| {name} | {c['default_issuers']} | {c['tp']} | {c['fn']} | {c['fp']} | {c['tn']} | {rate(c['tp'],c['tp']+c['fn'])} | {rate(c['fp'],c['fp']+c['tn'])} |")
+        lines+=["","| Эмитент | Ранний наблюдавшийся сигнал | Дата дефолта | Опережение, дней |",
+                "|---|---|---|---:|"]
+        for lead in rule["lead"]:
+            lines.append(f"| [{lead['issuer']}]({lead['source']}) | {lead['signal'] or '—'} | {lead['default']} | {lead['days'] if lead['days'] is not None else '—'} |")
+    lines+=["","## Дневные цены дефолтных выпусков","",
+            "Последние 180 календарных дней до события. Дневную историю скачали для уже известных случаев, поэтому эта таблица используется только для описания случаев. Сессии с отсутствием торгов пропущены.",
+            "", "| Эмитент | ISIN | Сессии со сделками | Мин. цена, % | Первое наблюдение ниже 70% | Опережение, дней |",
+            "|---|---|---:|---:|---|---:|"]
+    for p in experiment.get("daily_cases",[]):
+        days=p["days"] if p["days"] is not None else "—"
+        lines.append(f"| {p['issuer']} | [{p['isin']}]({p['quote_source']}) | {p['trades']} | {p['min_price']:.2f} | {p['first_signal'] or '—'} | {days} |")
+    lines+=["","## «Самолёт» и «ЕвроТранс»","",
+            "Эмитенты исключены из обучения, настройки и калибровки в основном запуске. Прочерк в результатах MARS означает отсутствие пригодной модели по выбранной цели. Режим «Д» и его прогнозы доступны в отдельной ретроспективе.",
+            "", "| Эмитент | Дата | Мин. цена, % | Худшее изменение за 90 д., % | Доходность ISS, % | Рейтинг | Альтман | MARS-A / B / C | Default_6M |",
+            "|---|---|---:|---:|---:|---|---|---|---:|"]
+    def num(value):
+        return "—" if value is None else f"{value:.2f}"
+    for p in result["stress"]:
+        if p["target"]!="confirmed":
+            continue
+        f=p["features"]
+        issuer={"samolet":"Самолёт","eurotrans":"ЕвроТранс"}[p["issuer_id"]]
+        ratings=", ".join(f"{r['agency']} {r['rating']}" for r in p["ratings"] if r["rating"]) or "—"
+        z=f"{p['z_version']} {num(p['z'])}" if p["z"] is not None else "—"
+        estimates=" / ".join("—" if v is None else f"{v:.2%}" for v in p["variants"].values())
+        outcome="—" if p["outcome"] is None else p["outcome"]
+        lines.append(f"| {issuer} | {p['date']} | {num(f.get('market_min_price'))} | {num(f.get('market_worst_return_90d'))} | {num(f.get('market_yield'))} | {ratings} | {z} | {estimates} | {outcome} |")
+    (folder/"legal_default.md").write_text("\n".join(lines)+"\n",encoding="utf8")

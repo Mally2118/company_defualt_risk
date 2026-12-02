@@ -131,6 +131,9 @@ def quarters(reg, monthly=False):
         "yield",
         "volume",
         "maturity",
+        "turnover",
+        "numtrades",
+        "zspread",
     ]
     output = OUT / ("market_months.csv.gz" if monthly else "market_quarters.csv.gz")
     with (
@@ -156,6 +159,9 @@ def quarters(reg, monthly=False):
                                     row["YIELDCLOSE"],
                                     row["VOLUME"],
                                     row["MATDATE"],
+                                    row.get("VALUE"),
+                                    row.get("NUMTRADES"),
+                                    row.get("ZSPREAD"),
                                 ],
                             )
                         )

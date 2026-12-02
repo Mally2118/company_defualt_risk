@@ -83,6 +83,18 @@ try {
     assert.ok(await page.locator("article h2").count(), route);
   }
 
+  await page.goto(base + "#/catalog");
+  await page.getByText("Модель юридической PD не обучена", { exact: true }).first().waitFor();
+  await page.locator("th").filter({ hasText: "Режим «Д», 6М" }).waitFor({ state: "attached" });
+  await page.goto(base + "#/models");
+  await page.getByRole("heading", { name: "Рыночные сигналы перед подтверждённым дефолтом" }).waitFor();
+  const casePanel = page.locator(".panel").filter({ has: page.getByRole("heading", { name: /Ретроспектива.*ЕвроТранс/i }) });
+  await casePanel.locator("select").selectOption("confirmed");
+  await casePanel.getByText(/Модель юридической PD не обучена/).waitFor();
+  await casePanel.locator("summary").first().click();
+  await casePanel.locator("th").filter({ hasText: "MARS-C" }).waitFor({ state: "attached" });
+  await casePanel.getByRole("cell", { name: "Наступил", exact: true }).first().waitFor();
+
   await page.goto(base + "#/issuer/etalon");
   const period = page.getByLabel("Отчёт для коэффициентов и Альтмана");
   const quarterOption = period
@@ -114,8 +126,14 @@ try {
       .getByText("Ответ ISS получен", { exact: false })
       .waitFor({ timeout: 45000 });
   } else {
+    const refresh = page.getByRole("button", { name: "Обновить из MOEX ISS" });
+    const issPattern = "https://iss.moex.com/**";
+    await page.route(issPattern, (route) => route.abort());
+    await refresh.click();
+    await page.getByText(/ISS недоступна · показан сохранённый снимок/).waitFor();
+    await page.unroute(issPattern);
     let calls = 0;
-    await page.route("https://iss.moex.com/**", async (route) => {
+    await page.route(issPattern, async (route) => {
       calls++;
       const url = new URL(route.request().url()),
         ymd = new Date().toISOString().slice(0, 10);
@@ -163,7 +181,6 @@ try {
         headers: { "access-control-allow-origin": "*" },
       });
     });
-    const refresh = page.getByRole("button", { name: "Обновить из MOEX ISS" });
     await refresh.click();
     await page.getByText("Ответ ISS получен", { exact: false }).waitFor();
     assert.equal(calls, 3);
@@ -183,7 +200,7 @@ try {
     await cy.locator(".katex").nth(1).waitFor();
     assert.match(await cy.locator("p strong").innerText(), /19,75%/);
     await page.keyboard.press("Escape");
-    await page.unroute("https://iss.moex.com/**");
+    await page.unroute(issPattern);
   }
   await page.goto(base + "#/issuer/samolet");
   await page

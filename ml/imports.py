@@ -11,7 +11,7 @@ SCHEMA = {
     "coverage": ("issuer_id", "start", "end", "available_from"),
 }
 NUMERIC = set("assets current_assets current_liabilities cash short_investments receivables inventory short_debt debt equity liabilities ebit ebitda interest profit revenue ocf capex retained_earnings market_cap".split())
-DATES = set("start end period date published retrieved available_from confirmed_on cured_on".split())
+DATES = set("start end period date published retrieved available_from confirmed_on confirmed_published cured_on".split())
 
 
 def merge_imports(snapshot, folder):
@@ -45,6 +45,9 @@ def merge_imports(snapshot, folder):
                     raise ValueError(f"{path}:{n} — публикация раньше конца периода")
                 if name == "events" and row["type"] not in {"confirmed","technical","cured","other"}:
                     raise ValueError(f"{path}:{n} — неизвестная категория события")
+                if name == "events" and row.get("confirmed_on") and not (
+                        row["date"] <= row["confirmed_on"] <= (row.get("confirmed_published") or row["published"])):
+                    raise ValueError(f"{path}:{n} — проверьте дату дефолта и публикацию подтверждения")
                 row.setdefault("available_from", row.get("published"))
                 identity = tuple(row[k] for k in keys) + (row["source"],)
                 if identity not in existing:

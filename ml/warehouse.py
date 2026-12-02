@@ -4,6 +4,7 @@ import gzip
 import json
 import sqlite3
 from pathlib import Path
+from time import sleep
 
 ROOT = Path(__file__).resolve().parents[1]
 PUBLIC = ROOT / "frontend/public/data"
@@ -31,6 +32,7 @@ def build():
                                    volume REAL, PRIMARY KEY(isin,date));
         CREATE TABLE monthly_market(issuer_id TEXT REFERENCES issuer, isin TEXT REFERENCES issue,
                                     date TEXT, price REAL, yield REAL, volume REAL, maturity TEXT,
+                                    turnover REAL, numtrades INTEGER, zspread REAL,
                                     PRIMARY KEY(isin,date));
         CREATE TABLE report(issuer_id TEXT REFERENCES issuer, period TEXT, published TEXT,
                             standard TEXT, scope TEXT, unit TEXT, values_json TEXT NOT NULL);
@@ -39,8 +41,10 @@ def build():
         CREATE TABLE credit_event(issuer_id TEXT REFERENCES issuer, isin TEXT, date TEXT,
                                   type TEXT, source TEXT, metadata TEXT);
         CREATE TABLE observation(issuer_id TEXT REFERENCES issuer, date TEXT, horizon TEXT,
-                                 default_6m INTEGER, expanded_6m INTEGER, board_6m INTEGER,
-                                 features_json TEXT, PRIMARY KEY(issuer_id,date));
+                                 default_6m INTEGER, technical_default_6m INTEGER,
+                                 expanded_6m INTEGER, board_d_6m INTEGER, market_stress_6m INTEGER,
+                                 features_json TEXT, board_6m INTEGER AS (board_d_6m) VIRTUAL,
+                                 PRIMARY KEY(issuer_id,date));
         """)
         def encode(r):
             return json.dumps(r, ensure_ascii=False, separators=(",", ":"))
@@ -71,8 +75,8 @@ def build():
                 if r["isin"] not in instruments:
                     issue(r)
                     instruments.add(r["isin"])
-                conn.execute("INSERT INTO monthly_market VALUES(?,?,?,?,?,?,?)",
-                             tuple(r.get(k) or None for k in ("issuer_id","isin","date","price","yield","volume","maturity")))
+                conn.execute("INSERT INTO monthly_market VALUES(?,?,?,?,?,?,?,?,?,?)",
+                             tuple(r.get(k) or None for k in ("issuer_id","isin","date","price","yield","volume","maturity","turnover","numtrades","zspread")))
         for table, key, fields in [
             ("report","reports",["issuer_id","period","published","standard","scope","unit"]),
             ("rating","ratings",["issuer_id","date","agency","rating","source"]),
@@ -93,8 +97,9 @@ def build():
         with gzip.open(OUT / "issuer_observations.jsonl.gz","rt",encoding="utf8") as f:
             for line in f:
                 r = json.loads(line)
-                conn.execute("INSERT INTO observation VALUES(?,?,?,?,?,?,?)",
-                             [r[k] for k in ("issuer_id","date","horizon","confirmed","expanded","board")]+[encode(r["features"])])
+                conn.execute("INSERT INTO observation VALUES(?,?,?,?,?,?,?,?,?)",
+                             [r[k] for k in ("issuer_id","date","horizon","confirmed","technical","expanded","board","market_stress")]
+                             +[encode({k:v for k,v in r["features"].items() if v is not None})])
         conn.executescript("""
         CREATE INDEX report_time ON report(issuer_id,published,period);
         CREATE INDEX rating_time ON rating(issuer_id,date);
@@ -104,7 +109,14 @@ def build():
         if conn.execute("PRAGMA integrity_check").fetchone()[0] != "ok":
             raise ValueError("Ошибка целостности SQLite")
     conn.close()
-    temp.replace(path)
+    for attempt in range(5):
+        try:
+            temp.replace(path)
+            break
+        except PermissionError:
+            if attempt==4:
+                raise
+            sleep(0.25 * 2**attempt)
     print(path)
 
 
