@@ -1,3 +1,4 @@
+import {Info} from "lucide-react";
 import React, { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { fmt, Source } from "./components";
@@ -34,6 +35,8 @@ export function Formula({
   source,
   triggerLabel,
   children,
+  overview,
+  sourceSummary,
 }) {
   const panel = useRef(null),
     trigger = useRef(null),
@@ -59,7 +62,7 @@ export function Formula({
           setOpen(true);
         }}
       >
-        {triggerLabel || "?"}
+        {triggerLabel ? <><Info size={15} aria-hidden="true"/><span>{triggerLabel}</span></> : "?"}
       </button>
       {open &&
         createPortal(
@@ -67,14 +70,14 @@ export function Formula({
             ref={panel}
             className={"formula-dialog " + (wide ? "formula-wide" : "")}
             aria-label={title}
-            onClose={() => setOpen(false)}
+            onClose={() => {setOpen(false);trigger.current?.focus();}}
             onClick={(e) => {
               if (e.target === panel.current) panel.current.close();
             }}
           >
             <div className="formula-card relative">
               <header>
-                <h2>{title}</h2>
+                <h2>{overview?"Почему такая оценка?":title}</h2>
                 <button
                   type="button"
                   aria-label="Закрыть формулу"
@@ -83,6 +86,9 @@ export function Formula({
                   ×
                 </button>
               </header>
+              {overview}
+              <TechnicalDetails collapsed={!!overview}>
+              {overview&&<h3>{title}</h3>}
               <Equation text={tex} />
               {variables.length > 0 && (
                 <dl>
@@ -104,12 +110,14 @@ export function Formula({
               <p>{meaning}</p>
               <Source url={source}>Исходные данные</Source>
               {children}
+              </TechnicalDetails>
+              {sourceSummary}
               <button
                 type="button"
                 onClick={async () => {
                   try {
                     await navigator.clipboard.writeText(
-                      [tex, substitution, panel.current?.innerText].filter(Boolean).join("\n"),
+                      [tex, substitution, panel.current?.textContent].filter(Boolean).join("\n"),
                     );
                     setNotice("Формула скопирована");
                   } catch {
@@ -126,6 +134,10 @@ export function Formula({
         )}
     </span>
   );
+}
+
+function TechnicalDetails({collapsed,children}) {
+ return collapsed ? <details className="explanation-math"><summary>Подробный математический расчёт</summary><div>{children}</div></details> : <>{children}</>;
 }
 
 const meanings = {
@@ -196,7 +208,7 @@ export function RatioFormula({ name, label, report, value, meaning }) {
   );
 }
 
-export function AltmanFormula({ score, kind, source }) {
+export function AltmanFormula({ score, kind, source, issuerName }) {
   const available = altmanVersions[kind];
   if (!available) return null;
   const [version, weights] = available,
@@ -214,6 +226,9 @@ export function AltmanFormula({ score, kind, source }) {
       wide
       source={source}
       title={"Оценка Альтмана " + version}
+      overview={<div className="explanation-overview"><section className="explanation-result"><h3>Что показывает финансовая отчётность?</h3><h4>{issuerName||score?.report?.issuer_name||score?.report?.issuer_id||"Выбранная отчётность"}</h4><small>Финансовый период: {score?.report?.period||"не указан"}</small><p className="explanation-value">{score?.score==null?"Оценка не рассчитана":version+" = "+fmt(score.score,4)}</p><p>{score?.zone||"Недостаточно данных для определения зоны"}</p><p>Альтман сопоставляет запас капитала, прибыльность и обязательства компании. Результат — финансовый Z-score, а не процент вероятности дефолта и не шестимесячный прогноз.</p></section><section><h3>Из чего складывается оценка?</h3>{names.slice(0,weights.length).map((name,i)=><details key={name}><summary>{name}: {score?.inputs?fmt(score.inputs[i],5):"нет значения"}</summary><p>{["Оборотный капитал — оборотные активы за вычетом краткосрочных обязательств. Показывает запас для ближайших платежей.","Нераспределённая прибыль показывает накопленный финансовый результат относительно активов.","EBIT — прибыль до процентов и налогов. Её доля в активах характеризует операционную прибыльность.","Капитал сопоставляется с обязательствами: это один из показателей финансового запаса.","Выручка относительно активов показывает интенсивность использования активов."][i]}</p></details>)}</section><section><h3>Ограничения оценки</h3><p>Это оценка по выбранной версии {version}. Исторические пороги не гарантируют одинаковую точность для российских компаний. Отдельная проверенная калибровка юридической PD здесь не применяется.</p></section></div>}
+      sourceSummary={<section className="explanation-sources"><h3>Откуда взялись данные?</h3><p>Использована финансовая отчётность{score?.report?.standard?" · "+score.report.standard:""}. Период: {score?.report?.period||"не указан"}; публикация: {score?.report?.published||"не указана"}.</p><Source url={source}>Исходная отчётность</Source></section>}
+
       tex={z + "=" + weights.map((w, i) => w + "X_" + (i + 1)).join("+")}
       substitution={
         score?.inputs
@@ -247,12 +262,16 @@ export function MarsFormula({
   title = "Вероятность события за 6 месяцев",
   children,
   triggerLabel,
+  overview,
+  sourceSummary,
 }) {
   return (
     <Formula
       wide
       title={title}
       triggerLabel={triggerLabel}
+      overview={overview}
+      sourceSummary={sourceSummary}
       tex={
         "\\begin{aligned} f(x)&=\\beta_0+\\sum_m\\beta_m B_m(x)\\\\ B_m(x)&=\\prod_j\\max(0,s_j(z_j-k_j))\\\\ g(x)&=a f(x)+b\\\\ p&=(1+e^{-g(x)})^{-1}\\end{aligned}"
       }

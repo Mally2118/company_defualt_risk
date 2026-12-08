@@ -71,13 +71,13 @@ try {
    }
    await page.goto("http://127.0.0.1:"+server.address().port+prefix+"#/issuer/samolet");
    await page.getByRole("button",{name:"Как получен результат?",exact:true}).first().click();
-   const modal=page.getByRole("dialog",{name:"Кредитный диагностический скоринг",exact:true});await modal.locator(".katex").waitFor();await page.waitForTimeout(180);
+   const modal=page.getByRole("dialog",{name:"Кредитный диагностический скоринг",exact:true});await modal.locator(".explanation-overview").waitFor();await page.waitForTimeout(180);
    const bounds=await modal.boundingBox();results.push({theme,width,route:"modal",bounds});
    await page.screenshot({path:join(out,`${theme}-${width}-modal.png`)});await page.keyboard.press("Escape");
    for(const kind of ["MARS","Altman"]){
     const trigger=kind==="MARS"?page.getByRole("button",{name:"Как получен результат?",exact:true}).last():page.getByRole("button",{name:/^Формула: Оценка Альтмана/}).first();
     if(!await trigger.count())continue;
-    await trigger.click();const d=page.getByRole("dialog");await d.locator(".katex").first().waitFor();await page.waitForTimeout(180);
+    await trigger.click();const d=page.getByRole("dialog");await d.locator(".explanation-overview").waitFor();await page.waitForTimeout(180);
     const bounds=await d.boundingBox();results.push({theme,width,route:"modal-"+kind,bounds});
     await page.screenshot({path:join(out,`${theme}-${width}-modal-${kind}.png`)});
     await page.keyboard.press("Escape");

@@ -1,3 +1,4 @@
+import {DiagnosisOverview,DiagnosisSources} from "./explanation";
 import {Passport} from "./research";
 import React from "react";
 import { AltmanFormula, Formula, texNum } from "./formula";
@@ -48,7 +49,7 @@ export function CreditDiagnosis({ diagnosis, issuerName, issuerInn, db, forecast
     </div>
     <p>Альтман {altman
       ? <>{altman.version} = {fmt(altman.score,3)} · {altman.zone} · {date(altman.report.period)}{" "}
-        <AltmanFormula score={altman} kind={altman.kind} source={altman.report.source} /></>
+        <AltmanFormula issuerName={issuerName} score={altman} kind={altman.kind} source={altman.report.source} /></>
       : "· Нет применимого годового расчёта"}</p>
     <details>
       <summary>Показатели, источники и покрытие</summary>
@@ -81,9 +82,11 @@ export function DiagnosisExplanation({diagnosis:d,issuer}) {
  const total=groups.reduce((s,[key])=>s+diagnosticWeights[key],0);
  const base=total?Math.round(groups.reduce((sum,[key,g])=>sum+diagnosticWeights[key]*g.factors.reduce((s,f)=>s+f.points,0)/g.factors.length,0)/total):null;
  return <Formula wide title="Кредитный диагностический скоринг" triggerLabel="Как получен результат?"
+ overview={<DiagnosisOverview diagnosis={d} issuer={issuer}/>} sourceSummary={<DiagnosisSources diagnosis={d}/>}
+ substitution={total?"S_0=\\operatorname{round}\\left(\\frac{"+groups.map(([key,g])=>diagnosticWeights[key]+"\\cdot"+texNum(g.factors.reduce((s,f)=>s+f.points,0)/g.factors.length)).join("+")+"}{"+total+"}\\right)="+base:null}
  tex={String.raw`S_0=\operatorname{round}\left(\frac{\sum_g w_g\overline{s_g}}{\sum_g w_g}\right),\quad s_i=100\max(0,\min(1,\frac{x_i-c_i}{t_i-c_i}))`}
  result={d.score==null?d.status:d.score+" / 100"}
- variables={[["S₀","Базовый балл до корректировок",base],["w_g","Экспертные веса групп: рынок 40, финансы 35, рейтинги и дисциплина 25; не обученная PD"],["xᵢ","Наблюдаемое значение"],["cᵢ, tᵢ","Пороги спокойного и стрессового состояния"],["sᵢ","Нормированный балл признака; дискретные признаки используют фиксированную шкалу"]]}
+ variables={[["g","Группа признаков"],["S_g","Средний балл наблюдаемых признаков группы"],["S₀","Базовый балл до корректировок",base],["w_g","Экспертные веса групп: рынок 40, финансы 35, рейтинги и дисциплина 25; не обученная PD"],["xᵢ","Наблюдаемое значение"],["cᵢ, tᵢ","Пороги спокойного и стрессового состояния"],["sᵢ","Нормированный балл признака; дискретные признаки используют фиксированную шкалу"]]}
  meaning="Скоринг измеряет выраженность риска, а не вероятность дефолта. Веса оставшихся групп перенормируются по их сумме. Группы отражают рыночную оценку, платёжеспособность и независимые кредитные сигналы.">
  <h3>Итог и дата</h3><p>{issuer.name} · ИНН {issuer.inn || "—"} · {date(d.t)} · {d.version}. Горизонт: диагностика на дату среза.</p>
  <h3>Использованные данные и пошаговый расчёт</h3>
@@ -91,6 +94,6 @@ export function DiagnosisExplanation({diagnosis:d,issuer}) {
  <Table heads={["Группа","Средний балл","Эффективный вес"]} rows={groups.map(([key,g])=>[groupNames[key],fmt(g.factors.reduce((s,f)=>s+f.points,0)/g.factors.length,6),fmt(diagnosticWeights[key]/total,6)])}/>
  <h3>Корректировки</h3><p>Базовый балл {fmt(base,0)}. Итог {fmt(d.score,0)}. Одна группа: минимум 25; без двух групп со средним баллом ≥65: максимум 79; неурегулированное техническое нарушение: минимум 60. При подтверждённом неисполненном событии балл не рассчитывается. Требования достаточности: две группы, либо динамика и уровень цены, либо три финансовых признака.</p>
  <h3>Источники и качество</h3><p>{d.coverage}. {d.gaps.join(". ")}. {d.summary}</p><p>Финансовая отчётность и рейтинги старше 550 дней исключаются; учитывается доступность публикации на дату среза. Рыночные ограничения указаны в покрытии.</p>
- {d.altman && <p>Оценка Альтмана <AltmanFormula score={d.altman} kind={d.altman.kind} source={d.altman.report.source}/></p>}
+ {d.altman && <p>Оценка Альтмана <AltmanFormula issuerName={issuer.name} score={d.altman} kind={d.altman.kind} source={d.altman.report.source}/></p>}
  </Formula>;
 }

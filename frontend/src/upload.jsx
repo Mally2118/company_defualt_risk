@@ -441,7 +441,7 @@ export function Upload({ db }) {
           <p className="kv">
             <span>
               Альтман {result.altman.version}{" "}
-              <AltmanFormula score={result.altman} kind={result.report.kind} />
+              <AltmanFormula score={{...result.altman,report:result.report}} kind={result.report.kind} source={result.report.source} issuerName={result.report.issuer_name} />
             </span>
             <b>
               {fmt(result.altman.score, 3)} · {result.altman.zone}

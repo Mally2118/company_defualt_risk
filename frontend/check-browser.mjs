@@ -137,7 +137,9 @@ try {
   assert.equal(await diagnosis.locator(".credit-badge").innerText(), catalogDiagnosis);
   await diagnosis.getByRole("button", {name:"Как получен результат?",exact:true}).first().click();
   const explanation=page.getByRole("dialog", {name:"Кредитный диагностический скоринг",exact:true});
-  await explanation.locator(".katex").waitFor();
+  assert.equal(await explanation.locator(".explanation-math").getAttribute("open"),null);
+  await explanation.getByText("Подробный математический расчёт",{exact:true}).click();
+  await explanation.locator(".katex").first().waitFor();
   assert.match(await explanation.innerText(), /Корректировки/);
   await page.keyboard.press("Escape");
   await diagnosis.getByRole("button", { name: "Формула: Диагностический риск-скоринг" }).click();
@@ -275,6 +277,7 @@ try {
     name: "Вероятность перехода в биржевой режим «Д» за 6 месяцев",
     exact: true,
   });
+  await detail.getByText("Подробный математический расчёт",{exact:true}).click();
   await detail.locator(".katex").nth(1).waitFor();
   await detail.getByText("Границы отсечения", { exact: true }).waitFor();
   await page.keyboard.press("Escape");
