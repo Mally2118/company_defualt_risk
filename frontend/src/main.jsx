@@ -176,7 +176,7 @@ function App() {
           </span>
         </div>
         <article>
-          <div className="title">
+          <div className={"title "+(page==="overview"?"overview-page-title":"")}>
             <div>
               <div className="context">
                 <span /> КРЕДИТНАЯ АНАЛИТИКА

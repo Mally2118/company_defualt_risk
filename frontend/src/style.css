@@ -819,3 +819,70 @@ body{background:var(--bg)}
 .dataset-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:16px 0}.dataset-grid>div{border:1px solid var(--border);border-radius:8px;padding:14px;background:var(--card)}.dataset-grid strong{display:block;font-size:1.5rem;margin:10px 0}.theme-toggle{margin-left:12px}.formula-dialog{max-height:90dvh;overflow:auto}
 
 .sidebar-info{margin-top:auto;padding:20px;font-size:.86rem}.sidebar-info a{display:flex;gap:8px;align-items:center}.analysis-search{width:100%;margin:16px 0}.search-results ul{padding:0;list-style:none;max-height:360px;overflow:auto}.search-results li{border-bottom:1px solid var(--border)}.search-results a{display:block;padding:12px}.analysis-details{margin:20px 0;border:1px solid var(--border);border-radius:8px;padding:16px}.analysis-details>summary{cursor:pointer;font-weight:600}.data-note{font-size:.82rem;color:var(--dim);line-height:1.6}
+
+/* Responsive containment: constrain children instead of clipping the document. */
+main,article,.panel,.panelhead>div,.title>div,.stats>*,.split>*,.dashgrid>*,.formgrid>*{min-width:0}
+button,.btn,input,select{max-width:100%;min-width:0}
+button,.btn{white-space:normal;overflow-wrap:anywhere}
+svg{flex-shrink:0}
+.panelhead{flex-wrap:wrap;row-gap:10px}
+.panelhead h2,.title h1{overflow-wrap:anywhere}
+.panelhead .btn{flex-shrink:0}
+.tablewrap{width:100%;max-width:100%;overscroll-behavior-x:contain}
+.tablewrap td,.tablewrap th{vertical-align:top;overflow-wrap:anywhere}
+.tablewrap td{max-width:360px}
+.formgrid{grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr))}
+.filters>*{min-width:0;max-width:100%}
+.search{max-width:100%}.search input{width:100%;min-width:0}
+.drop input[type=file]{width:100%;max-width:100%}
+.app>aside{overflow-y:auto}.brand,.sidestatus{flex-shrink:0}
+.sidebar-info{margin-top:auto}.sidestatus{margin-top:0}
+.topbar{height:auto;min-height:57px;flex-wrap:wrap;padding-top:8px;padding-bottom:8px}
+.topbar>b{min-width:0;overflow-wrap:anywhere}.topbar>svg{width:14px}
+.theme-toggle{margin-left:auto;white-space:nowrap;flex-shrink:0}
+.livestatus{margin-left:0;flex-shrink:0;white-space:nowrap}
+.stat{height:100%;background:var(--card)}.statlabel{gap:8px;align-items:flex-start;min-height:36px}.statlabel>span{min-width:0;overflow-wrap:anywhere}.statlabel svg{flex-shrink:0}
+.dataset-grid>div{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0}.dataset-grid>div>.formula-wrap{align-self:flex-end}.dataset-grid strong{margin-top:auto;padding-top:8px}
+.credit-factors ul{padding-left:20px}.credit-factors li{overflow-wrap:anywhere}
+.key-signals{width:260px;max-width:100%;font-size:.79rem;line-height:1.45;display:grid;gap:8px}
+.key-signals span{display:block;overflow-wrap:anywhere}.key-signals small{display:block;font-size:.7rem}
+.catalog-actions{display:flex;flex-direction:column;align-items:flex-start;gap:8px}.catalog-actions .formula-wrap{margin:0}.catalog-actions button{font-size:.75rem;text-align:left}
+.issuer-catalog table{min-width:1120px}.issuer-catalog td:nth-child(2){min-width:180px}.issuer-catalog td:nth-child(3){min-width:150px}.issuer-catalog td:nth-child(5){min-width:260px}.issuer-catalog td:last-child{min-width:175px}
+.formula-dialog{max-width:calc(100vw - 24px);max-height:calc(100dvh - 24px);overscroll-behavior:contain}
+.formula-card{min-width:0}.formula-card header{align-items:flex-start}.formula-card header h2{min-width:0;overflow-wrap:anywhere}.formula-card header button{flex-shrink:0}
+.formula-math{max-width:100%;min-width:0;overflow-x:auto}.katex-display{max-width:100%;overflow-x:auto;overflow-y:hidden;padding:5px 0}
+.formula-card dl{grid-template-columns:minmax(65px,.35fr) minmax(0,1fr)}
+.formula-explain{line-height:1.35}.formula-card .tablewrap td{min-width:100px}
+:root{--hero-bg:#17392c;--hero-text:#f2f7f4;--risk-red:#9e2935;--risk-amber:#805000;--risk-green:#07634c}
+:root[data-theme="dark"]{--hero-bg:#132b24;--hero-text:#edf5f1;--risk-red:#ffa9a2;--risk-amber:#f2ca85;--risk-green:#70dfbe}
+.red{color:var(--risk-red);background:color-mix(in srgb,var(--risk-red) 10%,var(--card));border-color:color-mix(in srgb,var(--risk-red) 30%,var(--border))}
+.yellow{color:var(--risk-amber);background:color-mix(in srgb,var(--risk-amber) 10%,var(--card));border-color:color-mix(in srgb,var(--risk-amber) 30%,var(--border))}
+.credit-badge.mint{color:var(--risk-green)}
+.overview-page-title{display:none}
+.overview-hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:30px;align-items:center;padding:36px;border-radius:12px;background:var(--hero-bg);color:var(--hero-text);margin-bottom:18px}
+.overview-intro{min-width:0}.overview-intro h1{font-size:clamp(2rem,4vw,3.8rem);letter-spacing:-1.6px;line-height:1.08;margin:0 0 24px;overflow-wrap:anywhere}.overview-intro p{line-height:1.6;max-width:40ch;margin:0 0 24px}
+.hero-actions{display:flex;gap:10px;flex-wrap:wrap}.hero-actions>button{color:var(--hero-text);background:transparent;border-color:var(--hero-text)}
+.overview-hero>.panel{margin:0;color:var(--tone-74)}
+.market-forecast{margin-top:12px}.market-forecast strong{display:block;font-size:1.6rem;color:var(--mint)}.market-forecast small{display:block}.market-forecast button{font-size:.72rem;padding:5px 7px}
+.overview-hero .readout{font-size:1.5rem;margin-top:12px}
+.overview-search{display:grid;grid-template-columns:minmax(170px,.6fr) minmax(0,1.4fr);gap:12px;align-items:center;padding:14px 20px}.overview-search .panelhead{margin:0}.overview-search .analysis-search{margin:0}.overview-search .search-results{grid-column:1/-1}
+.dashgrid>.panel{height:100%}.dashgrid{margin-bottom:18px}.sectors>div{display:grid;grid-template-columns:10px minmax(0,1fr) auto auto;gap:8px;align-items:start}.sectors i{width:8px;height:8px;border-radius:50%;margin:5px 0 0}.sectors b{white-space:nowrap}.donut{float:none;transform:none}.donut>div{transform:none}
+.chart{min-width:0}.chart svg{overflow:visible}.chart .tooltip{overflow-wrap:anywhere;max-width:min(260px,70%);z-index:1}.legend span{overflow-wrap:anywhere;min-width:0}.kv{align-items:flex-start}.kv b{flex-shrink:0}
+@media(min-width:1600px){.overview-hero{padding:42px;gap:42px}}
+@media(max-width:1100px){.overview-hero{padding:24px;gap:20px}.overview-intro h1{font-size:2.6rem}.dashgrid{grid-template-columns:minmax(0,1.8fr) minmax(230px,1fr)}}
+@media(max-width:900px){.overview-hero{grid-template-columns:minmax(0,1fr)}.overview-intro h1{font-size:2.4rem}.overview-intro p{max-width:65ch}.dashgrid{grid-template-columns:minmax(0,1fr)}.overview-hero .chart{max-width:100%}}
+@media(max-width:670px){.overview-hero{padding:18px;gap:20px}.overview-intro h1{font-size:2.2rem}.overview-search{grid-template-columns:minmax(0,1fr);padding:16px}.topbar{gap:6px}.topbar>b{flex:1;font-size:.75rem}.theme-toggle{font-size:.75rem;padding:7px 8px}.livestatus{display:none}.topbar>svg{display:none}.title{gap:10px}.panelhead .btn{font-size:.75rem}.charttools{align-items:flex-start}.charttools select{width:100%;max-width:100%}.statlabel{min-height:44px}.statlabel svg{padding:3px}.dataset-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.dataset-grid>div{padding:10px;font-size:.78rem}.dataset-grid button{font-size:.75rem;text-align:left;padding:7px}.dataset-grid strong{font-size:1.3rem}.sectors{display:block}.split{gap:0}.formula-card{padding:14px}.formula-card h2{font-size:1rem}}
+
+.tablewrap .numeric{white-space:nowrap;overflow-wrap:normal}
+.financial-preview table{min-width:570px}
+.dashgrid>.panel{margin-bottom:0}
+.market-summary{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:12px;align-items:start;margin:12px 0}
+.market-summary .market-forecast,.market-summary .readout{margin:0;min-width:0}.market-summary .readout{border-left:1px solid var(--border);padding-left:12px;letter-spacing:normal}.market-value-label{display:block;letter-spacing:normal;margin-bottom:6px;line-height:1.5}.market-summary .readout small:last-child{display:block}.market-summary .readout b{display:none}
+@media(max-width:450px){.market-summary{grid-template-columns:minmax(0,1fr)}.market-summary .readout{border-left:0;border-top:1px solid var(--border);padding:10px 0 0}}
+
+/* Preserve readable columns; the wrapper, rather than the page, scrolls. */
+.tablewrap table{min-width:560px}
+.tablewrap td,.tablewrap th{overflow-wrap:normal;word-break:normal}
+.issuer-catalog .tablewrap table{min-width:1120px}
+.financial-preview .tablewrap table{min-width:570px}
+@media(max-width:900px){.dashgrid{gap:18px}}

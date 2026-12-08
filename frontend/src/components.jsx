@@ -1,4 +1,4 @@
-import React, { useState, useId } from "react";
+import React, { useState, useId, useRef, useEffect } from "react";
 import { ExternalLink, Inbox } from "lucide-react";
 
 export const fmt = (v, n = 1) =>
@@ -59,6 +59,8 @@ export const colors = [
   "#de8f9e",
 ];
 export function Chart({ series, unit = "%", height = 230, domain }) {
+  const container=useRef(null);
+  const [chartWidth,setChartWidth]=useState(730);
   const [pos, setPos] = useState(null),
     gid = useId().replace(/:/g, "");
   const lines = series
@@ -69,6 +71,7 @@ export function Chart({ series, unit = "%", height = 230, domain }) {
         .sort((a, b) => a.d.localeCompare(b.d)),
     }))
     .filter((s) => s.points.length);
+  useEffect(()=>{const observer=new ResizeObserver(([entry])=>setChartWidth(Math.max(240,entry.contentRect.width)));if(container.current)observer.observe(container.current);return ()=>observer.disconnect()},[lines.length>0]);
   if (!lines.length) return <Empty>За этот период наблюдений нет.</Empty>;
   const dates = [
       ...new Set(lines.flatMap((s) => s.points.map((p) => p.d))),
@@ -78,7 +81,7 @@ export function Chart({ series, unit = "%", height = 230, domain }) {
     hi = Math.max(...vals.filter(Number.isFinite)),
     pad = Math.max((hi - lo) * 0.1, 0.01);
   const left = 45,
-    right = 706,
+    right = chartWidth-24,
     top = 18,
     bottom = height - 34,
     min = domain?.[0] ?? lo - pad,
@@ -95,14 +98,14 @@ export function Chart({ series, unit = "%", height = 230, domain }) {
           Math.abs(x(a) - pos) < Math.abs(x(b) - pos) ? a : b,
         );
   return (
-    <div className="chart" onMouseLeave={() => setPos(null)}>
+    <div ref={container} className="chart" onMouseLeave={() => setPos(null)}>
       <svg
         role="img"
         aria-label={"Динамика по датам, " + unit}
-        viewBox={`0 0 730 ${height}`}
+        viewBox={`0 0 ${chartWidth} ${height}`}
         onPointerMove={(e) => {
           const r = e.currentTarget.getBoundingClientRect();
-          setPos(((e.clientX - r.left) / r.width) * 730);
+          setPos(((e.clientX - r.left) / r.width) * chartWidth);
         }}
       >
         <defs>
@@ -194,7 +197,7 @@ export function Chart({ series, unit = "%", height = 230, domain }) {
       {active && (
         <div
           className="tooltip"
-          style={{ left: Math.min(70, Math.max(5, (pos / 730) * 100)) + "%" }}
+          style={{ left: Math.min(70, Math.max(5, (pos / chartWidth) * 100)) + "%" }}
         >
           {date(active)}
           {lines.map((s) => (
@@ -218,7 +221,7 @@ export function Chart({ series, unit = "%", height = 230, domain }) {
 }
 export function Table({ heads, rows }) {
   return rows.length ? (
-    <div className="tablewrap">
+    <div className="tablewrap" tabIndex={0} aria-label="Таблица — доступна горизонтальная прокрутка">
       <table>
         <thead>
           <tr>
@@ -231,7 +234,7 @@ export function Table({ heads, rows }) {
           {rows.map((r, i) => (
             <tr key={i}>
               {r.map((v, j) => (
-                <td key={j}>{v ?? "—"}</td>
+                <td key={j} className={typeof v==="number" || (typeof v==="string" && /^[\d\s.,%×+−—-]+$/u.test(v))?"numeric":undefined}>{v ?? "—"}</td>
               ))}
             </tr>
           ))}

@@ -43,28 +43,7 @@ export function Formula({
     if (!open) return;
     const dialog = panel.current;
     dialog.showModal();
-    if (wide || !matchMedia("(min-width: 760px)").matches) return;
-    function position() {
-      const button = trigger.current.getBoundingClientRect();
-      const bounds = dialog.getBoundingClientRect();
-      dialog.style.left =
-        Math.max(12, Math.min(button.left, innerWidth - bounds.width - 12)) +
-        "px";
-      dialog.style.top =
-        Math.max(
-          12,
-          Math.min(button.bottom + 8, innerHeight - bounds.height - 12),
-        ) + "px";
-      dialog.style.margin = "0";
-    }
-    const observer = new ResizeObserver(position);
-    observer.observe(dialog);
-    position();
-    window.addEventListener("resize", position);
-    return () => {
-      observer.disconnect();
-      window.removeEventListener("resize", position);
-    };
+
   }, [open, wide]);
   return (
     <span className="formula-wrap">

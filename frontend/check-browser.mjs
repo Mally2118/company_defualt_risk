@@ -62,6 +62,15 @@ try {
   assert.equal(await page.locator("html").getAttribute("data-theme"), "dark");
   await page.getByRole("button", {name:"Переключить тему"}).click();
   assert.ok(await page.locator(".chart svg path").count());
+  for(const name of ["Финансовые показатели и формулы","Структура выборки","Распределение риска","Проверка прогноза"])
+    await page.getByRole("heading",{name,exact:true}).waitFor();
+  await page.getByRole("button",{name:"Формула: Капитал / активы",exact:true}).click();
+  await page.getByRole("dialog",{name:"Капитал / активы",exact:true}).locator(".katex").nth(1).waitFor();
+  await page.keyboard.press("Escape");
+  await page.getByRole("combobox",{name:"Показатель графика",exact:true}).selectOption("yield");
+  await page.getByRole("heading",{name:"Котировки и кредитный риск",exact:true}).waitFor();
+  await page.getByRole("combobox",{name:"Показатель графика",exact:true}).selectOption("price");
+
   assert.equal(await page.locator("nav a").count(),5);
   assert.equal(await page.getByRole("link",{name:"Калькулятор",exact:true}).count(),0);
   const search=page.getByRole("textbox",{name:"Поиск компании или облигации"});
@@ -110,8 +119,15 @@ try {
   await page.getByRole("button",{name:"Всего компаний",exact:true}).click();
   await page.getByPlaceholder("Название или ИНН").fill("Самолёт");
   const catalogDiagnosis = await page.locator(".credit-badge").first().innerText();
+  await page.locator("th").filter({hasText:"Ключевые признаки"}).waitFor();
+  const signals=await page.locator(".issuer-catalog .key-signals").first().innerText();
+  assert.ok(signals.length>15);
+  await page.locator(".issuer-catalog").getByRole("button",{name:"Как получен результат?",exact:true}).first().click();
+  const catalogExplain=page.getByRole("dialog",{name:"Кредитный диагностический скоринг",exact:true});
+  assert.match(await catalogExplain.innerText(), /Самолёт/);await page.keyboard.press("Escape");
+
   assert.match(catalogDiagnosis, /риск/);
-  assert.equal(await page.locator(".panel").filter({has:page.getByRole("heading",{name:"Компании",exact:true})}).locator("th").count(),6);
+  assert.equal(await page.locator(".panel").filter({has:page.getByRole("heading",{name:"Компании",exact:true})}).locator("th").count(),7);
   await page.goto(base + "#/issuer/samolet");
   const diagnosis = page.locator(".credit-diagnosis");
   await diagnosis.getByRole("heading", { name: "Итог кредитного анализа" }).waitFor();

@@ -51,6 +51,12 @@ const pd = (db, id) =>
           : !reports(db, id).length && !ratings(db, id).some((r) => r.rating)
             ? "Отсутствуют финансовые признаки и рейтинг"
             : "Нет пригодной независимой оценки";
+function KeySignals({db,issuer,diagnosis}) {
+ const events=db.events.filter(e=>e.issuer_id===issuer.id&&db.confirmed(e)).sort((a,b)=>(b.confirmed_on||b.date).localeCompare(a.confirmed_on||a.date));
+ if(events.length){const e=events[0];return <div className="key-signals"><span>Подтверждённый дефолт · {date(e.confirmed_on||e.date)}</span>{e.cured_on&&<small>Обязательство исполнено {date(e.cured_on)}</small>}<Source url={e.confirmation_source||e.source}>Документ</Source></div>;}
+ const factors=(diagnosis.negatives.length?diagnosis.negatives:diagnosis.positives).slice(0,2);
+ return <div className="key-signals">{factors.length?factors.map(f=><div key={f.id} title={f.text+" · "+date(f.date)}><span>{f.text}</span>{f.date&&<small>{date(f.date)}</small>}</div>):"Нет достаточных признаков для заключения"}</div>;
+}
 export function Catalog({ db }) {
   const [search, setSearch] = useState(""),
     [sector, setSector] = useState(""),
@@ -84,15 +90,16 @@ export function Catalog({ db }) {
             ? (db.proxy(b.id)?.pd ?? -1) - (db.proxy(a.id)?.pd ?? -1)
             : a.name.localeCompare(b.name, "ru"),
     );
-  const head=["Компания","Кредитное состояние","Риск-скоринг / 100","MARS: первый вход в режим «Д», 6М","Действие"];
+  const head=["Компания","Кредитное состояние","Баллы / 100","Ключевые признаки","MARS: первый вход в режим «Д», 6М","Действие"];
   const line=i=>{const d=db.diagnostics.get(i.id),p=db.proxy(i.id);return [
     <a href={link("issuer",i.id)}>{i.name}</a>,<CreditBadge diagnosis={d}/>,d.score,
+    <KeySignals db={db} issuer={i} diagnosis={d}/>,
     p?.pd!=null?fmt(p.pd*100,2)+"% · "+date(p.date):"Нет исторического прогноза",
-    <a className="btn" href={link("issuer",i.id)}>Подробнее</a>];};
+    <div className="catalog-actions"><a className="btn" href={link("issuer",i.id)}>Подробнее</a><DiagnosisExplanation diagnosis={d} issuer={i}/></div>];};
   return (
     <>
       <Dataset db={db} onFilter={v=>{setStatus(v);setLimit(25)}}/>
-      <Panel title="Компании" sub={"Найдено компаний · " + companies.length}>
+      <Panel className="issuer-catalog" title="Компании" sub={"Найдено компаний · " + companies.length}>
         <div className="filters">
           <label className="search">
             <Search size={16} />

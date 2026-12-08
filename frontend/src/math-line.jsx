@@ -9,6 +9,6 @@ export default function MathLine({ text }) {
     trust: false,
   });
   return (
-    <div className="formula-math" dangerouslySetInnerHTML={{ __html: html }} />
+    <div className="formula-math" tabIndex={0} aria-label="Математическая формула — доступна горизонтальная прокрутка" dangerouslySetInnerHTML={{ __html: html }} />
   );
 }
