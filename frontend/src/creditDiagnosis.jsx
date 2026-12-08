@@ -39,7 +39,7 @@ export function CreditDiagnosis({ diagnosis, issuerName }) {
       /></strong>
       <small>{diagnosis.coverage}</small>
     </div>
-    <p>{summary}</p>
+    <DiagnosisExplanation diagnosis={diagnosis} issuer={{name:issuerName}}/><p>{summary}</p>
     <div className="credit-factors">
       <Factors title="Факторы риска" rows={diagnosis.negatives} />
       <Factors title="Благоприятные признаки" rows={diagnosis.positives} />
@@ -72,4 +72,23 @@ export function CreditDiagnosis({ diagnosis, issuerName }) {
       <p>Версия {diagnosis.version}. Баллы показывают выраженность сигналов. Покрытие характеризует доступность источников.</p>
     </details>
   </Panel>;
+}
+
+export function DiagnosisExplanation({diagnosis:d,issuer}) {
+ const groups=Object.entries(d.groups).filter(([,g])=>g.factors.length);
+ const total=groups.reduce((s,[key])=>s+diagnosticWeights[key],0);
+ const base=total?Math.round(groups.reduce((sum,[key,g])=>sum+diagnosticWeights[key]*g.factors.reduce((s,f)=>s+f.points,0)/g.factors.length,0)/total):null;
+ return <Formula wide title="Кредитный диагностический скоринг" triggerLabel="Как получен результат?"
+ tex={String.raw`S_0=\operatorname{round}\left(\frac{\sum_g w_g\overline{s_g}}{\sum_g w_g}\right),\quad s_i=100\max(0,\min(1,\frac{x_i-c_i}{t_i-c_i}))`}
+ result={d.score==null?d.status:d.score+" / 100"}
+ variables={[["S₀","Базовый балл до корректировок",base],["w_g","Экспертные веса групп: рынок 40, финансы 35, рейтинги и дисциплина 25; не обученная PD"],["xᵢ","Наблюдаемое значение"],["cᵢ, tᵢ","Пороги спокойного и стрессового состояния"],["sᵢ","Нормированный балл признака; дискретные признаки используют фиксированную шкалу"]]}
+ meaning="Скоринг измеряет выраженность риска, а не вероятность дефолта. Веса оставшихся групп перенормируются по их сумме. Группы отражают рыночную оценку, платёжеспособность и независимые кредитные сигналы.">
+ <h3>Итог и дата</h3><p>{issuer.name} · ИНН {issuer.inn || "—"} · {date(d.t)} · {d.version}. Горизонт: диагностика на дату среза.</p>
+ <h3>Использованные данные и пошаговый расчёт</h3>
+ <Table heads={["Параметр","Значение","Нормализация","Баллы","Вклад в S₀","Дата / источник"]} rows={groups.flatMap(([key,g])=>g.factors.map(f=>[f.title,f.value==null?f.text:fmt(f.value,6)+" "+f.unit,f.calm!=null?`100 × clamp((${f.value} − ${f.calm}) / (${f.stress} − ${f.calm}), 0, 1)`:"Дискретная шкала: "+f.text,fmt(f.points,6),fmt(f.points*diagnosticWeights[key]/total/g.factors.length,6),<>{date(f.date)} <Source url={f.source}/></>]))}/>
+ <Table heads={["Группа","Средний балл","Эффективный вес"]} rows={groups.map(([key,g])=>[groupNames[key],fmt(g.factors.reduce((s,f)=>s+f.points,0)/g.factors.length,6),fmt(diagnosticWeights[key]/total,6)])}/>
+ <h3>Корректировки</h3><p>Базовый балл {fmt(base,0)}. Итог {fmt(d.score,0)}. Одна группа: минимум 25; без двух групп со средним баллом ≥65: максимум 79; неурегулированное техническое нарушение: минимум 60. При подтверждённом неисполненном событии балл не рассчитывается. Требования достаточности: две группы, либо динамика и уровень цены, либо три финансовых признака.</p>
+ <h3>Источники и качество</h3><p>{d.coverage}. {d.gaps.join(". ")}. {d.summary}</p><p>Финансовая отчётность и рейтинги старше 550 дней исключаются; учитывается доступность публикации на дату среза. Рыночные ограничения указаны в покрытии.</p>
+ {d.altman && <p>Оценка Альтмана <AltmanFormula score={d.altman} kind={d.altman.kind} source={d.altman.report.source}/></p>}
+ </Formula>;
 }

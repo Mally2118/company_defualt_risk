@@ -130,7 +130,7 @@ export function Formula({
                 onClick={async () => {
                   try {
                     await navigator.clipboard.writeText(
-                      [tex, substitution].filter(Boolean).join("\n"),
+                      [tex, substitution, panel.current?.innerText].filter(Boolean).join("\n"),
                     );
                     setNotice("Формула скопирована");
                   } catch {
@@ -257,7 +257,7 @@ export function AltmanFormula({ score, kind, source }) {
           n,
           score?.inputs ? fmt(score.inputs[i], 5) : null,
         ])}
-      meaning="Баллы отражают финансовое состояние по выбранной версии. Пороговые зоны Альтмана не откалиброваны как шестимесячная вероятность."
+      meaning="Баллы отражают финансовое состояние по выбранной версии. Пороговые зоны Альтмана не откалиброваны как шестимесячная вероятность. Исторические границы не гарантируют одинаковую точность для российских компаний."
     />
   );
 }
@@ -278,6 +278,7 @@ export function MarsFormula({
         "\\begin{aligned} f(x)&=\\beta_0+\\sum_m\\beta_m B_m(x)\\\\ B_m(x)&=\\prod_j\\max(0,s_j(z_j-k_j))\\\\ g(x)&=a f(x)+b\\\\ p&=(1+e^{-g(x)})^{-1}\\end{aligned}"
       }
       variables={[
+        ["x", "Вектор входных признаков эмитента"], ["M", "Количество базисных функций", model?.terms?.length], ["βₘ", "Обученный коэффициент базисной функции"], ["g(x)", "Откалиброванный логит", prediction?.logit], ["P", "Вероятность указанного целевого события"], ["e", "Основание натурального логарифма ≈ 2.71828"],
         [
           "Bₘ",
           "Базисная функция. k — разрез, s — направление, z — преобразованный признак или маска пропуска.",
@@ -315,6 +316,7 @@ export function MarsFormula({
       }
       meaning="Вероятность относится к указанному исходу и срезу. Медианы, границы отсечения и масштабы рассчитаны на обучающей выборке. Калибровка выполнена на отдельном временном отрезке."
     >
+      {prediction?.pd != null && <p>f(x) = {model.intercept} + {prediction.factors.map(f=>`(${f.rawContribution})`).join(" + ")} = {prediction.rawLogit}. P = 1 / (1 + exp(−{prediction.logit})) = {prediction.pd}.</p>}
       {children}
     </Formula>
   );

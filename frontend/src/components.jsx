@@ -120,7 +120,7 @@ export function Chart({ series, unit = "%", height = 230 }) {
                 x2={right}
                 y1={y(v)}
                 y2={y(v)}
-                stroke="#2b3942"
+                stroke="var(--border)"
                 strokeDasharray="3 5"
               />
               <text x={left - 7} y={y(v) + 4} textAnchor="end">

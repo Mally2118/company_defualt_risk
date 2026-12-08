@@ -188,7 +188,7 @@ export function Overview({ db }) {
         />
         <Stat
           icon={ChartNoAxesCombined}
-          title="Средняя PD · 6 месяцев"
+          title="Юридическая PD · 6 месяцев"
           value={meanPD == null ? "—" : fmt(meanPD, 2) + "%"}
           note={
             meanPD == null
@@ -198,7 +198,7 @@ export function Overview({ db }) {
           color="purple"
         />
       </div>
-      <FinancialPreview db={db} />
+      <Panel title="Даты и происхождение данных"><p>Обновление рыночного снимка: {date(db.marketRetrieved)}. Историческая база: {date(db.metadata?.updated.evidence)}. Обучение моделей: {date(db.research.generated_at)}.</p><p>Прогнозы относятся к историческим датам наблюдений. Рыночное обновление само по себе не пересчитывает MARS.</p></Panel><FinancialPreview db={db} />
       <div className="dashgrid">
         <MarketChart db={db} />
         <Panel title="Структура выборки" sub="По отраслям эмитентов">

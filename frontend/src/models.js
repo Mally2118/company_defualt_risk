@@ -147,6 +147,7 @@ export function predict(model, features = {}, asOf = null) {
     );
     return {
       name: names.join(" × "),
+      basis, coefficient:model.coefficients[i], term, transformed:x,
       rawContribution: basis * model.coefficients[i],
       contribution: basis * model.coefficients[i] * model.calibration[0],
     };

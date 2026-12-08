@@ -1,3 +1,5 @@
+import {Dataset,issuerGroup} from "./dataset";
+import {DiagnosisExplanation} from "./creditDiagnosis";
 import { individualQuarters, flows } from "./periods";
 import { moexIssue } from "./services/moex";
 import React, { useState } from "react";
@@ -39,11 +41,11 @@ const reports = (db, id) =>
     );
 const pd = (db, id) =>
   db.defaultIds.has(id)
-    ? "Компания уже имеет подтверждённый дефолт"
+    ? "Подтверждённый дефолт в истории; новый прогноз не рассчитан"
     : db.latest(id)?.pd != null
       ? fmt(db.latest(id).pd * 100, 2) + "%"
       : Object.keys(db.research.models || {}).length === 0
-        ? "Модель юридической PD не обучена"
+        ? "Юридическая PD не рассчитана: недостаточно данных для обучения и проверки модели"
         : !details(db, id).some((b) => db.q.get(b.isin)?.length)
           ? "Нет доступных котировок на дату"
           : !reports(db, id).length && !ratings(db, id).some((r) => r.rating)
@@ -65,6 +67,8 @@ export function Catalog({ db }) {
           .includes(search.toLowerCase().replaceAll("ё", "е")) &&
         (!sector || sector === i.sector) &&
         (status === "all" ||
+          (status === issuerGroup(db,i.id)) ||
+          (status === "altman" && !!db.diagnostics.get(i.id)?.altman) ||
           (status === "default" && db.defaultIds.has(i.id)) ||
           (status === "board" && db.proxy(i.id)?.pd != null) ||
           (status === "unrated" && !ratings(db, i.id).some((r) => r.rating))),
@@ -91,6 +95,7 @@ export function Catalog({ db }) {
     "Режим «Д», 6М · MARS",
     "Альтман",
     "Дата анализа",
+    "Объяснение",
   ];
   const line = (i) => {
     const diagnosis = db.diagnostics.get(i.id);
@@ -111,10 +116,12 @@ export function Catalog({ db }) {
         : "—",
       altman ? fmt(altman.score,3)+" · "+altman.version+" · "+altman.zone : "—",
       date(diagnosis.t),
+      <><DiagnosisExplanation diagnosis={diagnosis} issuer={i}/>{db.proxy(i.id) && <Passport db={db} row={db.proxy(i.id)}/>}</>,
     ];
   };
   return (
     <>
+      <Dataset db={db} onFilter={v=>{setStatus(v);setLimit(25)}}/>
       <Panel title="Компании" sub={"Найдено компаний · " + companies.length}>
         <div className="filters">
           <label className="search">
@@ -145,7 +152,7 @@ export function Catalog({ db }) {
           >
             <option value="all">Все статусы</option>
             <option value="default">Есть дефолт в реестре</option>
-            <option value="board">Есть оценка режима «Д»</option>
+            <option value="risk">Под повышенным риском</option><option value="stable">Относительно стабильные</option><option value="unknown">Недостаточно данных</option><option value="altman">Есть Альтман</option><option value="board">Есть оценка режима «Д»</option>
             <option value="unrated">Без записей рейтинга</option>
           </select>
           <select

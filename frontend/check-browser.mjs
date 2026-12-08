@@ -55,6 +55,12 @@ try {
   await page.goto(base);
   await page.getByText("Данные загружены", { exact: true }).waitFor();
   await page.getByRole("heading", { name: "Структура выборки" }).waitFor();
+  assert.equal(await page.locator("html").getAttribute("data-theme"), "light");
+  await page.getByRole("button", {name:"Переключить тему"}).click();
+  await page.reload();
+  await page.getByText("Данные загружены", {exact:true}).waitFor();
+  assert.equal(await page.locator("html").getAttribute("data-theme"), "dark");
+  await page.getByRole("button", {name:"Переключить тему"}).click();
   assert.ok(await page.locator(".chart svg path").count());
   await page
     .getByRole("button", { name: "Формула: Капитал / активы", exact: true })
@@ -69,6 +75,10 @@ try {
     "catalog",
     "issuer/samolet",
     "issuer/eurotrans",
+    "issuer/lsr",
+    "issuer/baltic",
+    "issuer/jetlend",
+    "issuer/etalon",
     "issue/RU000A100QA0",
     "models",
     "method",
@@ -84,8 +94,12 @@ try {
   }
 
   await page.goto(base + "#/catalog");
-  await page.getByText("Модель юридической PD не обучена", { exact: true }).first().waitFor();
+  await page.getByText("Юридическая PD не рассчитана: недостаточно данных для обучения и проверки модели", { exact: true }).first().waitFor();
   await page.locator("th").filter({ hasText: "Режим «Д», 6М" }).waitFor({ state: "attached" });
+  const counts=await page.locator(".dataset-grid").first().locator("strong").allTextContents();
+  const nums=counts.map(x=>Number(x.replace(/\D/g,"")));
+  assert.equal(nums[0],nums.slice(1).reduce((a,b)=>a+b,0));
+  await page.getByRole("button",{name:"Всего компаний",exact:true}).click();
   await page.getByRole("combobox", { name: "Сортировка" }).selectOption("risk");
   await page.getByPlaceholder("Название или ИНН").fill("Самолёт");
   const catalogDiagnosis = await page.locator(".credit-badge").first().innerText();
@@ -95,6 +109,11 @@ try {
   const diagnosis = page.locator(".credit-diagnosis");
   await diagnosis.getByRole("heading", { name: "Кредитное состояние" }).waitFor();
   assert.equal(await diagnosis.locator(".credit-badge").innerText(), catalogDiagnosis);
+  await diagnosis.getByRole("button", {name:"Как получен результат?",exact:true}).click();
+  const explanation=page.getByRole("dialog", {name:"Кредитный диагностический скоринг",exact:true});
+  await explanation.locator(".katex").waitFor();
+  assert.match(await explanation.innerText(), /Корректировки/);
+  await page.keyboard.press("Escape");
   await diagnosis.getByRole("button", { name: "Формула: Диагностический риск-скоринг" }).click();
   await page.getByRole("dialog", { name: "Диагностический риск-скоринг" }).locator(".katex").nth(1).waitFor();
   await page.keyboard.press("Escape");
@@ -222,10 +241,10 @@ try {
   await page.goto(base + "#/issuer/samolet");
   await page
     .getByRole("button", { name: "Как получен результат?", exact: true })
-    .first()
+    .last()
     .click();
   const detail = page.getByRole("dialog", {
-    name: "Вход в режим «Д»",
+    name: "Вероятность перехода в биржевой режим «Д» за 6 месяцев",
     exact: true,
   });
   await detail.locator(".katex").nth(1).waitFor();

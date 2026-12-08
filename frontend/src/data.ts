@@ -64,7 +64,8 @@ async function read<T>(name: string, requiredArrays: string[]): Promise<T> {
   return value as T;
 }
 export async function loadSnapshot() {
-  const [m, e, r, overlay] = await Promise.all([
+  const [metadata, m, e, r, overlay] = await Promise.all([
+    fetch(import.meta.env.BASE_URL + "data/dataset-metadata.json").then(r=>r.ok?r.json():null),
     read<Market>("market", ["issuers", "issues", "quotes"]),
     read<Evidence>("evidence", ["reports", "ratings", "events"]),
     read<Research>("research", ["predictions", "experiments", "stress"]),
@@ -87,7 +88,7 @@ export async function loadSnapshot() {
   const db = prepared({ ...m, quotes: [...merged.values()] }, e, r);
   const analysisDate = [m.retrieved, e.retrieved, ...[...db.q.values()].map((quotes) => quotes.at(-1)?.date)]
     .filter((d): d is string => !!d).map((d) => d.slice(0, 10)).sort().at(-1)!;
-  return { ...db, marketRetrieved: overlay?.retrieved || m.retrieved,
+  return { ...db, metadata, marketRetrieved: overlay?.retrieved || m.retrieved,
     diagnostics: catalogDiagnostics(db.issuers, db.issues, db.q, e, analysisDate) };
 }
 function prepared(m: Market, e: Evidence, r: Research) {

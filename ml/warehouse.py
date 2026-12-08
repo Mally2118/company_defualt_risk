@@ -122,4 +122,5 @@ def build():
 
 if __name__ == "__main__":
     build()
-
+    from ml.dataset_metadata import build as metadata
+    metadata()

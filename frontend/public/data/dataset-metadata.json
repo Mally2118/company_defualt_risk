@@ -1,0 +1,27 @@
+{
+  "issuer": 1200,
+  "issue": 5317,
+  "observation": 29325,
+  "report": 15967,
+  "rating": 895,
+  "credit_event": 716,
+  "catalog_issuers": 106,
+  "ranges": {
+    "observation": [
+      "2016-01-29",
+      "2026-10-30"
+    ],
+    "monthly_market": [
+      "2016-01-29",
+      "2026-10-30"
+    ],
+    "report": [
+      "2011-12-31",
+      "2026-09-30"
+    ]
+  },
+  "updated": {
+    "market": "2026-11-22",
+    "evidence": "2026-11-22"
+  }
+}

@@ -108,3 +108,7 @@ npm run preview -- --port 5174
 `python -m ml.data_coverage` обновляет [отчёт по покрытию](reports/data_coverage.md). [Аудит интеграции](reports/integration_audit.md) описывает проверенные API и источники.
 
 `python -X utf8 -m ml.update_market --reuse --enrich-spreads` добавляет опубликованный ISS-спред к последней доступной сессии из сохранённого снимка. `node frontend/check-credit-history.mjs` пересчитывает историческую диагностику. `node --test frontend/credit-assessment.test.mjs` проверяет правила покрытия, датировку и расчёты.
+
+## Обновление интерфейса и метаданных
+
+[Аудит интерфейса и моделей](reports/interface_audit.md). Метаданные датасета: `python -m ml.dataset_metadata` после обновления SQLite; `python -m ml.warehouse` вызывает экспорт автоматически. Светлая тема включена при первом посещении, ручной выбор сохраняется. Юридическая PD и вероятность режима «Д» отображаются отдельно.

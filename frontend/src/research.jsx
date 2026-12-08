@@ -67,16 +67,20 @@ export function Passport({ db, row }) {
     model = row.selected_variant ? group?.[row.selected_variant] : null;
   const p = predict(model, row.features, row.date);
   const used = model?.preprocess || [];
-  const factors = p.factors.filter((x) => x.contribution !== 0).slice(0, 5);
+  const factors = p.factors;
   return (
     <MarsFormula
       model={model}
       prediction={p}
-      title={targets[row.target]}
+      title={row.target==="board" ? "Вероятность перехода в биржевой режим «Д» за 6 месяцев" : "Вероятность подтверждённого дефолта за 6 месяцев"}
       triggerLabel="Как получен результат?"
     >
       <dl>
         {Object.entries({
+          Эмитент: db.byId.get(row.issuer_id)?.name || row.issuer_id,
+          ИНН: db.byId.get(row.issuer_id)?.inn || "—",
+          Версия: db.research.version,
+          "Артефакт обучения": db.research.run_hash,
           Исход: targets[row.target],
           Модель: row.model,
           "Дата прогноза": date(row.date),
@@ -101,7 +105,7 @@ export function Passport({ db, row }) {
           </React.Fragment>
         ))}
       </dl>
-      <Table
+      <p>Преобразование: z = (clip(x, low, high) − median) / scale; пропуск заменяется медианой и получает отдельную маску 1. Для наблюдаемого значения маска 0. Все параметры взяты из артефакта обучения.</p><Table
         heads={[
           "Признак модели",
           "Исходное значение",
@@ -136,9 +140,10 @@ export function Passport({ db, row }) {
       )}
       {factors.length > 0 && (
         <Table
-          heads={["Базисный член", "Вклад в логарифм шансов"]}
+          heads={["Базисный член", "Подстановка: max(0, s(z−k))", "Bₘ", "βₘ", "βₘBₘ", "Вклад после калибровки"]}
           rows={factors.map((f) => [
             f.name.split(" × ").map(featureName).join(" × "),
+            f.term.map(([j,k,s])=>`max(0, ${s} × (${f.transformed[j]} − ${k}))`).join(" × "),fmt(f.basis,8),fmt(f.coefficient,8),fmt(f.rawContribution,8),
             (f.contribution > 0 ? "+" : "") + fmt(f.contribution, 4),
           ])}
         />

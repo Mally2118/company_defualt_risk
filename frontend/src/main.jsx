@@ -71,6 +71,8 @@ const titles = {
   events: ["Кредитные события", "История нарушений обязательств по выпускам."],
 };
 function App() {
+  const [theme,setTheme]=useState(document.documentElement.dataset.theme || "light");
+  function toggleTheme(){const next=theme==="light"?"dark":"light";setTheme(next);document.documentElement.dataset.theme=next;try{localStorage.setItem("bondrisk-theme",next)}catch{}}
   const [db, setDb] = useState(null),
     [error, setError] = useState(""),
     [hash, setHash] = useState(location.hash),
@@ -175,7 +177,7 @@ function App() {
           <span>Рабочая область</span>
           <ChevronRight size={14} />
           <b>{title[0]}</b>
-          <span className="livestatus">
+          <button className="theme-toggle" onClick={toggleTheme} aria-label="Переключить тему">{theme==="light"?"Тёмная тема":"Светлая тема"}</button><span className="livestatus">
             <i />
             {db ? "Данные загружены" : error ? "Ошибка загрузки" : "Загрузка"}
           </span>
