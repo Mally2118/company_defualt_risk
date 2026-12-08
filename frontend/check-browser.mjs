@@ -54,7 +54,7 @@ try {
     "http://127.0.0.1:" + server.address().port + prefix;
   await page.goto(base);
   await page.getByText("Данные загружены", { exact: true }).waitFor();
-  await page.getByRole("heading", { name: "Структура выборки" }).waitFor();
+  await page.getByRole("heading", { name: "Анализ кредитного риска" }).waitFor();
   assert.equal(await page.locator("html").getAttribute("data-theme"), "light");
   await page.getByRole("button", {name:"Переключить тему"}).click();
   await page.reload();
@@ -62,15 +62,16 @@ try {
   assert.equal(await page.locator("html").getAttribute("data-theme"), "dark");
   await page.getByRole("button", {name:"Переключить тему"}).click();
   assert.ok(await page.locator(".chart svg path").count());
-  await page
-    .getByRole("button", { name: "Формула: Капитал / активы", exact: true })
-    .click();
-  const preview = page.getByRole("dialog", {
-    name: "Капитал / активы",
-    exact: true,
-  });
-  await preview.locator(".katex").nth(1).waitFor();
-  await page.keyboard.press("Escape");
+  assert.equal(await page.locator("nav a").count(),5);
+  assert.equal(await page.getByRole("link",{name:"Калькулятор",exact:true}).count(),0);
+  const search=page.getByRole("textbox",{name:"Поиск компании или облигации"});
+  await search.fill("Самолет");
+  await page.locator(".search-results a").filter({hasText:"ИНН"}).first().click();
+  await page.getByRole("heading",{name:"Итог кредитного анализа"}).waitFor();
+  await page.goto(base);
+  await page.getByRole("textbox",{name:"Поиск компании или облигации"}).fill("RU000A100QA0");
+  await page.locator(".search-results a[href*='/issue/']").first().click();
+  await page.getByRole("heading",{name:"Кредитное состояние",exact:true}).waitFor();
   const routes = [
     "catalog",
     "issuer/samolet",
@@ -84,7 +85,6 @@ try {
     "method",
     "events",
     "bonds",
-    "calculator",
     "upload",
   ];
   for (const route of routes) {
@@ -94,22 +94,32 @@ try {
   }
 
   await page.goto(base + "#/catalog");
-  await page.getByText("Юридическая PD не рассчитана: недостаточно данных для обучения и проверки модели", { exact: true }).first().waitFor();
-  await page.locator("th").filter({ hasText: "Режим «Д», 6М" }).waitFor({ state: "attached" });
+  await page.locator("th").filter({ hasText: "MARS: первый вход" }).waitFor({ state: "attached" });
   const counts=await page.locator(".dataset-grid").first().locator("strong").allTextContents();
   const nums=counts.map(x=>Number(x.replace(/\D/g,"")));
   assert.equal(nums[0],nums.slice(1).reduce((a,b)=>a+b,0));
   await page.getByRole("button",{name:"Всего компаний",exact:true}).click();
   await page.getByRole("combobox", { name: "Сортировка" }).selectOption("risk");
+  assert.equal(await page.getByRole("heading",{name:"Сравнение компаний",exact:true}).count(),0);
+  const checks=page.locator("input[type=checkbox]");
+  await checks.nth(0).check();await checks.nth(1).check();
+  await page.getByRole("heading",{name:"Сравнение компаний",exact:true}).waitFor();
+  await checks.nth(0).uncheck();await checks.nth(1).uncheck();
+  await page.getByRole("button",{name:"Компании под риском",exact:true}).click();
+  assert.equal(await page.getByRole("combobox",{name:"Фильтр данных"}).inputValue(),"risk");
+  await page.getByRole("button",{name:"Всего компаний",exact:true}).click();
   await page.getByPlaceholder("Название или ИНН").fill("Самолёт");
   const catalogDiagnosis = await page.locator(".credit-badge").first().innerText();
   assert.match(catalogDiagnosis, /риск/);
-  assert.ok(await page.locator("tbody tr").first().getByText(/покрытие/).count());
+  assert.equal(await page.locator(".panel").filter({has:page.getByRole("heading",{name:"Компании",exact:true})}).locator("th").count(),6);
   await page.goto(base + "#/issuer/samolet");
   const diagnosis = page.locator(".credit-diagnosis");
-  await diagnosis.getByRole("heading", { name: "Кредитное состояние" }).waitFor();
+  await diagnosis.getByRole("heading", { name: "Итог кредитного анализа" }).waitFor();
+  await page.getByRole("heading",{name:"Динамика кредитного риска"}).waitFor();
+  await page.getByRole("button",{name:"6М",exact:true}).click();
+  await page.getByRole("button",{name:"Вся история",exact:true}).first().click();
   assert.equal(await diagnosis.locator(".credit-badge").innerText(), catalogDiagnosis);
-  await diagnosis.getByRole("button", {name:"Как получен результат?",exact:true}).click();
+  await diagnosis.getByRole("button", {name:"Как получен результат?",exact:true}).first().click();
   const explanation=page.getByRole("dialog", {name:"Кредитный диагностический скоринг",exact:true});
   await explanation.locator(".katex").waitFor();
   assert.match(await explanation.innerText(), /Корректировки/);
@@ -123,6 +133,7 @@ try {
   await diagnosis.locator(".credit-badge").waitFor();
   assert.equal(await diagnosis.locator(".credit-badge").innerText(), catalogDiagnosis);
   await page.goto(base + "#/models");
+  await page.getByText("Подробные эксперименты, параметры и графики",{exact:true}).click();
   await page.getByRole("heading", { name: "Рыночные сигналы перед подтверждённым дефолтом" }).waitFor();
   const casePanel = page.locator(".panel").filter({ has: page.getByRole("heading", { name: /Ретроспектива.*ЕвроТранс/i }) });
   await casePanel.locator("select").selectOption("confirmed");
@@ -132,6 +143,7 @@ try {
   await casePanel.getByRole("cell", { name: "Наступил", exact: true }).first().waitFor();
 
   await page.goto(base + "#/issuer/etalon");
+  await page.getByText("Финансы, выпуски, рейтинги и кредитные события",{exact:true}).click();
   const period = page.getByLabel("Отчёт для коэффициентов и Альтмана");
   const quarterOption = period
     .locator("option")
@@ -321,25 +333,8 @@ try {
   await page.keyboard.press("Escape");
   assert.ok(!(await formula.isVisible()));
   await page.goto(base + "#/calculator");
-  await page.getByLabel("Добавить облигацию").selectOption({ index: 1 });
-  await page.getByLabel("Сценарная PD при отсутствии прогноза, %").fill("5");
-  assert.ok(
-    (await page.locator("article").innerText())
-      .replace(/\s/g, "")
-      .includes("30000"),
-  );
-  await page
-    .getByRole("button", {
-      name: "Формула: Ожидаемый убыток портфеля",
-      exact: true,
-    })
-    .click();
-  await page
-    .getByRole("dialog", { name: "Ожидаемый убыток портфеля", exact: true })
-    .waitFor();
-  await page
-    .getByRole("button", { name: "Закрыть формулу", exact: true })
-    .click();
+  await page.getByRole("link",{name:"На главную",exact:true}).click();
+  await page.getByRole("heading",{name:"Анализ кредитного риска"}).waitFor();
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(base + "#/overview");
   await page.getByRole("button", { name: "Открыть навигацию" }).click();
@@ -353,7 +348,7 @@ try {
   );
   assert.deepEqual(errors, []);
   console.log(
-    "Проверены маршруты, PDF, CSV, XLSX, коэффициенты, формулы, калькулятор и мобильная навигация.",
+    "Проверены маршруты, PDF, CSV, XLSX, коэффициенты, формулы, поиск, историю диагностики и мобильная навигация.",
   );
 } finally {
   try {

@@ -264,52 +264,27 @@ export function Results({ db }) {
   const title = (e) => "MARS " + e.variant + " · " + targets[e.target];
   return (
     <>
+      <Panel title="Что показывают модели"><Table heads={["Метод","Данные и подход","Результат и ограничения"]} rows={[
+ ["MARS","Адаптивная регрессия исторических признаков, нелинейные зависимости; требует обучения и калибровки","Вероятность конкретного события. Текущая модель — первый вход в режим «Д» за 6 месяцев."],
+ ["Альтман","Формула финансовой устойчивости по отчётности","Z-score и зона устойчивости; не шестимесячная вероятность дефолта без калибровки."],
+ ["Кредитная диагностика","Прозрачный скоринг рыночных, финансовых и кредитных признаков","Статус и балл 0–100; не юридическая PD."]
+ ]}/></Panel>
       <Panel title="Временная проверка" sub={r.version}>
         <p>{r.reason}</p>
         <p>
           Для юридической цели A использует отчётность и рейтинги, B — котировки,
           C — оба набора. Биржевая модель B сохраняет комбинированный набор признаков.
         </p>
-        <Table
-          heads={[
-            "Модель и исход",
-            "Тестовых строк",
-            "Положительных",
-            "ROC-AUC",
-            "PR-AUC (AP)",
-            "Точность",
-            "Полнота",
-            "F1",
-            "Brier",
-          ]}
-          rows={[
-            ...exps.map((e) => [
-              title(e),
-              e.counts?.test?.n,
-              e.counts?.test?.positive,
-              ...[
-                "roc_auc",
-                "pr_auc",
-                "precision",
-                "recall",
-                "f1",
-                "brier",
-              ].map((k) => fmt(e.metrics?.[k], 3)),
-            ]),
-            ...(r.altman || []).map((a) => [
-              "Альтман " + a.version + " · подтверждённый дефолт",
-              a.n,
-              a.positive ?? "—",
-              fmt(a.roc_auc, 3),
-              "—",
-              "—",
-              "—",
-              "—",
-              "—",
-            ]),
-          ]}
-        />
+        <Table heads={["Метод / целевое событие","ROC-AUC","PR-AUC","Precision","Recall","Brier Score"]}
+        rows={[
+          ...exps.filter(e=>e.metrics).map(e=>[title(e),...["roc_auc","pr_auc","precision","recall","brier"].map(k=>fmt(e.metrics[k],3))]),
+          ...(r.altman||[]).map(a=>["Альтман "+a.version+" · подтверждённый дефолт",fmt(a.roc_auc,3),"—","—","—","—"])
+        ]}/>
+        <p>Прочерк означает отсутствие валидной оценки соответствующей метрики. Для некалиброванного Z-score Brier Score не рассчитывается.</p>
+        {!Object.keys(r.models||{}).length && <p>Юридическая PD не прошла независимую проверку: {exps.find(e=>e.target==="confirmed")?.reason || r.reason || "недостаточно размеченных эмитентов и подтверждённых отрицательных исходов"}</p>}
+
       </Panel>
+      <details className="analysis-details"><summary>Подробные эксперименты, параметры и графики</summary><Panel title="Все эксперименты"><Table heads={["Модель","Статус / причина","Тестовых наблюдений","ROC-AUC","PR-AUC","Precision","Recall","F1","Brier"]} rows={exps.map(e=>[title(e),e.reason||e.status||"Рассчитано",e.counts?.test?.n,...["roc_auc","pr_auc","precision","recall","f1","brier"].map(k=>fmt(e.metrics?.[k],3))])}/></Panel>
       <Panel
         title="Сравнение на одних и тех же срезах"
         sub="Чем ниже балл Альтмана, тем выше риск."
@@ -472,6 +447,7 @@ export function Results({ db }) {
           </div>
         </React.Suspense>
       )}
+      </details>
       <div className="split">
         <Panel title="MARS" action={<MarsFormula />}>
           <p>

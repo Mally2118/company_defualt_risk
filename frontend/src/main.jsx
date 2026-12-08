@@ -8,7 +8,6 @@ import {
   Layers3,
   FileUp,
   GitCompareArrows,
-  Calculator,
   BookOpen,
   Menu,
   Database,
@@ -21,7 +20,7 @@ import {
   ScanLine,
 } from "lucide-react";
 import { Overview, exportCsv, EventTable } from "./overview";
-import { Catalog, Issuer, Bonds, Method, CalculatorPage } from "./pages";
+import { Catalog, Issuer, Bonds, Method } from "./pages";
 import { Results } from "./research";
 import { Upload } from "./upload";
 import { date, link, Panel } from "./components";
@@ -32,10 +31,8 @@ const nav = [
   ["overview", "Обзор рынка", LayoutDashboard],
   ["catalog", "Эмитенты", Building2],
   ["bonds", "Облигации", Layers3],
-  ["upload", "Анализ отчётности", FileUp],
   ["models", "Сравнение моделей", GitCompareArrows],
-  ["calculator", "Калькулятор", Calculator],
-  ["method", "Методология", BookOpen],
+  ["upload", "Анализ отчётности", FileUp],
 ];
 const titles = {
   overview: [
@@ -59,10 +56,6 @@ const titles = {
   models: [
     "Сравнение моделей",
     "Результаты временной проверки и границы применимости оценок.",
-  ],
-  calculator: [
-    "Инвестиционный калькулятор",
-    "Сравните распределение капитала и сценарный кредитный убыток.",
   ],
   method: [
     "Методология и источники",
@@ -103,7 +96,6 @@ function App() {
     bonds: <Bonds db={db} />,
     issue: <Bonds key={id} db={db} isin={id} />,
     upload: <Upload db={db} />,
-    calculator: <CalculatorPage db={db} />,
     method: <Method db={db} />,
     models: <Results db={db} />,
     events: <Events db={db} />,
@@ -131,7 +123,7 @@ function App() {
         <nav>
           {nav.map(([p, l, I], i) => (
             <React.Fragment key={p}>
-              {[0, 3, 6].includes(i) && (
+              {[0].includes(i) && (
                 <label>
                   {i === 0
                     ? "Рабочая область"
@@ -157,6 +149,7 @@ function App() {
             </React.Fragment>
           ))}
         </nav>
+        <div className="sidebar-info"><a href={link("method")}><BookOpen size={16}/> Методология и источники</a></div>
         <div className="sidestatus">
           <Database size={19} />
           <div>
@@ -210,11 +203,6 @@ function App() {
               </button>
             )}
           </div>
-          {db && page === "overview" && (
-            <div className="dateline">
-              <CalendarDays size={14} /> Снимок данных · {date(db.retrieved)}
-            </div>
-          )}
           {error ? (
             <div role="alert">
               {error}{" "}

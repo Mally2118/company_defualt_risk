@@ -20,8 +20,6 @@ import {
   colors,
   Source,
 } from "./components";
-import { RatioFormula } from "./formula";
-import { ratios } from "./models";
 
 export function download(name, content, type) {
   const a = document.createElement("a"),
@@ -111,8 +109,8 @@ export function MarketChart({ db, issuer, isin, fixed = false, issueQuotes }) {
           ))}
         </div>
       </div>
-      {fixed && (
-        <select value={metric} onChange={(e) => setMetric(e.target.value)}>
+      {(
+        <select aria-label="Показатель графика" value={metric} onChange={(e) => setMetric(e.target.value)}>
           <option value="price">Цена</option>
           <option value="yield">Доходность</option>
         </select>
@@ -120,149 +118,37 @@ export function MarketChart({ db, issuer, isin, fixed = false, issueQuotes }) {
       {last && (
         <div className="readout">
           {fmt(last[metric], 2)}
-          <b>%</b> <small>на {date(last.date)}</small>
+          <b>{metric==="price"?"% номинала":"% годовых"}</b> <small>на {date(last.date)}</small>
         </div>
       )}
-      <Chart series={[{ name: issue?.name || "Цена", points }]} />
+      <Chart unit={metric==="price"?"% номинала":"% годовых"} series={[{ name: issue?.name || "Цена", points }]} />
+      <Source url={last?.source || issue?.market_source || issue?.source}>Источник котировок</Source>
     </Panel>
   );
 }
-export function Overview({ db }) {
-  const sectors = Object.entries(
-    db.issuers.reduce(
-      (a, i) => ({
-        ...a,
-        [i.sector || "Не определена"]:
-          (a[i.sector || "Не определена"] || 0) + 1,
-      }),
-      {},
-    ),
-  ).sort((a, b) => b[1] - a[1]);
-  const groups = sectors.slice(0, 5);
-  if (sectors.length > 5)
-    groups.push(["Остальные", sectors.slice(5).reduce((a, r) => a + r[1], 0)]);
-  let pct = 0;
-  const slices = groups
-    .map(([n, v], i) => {
-      const start = pct;
-      pct += (100 * v) / db.issuers.length;
-      return colors[i] + " " + start + "% " + pct + "%";
-    })
-    .join(",");
-  const validPD = db.issuers
-    .filter((i) => !db.defaultIds.has(i.id))
-    .map((i) => db.latest(i.id))
-    .filter((r) => r?.pd != null && r.date === db.retrieved.slice(0, 10));
-  const meanPD = validPD.length
-    ? (validPD.reduce((sum, r) => sum + r.pd, 0) * 100) / validPD.length
-    : null;
-  const quality = db.research.experiments?.find(
-    (e) => e.target === "board" && e.variant === "B",
-  )?.metrics;
-  const defaults = db.events.filter(db.confirmed),
-    latest = [...db.events]
-      .sort((a, b) => b.date.localeCompare(a.date))
-      .slice(0, 5);
-  return (
-    <>
-      <div className="stats">
-        <Stat
-          icon={Building2}
-          title="Эмитенты"
-          value={fmt(db.issuers.length)}
-          note={sectors.length + " отраслевых групп"}
-        />
-        <Stat
-          icon={Layers3}
-          title="Выпуски облигаций"
-          value={fmt(db.issues.length)}
-          note="В каталоге исследования"
-          color="blue"
-        />
-        <Stat
-          icon={ShieldAlert}
-          title="События дефолта"
-          value={fmt(defaults.length)}
-          note="Подтверждённые записи"
-          color="amber"
-        />
-        <Stat
-          icon={ChartNoAxesCombined}
-          title="Юридическая PD · 6 месяцев"
-          value={meanPD == null ? "—" : fmt(meanPD, 2) + "%"}
-          note={
-            meanPD == null
-              ? "Недостаточно данных"
-              : validPD.length + " эмитентов на дату снимка"
-          }
-          color="purple"
-        />
-      </div>
-      <Panel title="Даты и происхождение данных"><p>Обновление рыночного снимка: {date(db.marketRetrieved)}. Историческая база: {date(db.metadata?.updated.evidence)}. Обучение моделей: {date(db.research.generated_at)}.</p><p>Прогнозы относятся к историческим датам наблюдений. Рыночное обновление само по себе не пересчитывает MARS.</p></Panel><FinancialPreview db={db} />
-      <div className="dashgrid">
-        <MarketChart db={db} />
-        <Panel title="Структура выборки" sub="По отраслям эмитентов">
-          <div
-            className="donut"
-            style={{ background: "conic-gradient(" + slices + ")" }}
-          >
-            <div>
-              <strong>{fmt(db.issuers.length)}</strong>
-              <small>эмитентов</small>
-            </div>
-          </div>
-          <div className="sectors">
-            {groups.map(([n, v], i) => (
-              <div key={n}>
-                <i style={{ background: colors[i] }} />
-                <span>{n}</span>
-                <b>{fmt((v / db.issuers.length) * 100, 0)}%</b>
-              </div>
-            ))}
-          </div>
-        </Panel>
-      </div>
-      <Panel
-        title="Кредитные события"
-        sub="Последние записи в исторической базе"
-        action={
-          <a className="btn" href={link("events")}>
-            Все события <ArrowUpRight size={15} />
-          </a>
-        }
-      >
-        <EventTable db={db} events={latest} />
-      </Panel>
-      <div className="split">
-        <Panel title="Распределение риска" sub="Доли среди эмитентов каталога">
-          {db.bands.map(([l, n]) => (
-            <p className="kv" key={l}>
-              {l}
-              <b>
-                {fmt((n / db.issuers.length) * 100, 1)}% · {n}
-              </b>
-            </p>
-          ))}
-        </Panel>
-        <Panel title="Проверка прогноза">
-          {quality && (
-            <>
-              <p className="kv">
-                Режим «Д», MARS B · ROC-AUC<b>{fmt(quality.roc_auc, 3)}</b>
-              </p>
-              <p className="kv">
-                PR-AUC (AP)<b>{fmt(quality.pr_auc, 3)}</b>
-              </p>
-            </>
-          )}
-          <p>{db.research.reason || db.research.status}</p>
-          <a href={link("models")}>
-            Результаты проверки <ArrowUpRight size={14} />
-          </a>
-        </Panel>
-      </div>
-    </>
-  );
+function AnalysisSearch({db}) {
+ const [query,setQuery]=useState("");
+ const norm=s=>String(s||"").toLowerCase().replaceAll("ё","е");
+ const term=norm(query).trim();
+ const companies=term?db.issuers.filter(i=>norm([i.name,i.inn,i.aliases].join(" ")).includes(term)).slice(0,8):[];
+ const issues=term?db.issues.filter(i=>norm([i.name,i.isin,db.byId.get(i.issuer_id)?.name,db.byId.get(i.issuer_id)?.inn].join(" ")).includes(term)).slice(0,8):[];
+ return <Panel title="Анализ кредитного риска" sub="Выберите компанию или облигационный выпуск для оценки кредитного состояния эмитента">
+ <input className="analysis-search" aria-label="Поиск компании или облигации" placeholder="Компания, ИНН, выпуск или ISIN" value={query} onChange={e=>setQuery(e.target.value)}/>
+ {term && <div className="search-results"><ul>{companies.map(i=><li key={i.id}><a href={link("issuer",i.id)}>{i.name} · ИНН {i.inn}</a></li>)}{issues.map(i=><li key={i.isin}><a href={link("issue",i.isin)}>{i.name} · {i.isin} · {db.byId.get(i.issuer_id)?.name}</a></li>)}</ul>{!companies.length&&!issues.length&&<p role="status">Совпадений нет</p>}</div>}
+ </Panel>;
+}
+export function Overview({db}) {
+ const issuers=[...new Map(db.issuers.map(i=>[i.id,i])).values()];
+ const risk=issuers.filter(i=>!db.defaultIds.has(i.id)&&db.diagnostics.get(i.id)?.tier>=2).length;
+ const defaults=issuers.filter(i=>db.defaultIds.has(i.id)).length;
+ const latest=[...db.events].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,3);
+ return <><AnalysisSearch db={db}/><div className="stats">
+ <Stat icon={Building2} title="Эмитенты" value={issuers.length} note="Уникальные компании каталога"/>
+ <Stat icon={Layers3} title="Выпуски облигаций" value={db.issues.length} note="В каталоге"/>
+ <Stat icon={ChartNoAxesCombined} title="Под повышенным риском" value={risk} note="Повышенный, высокий или критический риск"/>
+ <Stat icon={ShieldAlert} title="Дефолт в истории" value={defaults} note="Уникальные эмитенты с подтверждённым событием"/>
+ </div><p className="data-note">Рыночный снимок: {date(db.marketRetrieved)} · База: {date(db.metadata?.updated.evidence)} · Обучение: {date(db.research.generated_at)}. Прогнозы исторические; обновление котировок не пересчитывает MARS.</p>
+ <MarketChart db={db}/><Panel title="Кредитные события" sub="Три последние записи исторической базы" action={<a className="btn" href={link("events")}>Полная история</a>}><EventTable db={db} events={latest}/></Panel></>;
 }
 export function EventTable({ db, events }) {
   return (
@@ -297,92 +183,5 @@ export function EventTable({ db, events }) {
         </a>,
       ])}
     />
-  );
-}
-function FinancialPreview({ db }) {
-  const [issuer, setIssuer] = useState("samolet");
-  const featured = [
-    "samolet",
-    "baltic",
-    "lsr",
-    "jetlend",
-    "etalon",
-    "eurotrans",
-  ];
-  const reports = db.reports
-    .filter((r) => r.issuer_id === issuer && Number.isFinite(r.assets))
-    .sort(
-      (a, b) =>
-        b.period.localeCompare(a.period) ||
-        b.published.localeCompare(a.published),
-    );
-  const report = reports[0];
-  const values = ratios(report);
-  const fields = [
-    ["equity_assets", "Капитал / активы"],
-    ["current_ratio", "Текущая ликвидность"],
-    ["liabilities_assets", "Обязательства / активы"],
-  ];
-  return (
-    <Panel
-      title="Финансовые показатели и формулы"
-      action={
-        <a className="btn" href={link("issuer", issuer)}>
-          Все показатели эмитента
-        </a>
-      }
-    >
-      <div className="filters">
-        <select
-          aria-label="Эмитент для финансовых показателей"
-          value={issuer}
-          onChange={(event) => setIssuer(event.target.value)}
-        >
-          {featured
-            .filter((id) => db.byId.has(id))
-            .map((id) => (
-              <option key={id} value={id}>
-                {db.byId.get(id).name}
-              </option>
-            ))}
-        </select>
-        {report && (
-          <small>
-            {date(report.period)} · {report.standard} ·{" "}
-            {report.scope === "group" ? "группа" : "юрлицо"} · {report.unit}
-          </small>
-        )}
-        {report && <Source url={report.source}>Отчётность</Source>}
-      </div>
-      {report ? (
-        <Table
-          heads={[
-            "Активы",
-            "Собственный капитал",
-            ...fields.map(([name, label]) => (
-              <RatioFormula
-                name={name}
-                label={label}
-                report={report}
-                value={values[name]}
-              />
-            )),
-          ]}
-          rows={[
-            [
-              fmt(report.assets, 2),
-              fmt(report.equity, 2),
-              ...fields.map(([name]) =>
-                values[name] == null
-                  ? "Недостаточно данных"
-                  : fmt(values[name], 4),
-              ),
-            ],
-          ]}
-        />
-      ) : (
-        <Empty>В снимке нет раскрытого баланса эмитента.</Empty>
-      )}
-    </Panel>
   );
 }

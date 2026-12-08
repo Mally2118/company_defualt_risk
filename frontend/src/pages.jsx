@@ -1,3 +1,4 @@
+import {RiskHistory} from "./riskHistory.jsx";
 import {Dataset,issuerGroup} from "./dataset";
 import {DiagnosisExplanation} from "./creditDiagnosis";
 import { individualQuarters, flows } from "./periods";
@@ -18,7 +19,6 @@ import { MarketChart, EventTable } from "./overview";
 import { Formula, texNum } from "./formula";
 import { ratioDefinitions, ratios } from "./models.js";
 import {
-  FinancialCompare,
   FinHistory,
   TradingStats,
   RatioName,
@@ -84,41 +84,11 @@ export function Catalog({ db }) {
             ? (db.proxy(b.id)?.pd ?? -1) - (db.proxy(a.id)?.pd ?? -1)
             : a.name.localeCompare(b.name, "ru"),
     );
-  const head = [
-    "Компания",
-    "Отрасль",
-    "Кредитное состояние",
-    "Баллы / 100",
-    "Ключевые признаки",
-    "Покрытие",
-    "Юридическая PD 6М",
-    "Режим «Д», 6М · MARS",
-    "Альтман",
-    "Дата анализа",
-    "Объяснение",
-  ];
-  const line = (i) => {
-    const diagnosis = db.diagnostics.get(i.id);
-    const altman = diagnosis.altman;
-    const signals = diagnosis.negatives.length ? diagnosis.negatives : diagnosis.positives;
-    return [
-      <a href={link("issuer", i.id)}>{i.name}</a>,
-      i.sector,
-      <CreditBadge diagnosis={diagnosis} />,
-      diagnosis.score,
-      <small>{signals.slice(0,2).map((f) => f.text).join(" · ") || (diagnosis.score === null ? diagnosis.gaps[0] : "—")}</small>,
-      diagnosis.coverage,
-      db.latest(i.id) && !db.defaultIds.has(i.id) ? (
-        <>{pd(db, i.id)} · {date(db.latest(i.id).date)} <Passport db={db} row={db.latest(i.id)} /></>
-      ) : pd(db, i.id),
-      db.proxy(i.id)?.pd != null
-        ? fmt(100 * db.proxy(i.id).pd, 2) + "% · " + date(db.proxy(i.id).date)
-        : "—",
-      altman ? fmt(altman.score,3)+" · "+altman.version+" · "+altman.zone : "—",
-      date(diagnosis.t),
-      <><DiagnosisExplanation diagnosis={diagnosis} issuer={i}/>{db.proxy(i.id) && <Passport db={db} row={db.proxy(i.id)}/>}</>,
-    ];
-  };
+  const head=["Компания","Кредитное состояние","Риск-скоринг / 100","MARS: первый вход в режим «Д», 6М","Действие"];
+  const line=i=>{const d=db.diagnostics.get(i.id),p=db.proxy(i.id);return [
+    <a href={link("issuer",i.id)}>{i.name}</a>,<CreditBadge diagnosis={d}/>,d.score,
+    p?.pd!=null?fmt(p.pd*100,2)+"% · "+date(p.date):"Нет исторического прогноза",
+    <a className="btn" href={link("issuer",i.id)}>Подробнее</a>];};
   return (
     <>
       <Dataset db={db} onFilter={v=>{setStatus(v);setLimit(25)}}/>
@@ -190,12 +160,12 @@ export function Catalog({ db }) {
           <button onClick={() => setLimit(limit + 25)}>Ещё 25 компаний</button>
         )}
       </Panel>
-      {selected.length > 0 && (
+      {selected.length > 1 && (
         <Panel title="Сравнение компаний">
-          {selected.length > 1 && <FinancialCompare db={db} ids={selected} />}
+
           <Table
-            heads={head}
-            rows={selected.map((id) => line(db.byId.get(id)))}
+            heads={[...head,"Основные факторы","Альтман"]}
+            rows={selected.map(id=>{const d=db.diagnostics.get(id);return [...line(db.byId.get(id)),d.negatives.map(f=>f.text).join(" · "),d.altman?fmt(d.altman.score,3)+" · "+d.altman.version:"Не применим"];})}
           />
         </Panel>
       )}
@@ -271,7 +241,7 @@ export function Bonds({ db, isin }) {
         : null;
     return (
       <>
-        <CreditDiagnosis diagnosis={db.diagnostics.get(i.issuer_id)} issuerName={db.byId.get(i.issuer_id)?.name} />
+        <CreditDiagnosis diagnosis={db.diagnostics.get(i.issuer_id)} issuerName={db.byId.get(i.issuer_id)?.name} issuerInn={db.byId.get(i.issuer_id)?.inn} db={db} forecast={db.proxy(i.issuer_id)} />
         <Panel
           title={i.name}
           sub={isin}
@@ -547,7 +517,8 @@ export function Issuer({ db, id }) {
   );
   return (
     <>
-      <CreditDiagnosis diagnosis={db.diagnostics.get(id)} issuerName={i.name} />
+      <CreditDiagnosis diagnosis={db.diagnostics.get(id)} issuerName={i.name} issuerInn={i.inn} db={db} forecast={db.proxy(id)} title="Итог кредитного анализа" />
+      <RiskHistory db={db} issuer={i}/>
       <Panel
         title={i.name}
         sub={[
@@ -591,6 +562,7 @@ export function Issuer({ db, id }) {
         </dl>
         {prediction?.pd != null && <Passport row={prediction} db={db} />}
       </Panel>
+      <details className="analysis-details"><summary>Финансы, выпуски, рейтинги и кредитные события</summary>
       <Panel title="Финансовая отчётность" sub="Данные раскрытых периодов">
         {rs.length > 0 && (
           <label>
@@ -772,6 +744,7 @@ export function Issuer({ db, id }) {
         <EventTable db={db} events={ev} />
       </Panel>
       {["samolet", "eurotrans"].includes(id) && <History db={db} id={id} />}
+      </details>
     </>
   );
 }
@@ -953,313 +926,6 @@ export function Method({ db }) {
         <Source url="https://www.moex.com/a23">
           Определение дефолта Московской биржи
         </Source>
-      </Panel>
-    </>
-  );
-}
-export function CalculatorPage({ db }) {
-  const [capital, setCapital] = useState("1000000"),
-    [lgd, setLgd] = useState("60"),
-    [risk, setRisk] = useState("10"),
-    [months, setMonths] = useState("6"),
-    [ids, setIds] = useState([]),
-    [search, setSearch] = useState(""),
-    [scenario, setScenario] = useState(""),
-    [allocation, setAllocation] = useState("equal");
-  const options = db.issues
-    .filter((b) =>
-      (b.isin + " " + b.name).toLowerCase().includes(search.toLowerCase()),
-    )
-    .slice(0, 100);
-  const selected = ids.map((k) => db.issues.find((i) => i.isin === k)),
-    numIssuers = new Set(selected.map((i) => i.issuer_id)).size;
-  const valid =
-    capital > 0 &&
-    lgd !== "" &&
-    lgd >= 0 &&
-    lgd <= 100 &&
-    risk !== "" &&
-    risk >= 0 &&
-    risk <= 100 &&
-    Number.isInteger(Number(months)) &&
-    months > 0 &&
-    months <= (9999 - Number(db.retrieved.slice(0, 4))) * 12 &&
-    (scenario === "" || (scenario >= 0 && scenario <= 100));
-  const endDate = new Date(db.retrieved.slice(0, 10) + "T00:00:00Z");
-  const anchorDay = endDate.getUTCDate();
-  endDate.setUTCDate(1);
-  endDate.setUTCMonth(endDate.getUTCMonth() + (valid ? Number(months) : 0));
-  const lastDay = new Date(
-    Date.UTC(endDate.getUTCFullYear(), endDate.getUTCMonth() + 1, 0),
-  ).getUTCDate();
-  endDate.setUTCDate(Math.min(anchorDay, lastDay));
-  const end = endDate.toISOString().slice(0, 10);
-  const rows = selected.map((i) => {
-    const issuerPd =
-        Number(months) === 6 &&
-        db.latest(i.issuer_id)?.date === db.retrieved.slice(0, 10) &&
-        !db.defaultIds.has(i.issuer_id)
-          ? db.latest(i.issuer_id)?.pd
-          : null,
-      p = issuerPd ?? (scenario !== "" ? Number(scenario) / 100 : null),
-      ead =
-        allocation === "equal"
-          ? capital / ids.length
-          : capital /
-            numIssuers /
-            selected.filter((b) => b.issuer_id === i.issuer_id).length,
-      reason = db.defaultIds.has(i.issuer_id)
-        ? "Есть подтверждённый дефолт"
-        : i.status === "Архив биржи"
-          ? "Архивный выпуск"
-          : !i.maturity
-            ? "Нет даты погашения"
-            : i.maturity < end
-              ? "Погашение до конца горизонта"
-              : p == null
-                ? "Нет PD"
-                : null,
-      ok = !reason && p * 100 <= Number(risk);
-    return {
-      i,
-      p,
-      ead,
-      ok,
-      reason,
-      loss: ok ? (ead * p * lgd) / 100 : null,
-      source: issuerPd != null ? "Модель" : "Сценарий",
-    };
-  });
-  return (
-    <>
-      <Panel title="Параметры портфеля">
-        <div className="formgrid">
-          {[
-            ["Капитал, ₽", capital, setCapital],
-            ["Горизонт, месяцев", months, setMonths],
-            ["Максимальная PD, %", risk, setRisk],
-            ["Сценарная LGD, %", lgd, setLgd],
-            ["Сценарная PD при отсутствии прогноза, %", scenario, setScenario],
-          ].map(([l, v, fn]) => (
-            <label key={l}>
-              {l}
-              <input
-                type="number"
-                min="0"
-                value={v}
-                onChange={(e) => fn(e.target.value)}
-              />
-            </label>
-          ))}
-          <label>
-            Распределение
-            <select
-              value={allocation}
-              onChange={(e) => setAllocation(e.target.value)}
-            >
-              <option value="equal">Поровну по выпускам</option>
-              <option value="issuer">Поровну по эмитентам</option>
-            </select>
-          </label>
-        </div>
-        <div className="filters">
-          <input
-            placeholder="Найти выпуск"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
-          <select
-            aria-label="Добавить облигацию"
-            value=""
-            onChange={(e) => setIds([...new Set([...ids, e.target.value])])}
-          >
-            <option value="">Добавить облигацию</option>
-            {options.map((i) => (
-              <option value={i.isin} key={i.isin}>
-                {i.name} · {i.isin}
-              </option>
-            ))}
-          </select>
-        </div>
-      </Panel>
-      <Panel
-        title="Распределение капитала"
-        sub="Ожидаемый кредитный убыток = PD × LGD × EAD"
-      >
-        {!valid ? (
-          <Empty>Проверьте сумму, горизонт и границы процентов.</Empty>
-        ) : (
-          <>
-            <Table
-              heads={[
-                "Выпуск",
-                "Экспозиция, ₽",
-                "PD",
-                "Основание",
-                "Убыток, ₽",
-                "Действие",
-              ]}
-              rows={rows.map((r) => [
-                r.i.name,
-                fmt(r.ok ? r.ead : 0),
-                r.p == null ? "Нет данных" : fmt(100 * r.p, 2) + "%",
-                r.ok ? r.source : r.reason || "Выше лимита PD",
-                <>
-                  {fmt(r.loss)}{" "}
-                  <Formula
-                    title={"Ожидаемый кредитный убыток · " + r.i.name}
-                    tex={"EL=PD\\cdot LGD\\cdot EAD"}
-                    variables={[
-                      [
-                        "PD",
-                        "Вероятность дефолта на выбранном горизонте",
-                        r.p == null ? null : fmt(r.p * 100, 2) + "%",
-                      ],
-                      [
-                        "LGD",
-                        "Сценарная доля потери при дефолте",
-                        fmt(+lgd, 2) + "%",
-                      ],
-                      [
-                        "EAD",
-                        "Кредитная экспозиция",
-                        r.ok ? fmt(r.ead, 2) + " ₽" : null,
-                      ],
-                    ]}
-                    substitution={
-                      r.loss == null
-                        ? null
-                        : "EL=" +
-                          texNum(r.p) +
-                          "\\cdot" +
-                          texNum(lgd / 100) +
-                          "\\cdot" +
-                          texNum(r.ead) +
-                          "\\approx" +
-                          texNum(r.loss)
-                    }
-                    result={r.loss == null ? null : fmt(r.loss, 2) + " ₽"}
-                    meaning="Средний кредитный убыток при заданных предположениях. PD для сценария задаётся на выбранный горизонт."
-                  />
-                </>,
-                <button
-                  onClick={() => setIds(ids.filter((id) => id !== r.i.isin))}
-                >
-                  Убрать
-                </button>,
-              ])}
-            />
-            <p className="kv">
-              <span>
-                Денежный остаток{" "}
-                <Formula
-                  title="Денежный остаток"
-                  tex={"C_{cash}=C-\\sum_i EAD_i"}
-                  variables={[
-                    ["C", "Начальный капитал", fmt(+capital, 2) + " ₽"],
-                    [
-                      "Σ EAD",
-                      "Размещённый капитал",
-                      fmt(
-                        rows.reduce((a, r) => a + (r.ok ? r.ead : 0), 0),
-                        2,
-                      ) + " ₽",
-                    ],
-                  ]}
-                  substitution={
-                    "C_{cash}=" +
-                    texNum(+capital) +
-                    "-" +
-                    texNum(rows.reduce((a, r) => a + (r.ok ? r.ead : 0), 0))
-                  }
-                  result={
-                    fmt(
-                      capital -
-                        rows.reduce((a, r) => a + (r.ok ? r.ead : 0), 0),
-                      2,
-                    ) + " ₽"
-                  }
-                  meaning="Капитал, оставшийся после распределения по подходящим выпускам."
-                />
-              </span>{" "}
-              <b>
-                {fmt(
-                  capital - rows.reduce((a, r) => a + (r.ok ? r.ead : 0), 0),
-                )}{" "}
-                ₽
-              </b>
-            </p>
-            <p className="kv">
-              <span>
-                Сценарный ожидаемый убыток{" "}
-                <Formula
-                  title="Ожидаемый убыток портфеля"
-                  tex={"EL_{port}=\\sum_i PD_i\\,LGD_i\\,EAD_i"}
-                  variables={[
-                    [
-                      "i",
-                      "Выпуск, прошедший заданные ограничения",
-                      rows.filter((r) => r.ok).length,
-                    ],
-                  ]}
-                  substitution={
-                    rows.some((r) => r.ok)
-                      ? "EL_{port}=" +
-                        rows
-                          .filter((r) => r.ok)
-                          .map((r) => texNum(r.loss))
-                          .join("+")
-                      : null
-                  }
-                  result={
-                    fmt(
-                      rows.reduce((a, r) => a + (r.loss || 0), 0),
-                      2,
-                    ) + " ₽"
-                  }
-                  meaning="Сумма ожидаемых убытков. Она не характеризует вероятность общего убытка или корреляцию между эмитентами."
-                />
-              </span>{" "}
-              <b>{fmt(rows.reduce((a, r) => a + (r.loss || 0), 0))} ₽</b>
-            </p>
-          </>
-        )}
-        {valid && rows.length > 0 && (
-          <details>
-            <summary>Сравнить ограничения по риску</summary>
-            <Table
-              heads={[
-                "Лимит PD",
-                "Вложено, ₽",
-                "Остаток, ₽",
-                "Ожидаемый убыток, ₽",
-              ]}
-              rows={[...new Set([Number(risk) / 2, Number(risk), 100])].map(
-                (limit) => {
-                  const eligible = rows.filter(
-                      (r) => !r.reason && r.p * 100 <= limit,
-                    ),
-                    amount = eligible.reduce((a, r) => a + r.ead, 0),
-                    loss = eligible.reduce(
-                      (a, r) => a + (r.ead * r.p * lgd) / 100,
-                      0,
-                    );
-                  return [
-                    fmt(limit, 2) + "%",
-                    fmt(amount),
-                    fmt(capital - amount),
-                    fmt(loss),
-                  ];
-                },
-              )}
-            />
-          </details>
-        )}
-        <small>
-          Сценарная PD задаётся на выбранный горизонт. Суммы вне лимита или без
-          оценки остаются в деньгах. Купоны, лоты и комиссии в расчёт кредитного
-          убытка не входят.
-        </small>
       </Panel>
     </>
   );

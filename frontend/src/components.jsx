@@ -58,14 +58,14 @@ export const colors = [
   "#76b7c6",
   "#de8f9e",
 ];
-export function Chart({ series, unit = "%", height = 230 }) {
+export function Chart({ series, unit = "%", height = 230, domain }) {
   const [pos, setPos] = useState(null),
     gid = useId().replace(/:/g, "");
   const lines = series
     .map((s) => ({
       ...s,
       points: s.points
-        .filter((p) => typeof p.v === "number" && Number.isFinite(p.v))
+        .filter((p) => domain || (typeof p.v === "number" && Number.isFinite(p.v)))
         .sort((a, b) => a.d.localeCompare(b.d)),
     }))
     .filter((s) => s.points.length);
@@ -74,15 +74,15 @@ export function Chart({ series, unit = "%", height = 230 }) {
       ...new Set(lines.flatMap((s) => s.points.map((p) => p.d))),
     ].sort(),
     vals = lines.flatMap((s) => s.points.map((p) => p.v));
-  const lo = Math.min(...vals),
-    hi = Math.max(...vals),
+  const lo = Math.min(...vals.filter(Number.isFinite)),
+    hi = Math.max(...vals.filter(Number.isFinite)),
     pad = Math.max((hi - lo) * 0.1, 0.01);
   const left = 45,
     right = 706,
     top = 18,
     bottom = height - 34,
-    min = lo - pad,
-    max = hi + pad;
+    min = domain?.[0] ?? lo - pad,
+    max = domain?.[1] ?? hi + pad;
   const first = Date.parse(dates[0]),
     span = Date.parse(dates.at(-1)) - first;
   const x = (d) =>
@@ -132,11 +132,11 @@ export function Chart({ series, unit = "%", height = 230 }) {
         {lines.map((s, i) => {
           const ps = s.points,
             path = ps
-              .map((p, j) => (j ? "L" : "M") + x(p.d) + " " + y(p.v))
+              .map((p, j) => Number.isFinite(p.v) ? ((j && Number.isFinite(ps[j-1].v)) ? "L" : "M") + x(p.d) + " " + y(p.v) : "")
               .join(" ");
           return (
             <g key={s.name}>
-              {i === 0 && (
+              {i === 0 && !domain && (
                 <path
                   d={
                     path +
@@ -159,12 +159,13 @@ export function Chart({ series, unit = "%", height = 230 }) {
                 fill="none"
                 strokeWidth="2.6"
               />
-              <circle
+              {domain && ps.filter(p=>Number.isFinite(p.v)).map(p=><circle key={p.d} cx={x(p.d)} cy={y(p.v)} r="2.5" fill={s.color||colors[i]}/>)}
+              {!domain && Number.isFinite(ps.at(-1).v) && <circle
                 cx={x(ps.at(-1).d)}
                 cy={y(ps.at(-1).v)}
                 r="3.2"
                 fill={s.color || colors[i]}
-              />
+              />}
             </g>
           );
         })}
@@ -199,7 +200,7 @@ export function Chart({ series, unit = "%", height = 230 }) {
           {lines.map((s) => (
             <div key={s.name}>
               {s.name} · {fmt(s.points.find((p) => p.d === active)?.v, 2)}{" "}
-              {unit}
+              {unit} {s.points.find((p)=>p.d===active)?.status}
             </div>
           ))}
         </div>

@@ -1,3 +1,4 @@
+import {Passport} from "./research";
 import React from "react";
 import { AltmanFormula, Formula, texNum } from "./formula";
 import { date, fmt, Panel, Source, Table } from "./components";
@@ -17,7 +18,7 @@ function Factors({ title, rows }) {
     </li>)}</ul></div>;
 }
 
-export function CreditDiagnosis({ diagnosis, issuerName }) {
+export function CreditDiagnosis({ diagnosis, issuerName, issuerInn, db, forecast, title="Кредитное состояние" }) {
   const { groups, t, score, summary, altman }=diagnosis;
   const market=groups.market;
   const contributions=Object.entries(groups).filter(([,g]) => g.factors.length).map(([key,g]) => [
@@ -25,7 +26,7 @@ export function CreditDiagnosis({ diagnosis, issuerName }) {
   ]);
   const sumWeights=contributions.reduce((sum,[w]) => sum+w,0);
   const showNumber=(n,unit) => n==null ? "—" : fmt(n,2)+unit;
-  return <Panel className="credit-diagnosis" title="Кредитное состояние" sub={[issuerName,"Срез на " + date(t)].filter(Boolean).join(" · ")}>
+  return <Panel className="credit-diagnosis" title={title} sub={[issuerName,"Срез на " + date(t)].filter(Boolean).join(" · ")}>
     <div className="credit-heading">
       <CreditBadge diagnosis={diagnosis} />
       <strong>{score==null ? "—" : score + " / 100"} <Formula title="Диагностический риск-скоринг"
@@ -39,7 +40,8 @@ export function CreditDiagnosis({ diagnosis, issuerName }) {
       /></strong>
       <small>{diagnosis.coverage}</small>
     </div>
-    <DiagnosisExplanation diagnosis={diagnosis} issuer={{name:issuerName}}/><p>{summary}</p>
+    <DiagnosisExplanation diagnosis={diagnosis} issuer={{name:issuerName,inn:issuerInn}}/><p>{summary}</p>
+    {db && <p>MARS · первый вход в режим «Д», 6М: {forecast?.pd!=null?<>{fmt(forecast.pd*100,2)}% · историческая дата {date(forecast.date)} <Passport db={db} row={forecast}/></>:"нет доступного исторического прогноза"}</p>}
     <div className="credit-factors">
       <Factors title="Факторы риска" rows={diagnosis.negatives} />
       <Factors title="Благоприятные признаки" rows={diagnosis.positives} />
