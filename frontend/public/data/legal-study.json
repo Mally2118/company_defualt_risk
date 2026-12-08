@@ -1,0 +1,1005 @@
+{
+  "version": "legal-study-v1",
+  "generated_at": "2026-12-08T11:38:54.775204+00:00",
+  "target": "Default_6M",
+  "target_definition": "Первый документально подтверждённый юридический дефолт в (дата среза; дата среза + 6 календарных месяцев], только при завершённом горизонте; неизвестное = null.",
+  "observation_cutoff": "2026-11-22",
+  "research_version": "mars-6m-v2-f56f3dbb14f1",
+  "code_hashes": {
+    "ml\\legal_study.py": "0d278232a0a7166cc1ad9faa3127c13455e705cd2fb5241b31ac770e67574443",
+    "ml\\research.py": "aa9a481540a15e99e914892380ec53a772b73e4c90c1a1b0bb678e591194fbcd",
+    "ml\\observations.py": "f830aa0d1238a64b0e9949461ddacc5cb6a85d898449d91168ca2a4b43d0217c",
+    "ml\\mars.py": "7260674c16d92e97b9db67290dc573f3b4e5f4e4e72093e760b8313d0e413beb",
+    "frontend\\check-credit-history.mjs": "9eb4a4557ed1129b405d12d7f149cc26d245caee098d0c8f3ef1210e42945dbb"
+  },
+  "data_hashes": {
+    "data/processed/issuer_observations.jsonl.gz": "5470550f55b902ba9103e0aea5c43a6fcf4322b9ac8d5c8ce652bb01a7984658",
+    "frontend/public/data/evidence.json": "dfb567b876c9e130df924e928e797fac99402ef091d3693ca6fe9b6861cce659",
+    "frontend/public/data/research.json": "bd4fe9097ddf87320da56df9fbc2115a84970b7ab13fa90091ed2a4dc8bac6d5",
+    "frontend/public/data/study-cases.json": "94a58cabcfb0c578dea1107107afedda20893d5c493cc1a909a2b01290a51c4a",
+    "data/sources/legal_study_candidates.json": "e2e246d0794d42742816d0ffe556e4f96b3716fe196f2ebea20389dc5d5094cd"
+  },
+  "audit": {
+    "counts": {
+      "n": 995,
+      "issuers": 46,
+      "positive": 44,
+      "negative": 951,
+      "unknown": 28330,
+      "positive_issuers": 11,
+      "negative_issuers": 35
+    },
+    "latest_negative_snapshot": "2025-03-31",
+    "earliest_negative_availability": "2026-02-02",
+    "prospective_negative_snapshots": 0,
+    "dated_default_issuers": 13,
+    "event_rows_with_confirmation": 18,
+    "all_confirmed_status_issuers": 40,
+    "first_events_by_year": {
+      "2020": 1,
+      "2022": 3,
+      "2023": 1,
+      "2024": 2,
+      "2025": 3,
+      "2026": 3
+    },
+    "duplicate_event_keys": 115,
+    "negative_stages": {
+      "gap": 949,
+      "test": 2
+    },
+    "coverage_availability": {
+      "2026-02-02": 61
+    },
+    "label_mismatches": [],
+    "future_reports": [],
+    "future_ratings": [],
+    "immature_known_outcomes": [],
+    "limitation": "Статусы по выпускам не равны числу первых юридических дефолтов. Для отрицательного исхода нужен полный горизонт по всем обязательствам эмитента.",
+    "identity_audit": {
+      "checked_events": 715,
+      "unmapped_events": 1,
+      "mismatches": [],
+      "duplicate_catalog_inns": []
+    }
+  },
+  "legal_trials": [
+    {
+      "target": "confirmed",
+      "variant": "A",
+      "counts": {
+        "train": {
+          "n": 0,
+          "positive": 0,
+          "issuers": 0,
+          "default_issuers": 0,
+          "no_default_issuers": 0
+        },
+        "validation": {
+          "n": 0,
+          "positive": 0,
+          "issuers": 0,
+          "default_issuers": 0,
+          "no_default_issuers": 0
+        },
+        "calibration": {
+          "n": 5,
+          "positive": 5,
+          "issuers": 1,
+          "default_issuers": 1,
+          "no_default_issuers": 0
+        },
+        "test": {
+          "n": 8,
+          "positive": 8,
+          "issuers": 2,
+          "default_issuers": 2,
+          "no_default_issuers": 0
+        }
+      },
+      "metrics": null,
+      "reason": "Меньше трёх эмитентов каждого класса (обучение, настройка, калибровка, тест).",
+      "status": "insufficient_evidence"
+    },
+    {
+      "target": "confirmed",
+      "variant": "B",
+      "counts": {
+        "train": {
+          "n": 4,
+          "positive": 4,
+          "issuers": 2,
+          "default_issuers": 2,
+          "no_default_issuers": 0
+        },
+        "validation": {
+          "n": 4,
+          "positive": 4,
+          "issuers": 1,
+          "default_issuers": 1,
+          "no_default_issuers": 0
+        },
+        "calibration": {
+          "n": 11,
+          "positive": 11,
+          "issuers": 3,
+          "default_issuers": 3,
+          "no_default_issuers": 0
+        },
+        "test": {
+          "n": 16,
+          "positive": 14,
+          "issuers": 6,
+          "default_issuers": 4,
+          "no_default_issuers": 2
+        }
+      },
+      "metrics": null,
+      "reason": "Меньше трёх эмитентов каждого класса (обучение, настройка, калибровка, тест).",
+      "status": "insufficient_evidence"
+    },
+    {
+      "target": "confirmed",
+      "variant": "C",
+      "counts": {
+        "train": {
+          "n": 0,
+          "positive": 0,
+          "issuers": 0,
+          "default_issuers": 0,
+          "no_default_issuers": 0
+        },
+        "validation": {
+          "n": 0,
+          "positive": 0,
+          "issuers": 0,
+          "default_issuers": 0,
+          "no_default_issuers": 0
+        },
+        "calibration": {
+          "n": 5,
+          "positive": 5,
+          "issuers": 1,
+          "default_issuers": 1,
+          "no_default_issuers": 0
+        },
+        "test": {
+          "n": 8,
+          "positive": 8,
+          "issuers": 2,
+          "default_issuers": 2,
+          "no_default_issuers": 0
+        }
+      },
+      "metrics": null,
+      "reason": "Меньше трёх эмитентов каждого класса (обучение, настройка, калибровка, тест).",
+      "status": "insufficient_evidence"
+    }
+  ],
+  "legal_pd_available": false,
+  "legal_pd_reason": "Юридическая PD не обучена: подтверждения отрицательных окон опубликованы только 02.02.2026; 949 из 951 отрицательных окон попадают в защитный временной разрыв. В обучении, настройке и калибровке нет отрицательных эмитентов.",
+  "new_usable_positive": 0,
+  "new_usable_negative": 0,
+  "candidates": [
+    {
+      "issuer_id": "1655294699",
+      "inn": "1655294699",
+      "issuer_name": "ООО «Завод КриалЭнергоСтрой»",
+      "isin": "RU000A106QS9",
+      "type": "confirmed",
+      "date": null,
+      "onset": "2024-06-14",
+      "documented_by": "2024-07-02",
+      "published": "2024-07-02",
+      "verification": "Агентство подтвердило дефолт после льготного срока; точная дата первого юридического дефолта в первоисточнике не указана",
+      "source": "https://www.ratings.ru/ratings/press-releases/Krialenergo-RA-020724/",
+      "document": "https://www.ratings.ru/upload/iblock/e45/enzaqbj1kkqw0e9cr5xn788uc5aazwrk/NCR_Krialenergo_wdw_020724.pdf",
+      "eligible_for_default_6m": false,
+      "reason": "Нельзя подменять дату первого юридического дефолта датой снижения рейтинга. Нужен датированный документ первого события и проверка предшествующей истории."
+    }
+  ],
+  "required_data": [
+    "Исторические подтверждения отсутствия дефолта по всем обязательствам эмитента, доступные до границ обучения/настройки/калибровки.",
+    "Точная дата первого юридического дефолта и публикации; техническая просрочка и дата рейтинга не являются заменой.",
+    "Не менее трёх независимых эмитентов каждого класса на каждом этапе — минимальный технический барьер, не доказательство статистической мощности.",
+    "Новый неиспользованный тестовый период и группы новых эмитентов."
+  ],
+  "boundaries": [
+    "2022-04-01",
+    "2023-08-01",
+    "2025-03-01"
+  ],
+  "excluded_cases": [
+    "eurotrans",
+    "samolet"
+  ],
+  "paired": [
+    {
+      "method": "Altman Z",
+      "version": "Z",
+      "target": "Default_6M",
+      "counts": {
+        "n": 0,
+        "issuers": 0,
+        "positive": 0,
+        "negative": 0,
+        "unknown": 0,
+        "positive_issuers": 0,
+        "negative_issuers": 0
+      },
+      "threshold": 1.81,
+      "metrics": {
+        "roc_auc": null,
+        "pr_auc": null,
+        "precision": null,
+        "recall": null,
+        "reason": "Нужны положительные и отрицательные исходы на одинаковых срезах."
+      },
+      "brier": null,
+      "limitation": "Нет отдельно обученного преобразования Z-score в юридическую PD."
+    },
+    {
+      "method": "MARS-A / Altman Z",
+      "version": "Z",
+      "target": "Default_6M",
+      "counts": {
+        "n": 0,
+        "issuers": 0,
+        "positive": 0,
+        "negative": 0,
+        "unknown": 0,
+        "positive_issuers": 0,
+        "negative_issuers": 0
+      },
+      "metrics": null,
+      "limitation": "Нет проверенной юридической MARS; парная выборка не сформирована."
+    },
+    {
+      "method": "MARS-B / Altman Z",
+      "version": "Z",
+      "target": "Default_6M",
+      "counts": {
+        "n": 0,
+        "issuers": 0,
+        "positive": 0,
+        "negative": 0,
+        "unknown": 0,
+        "positive_issuers": 0,
+        "negative_issuers": 0
+      },
+      "metrics": null,
+      "limitation": "Нет проверенной юридической MARS; парная выборка не сформирована."
+    },
+    {
+      "method": "MARS-C / Altman Z",
+      "version": "Z",
+      "target": "Default_6M",
+      "counts": {
+        "n": 0,
+        "issuers": 0,
+        "positive": 0,
+        "negative": 0,
+        "unknown": 0,
+        "positive_issuers": 0,
+        "negative_issuers": 0
+      },
+      "metrics": null,
+      "limitation": "Нет проверенной юридической MARS; парная выборка не сформирована."
+    },
+    {
+      "method": "Altman Z′",
+      "version": "Z′",
+      "target": "Default_6M",
+      "counts": {
+        "n": 0,
+        "issuers": 0,
+        "positive": 0,
+        "negative": 0,
+        "unknown": 0,
+        "positive_issuers": 0,
+        "negative_issuers": 0
+      },
+      "threshold": 1.23,
+      "metrics": {
+        "roc_auc": null,
+        "pr_auc": null,
+        "precision": null,
+        "recall": null,
+        "reason": "Нужны положительные и отрицательные исходы на одинаковых срезах."
+      },
+      "brier": null,
+      "limitation": "Нет отдельно обученного преобразования Z-score в юридическую PD."
+    },
+    {
+      "method": "MARS-A / Altman Z′",
+      "version": "Z′",
+      "target": "Default_6M",
+      "counts": {
+        "n": 0,
+        "issuers": 0,
+        "positive": 0,
+        "negative": 0,
+        "unknown": 0,
+        "positive_issuers": 0,
+        "negative_issuers": 0
+      },
+      "metrics": null,
+      "limitation": "Нет проверенной юридической MARS; парная выборка не сформирована."
+    },
+    {
+      "method": "MARS-B / Altman Z′",
+      "version": "Z′",
+      "target": "Default_6M",
+      "counts": {
+        "n": 0,
+        "issuers": 0,
+        "positive": 0,
+        "negative": 0,
+        "unknown": 0,
+        "positive_issuers": 0,
+        "negative_issuers": 0
+      },
+      "metrics": null,
+      "limitation": "Нет проверенной юридической MARS; парная выборка не сформирована."
+    },
+    {
+      "method": "MARS-C / Altman Z′",
+      "version": "Z′",
+      "target": "Default_6M",
+      "counts": {
+        "n": 0,
+        "issuers": 0,
+        "positive": 0,
+        "negative": 0,
+        "unknown": 0,
+        "positive_issuers": 0,
+        "negative_issuers": 0
+      },
+      "metrics": null,
+      "limitation": "Нет проверенной юридической MARS; парная выборка не сформирована."
+    },
+    {
+      "method": "Altman Z″",
+      "version": "Z″",
+      "target": "Default_6M",
+      "counts": {
+        "n": 8,
+        "issuers": 2,
+        "positive": 8,
+        "negative": 0,
+        "unknown": 0,
+        "positive_issuers": 2,
+        "negative_issuers": 0
+      },
+      "threshold": 1.1,
+      "metrics": {
+        "roc_auc": null,
+        "pr_auc": null,
+        "precision": null,
+        "recall": null,
+        "reason": "Нужны положительные и отрицательные исходы на одинаковых срезах."
+      },
+      "brier": null,
+      "limitation": "Нет отдельно обученного преобразования Z-score в юридическую PD."
+    },
+    {
+      "method": "MARS-A / Altman Z″",
+      "version": "Z″",
+      "target": "Default_6M",
+      "counts": {
+        "n": 0,
+        "issuers": 0,
+        "positive": 0,
+        "negative": 0,
+        "unknown": 0,
+        "positive_issuers": 0,
+        "negative_issuers": 0
+      },
+      "metrics": null,
+      "limitation": "Нет проверенной юридической MARS; парная выборка не сформирована."
+    },
+    {
+      "method": "MARS-B / Altman Z″",
+      "version": "Z″",
+      "target": "Default_6M",
+      "counts": {
+        "n": 0,
+        "issuers": 0,
+        "positive": 0,
+        "negative": 0,
+        "unknown": 0,
+        "positive_issuers": 0,
+        "negative_issuers": 0
+      },
+      "metrics": null,
+      "limitation": "Нет проверенной юридической MARS; парная выборка не сформирована."
+    },
+    {
+      "method": "MARS-C / Altman Z″",
+      "version": "Z″",
+      "target": "Default_6M",
+      "counts": {
+        "n": 0,
+        "issuers": 0,
+        "positive": 0,
+        "negative": 0,
+        "unknown": 0,
+        "positive_issuers": 0,
+        "negative_issuers": 0
+      },
+      "metrics": null,
+      "limitation": "Нет проверенной юридической MARS; парная выборка не сформирована."
+    }
+  ],
+  "threshold_study": {
+    "target": "board",
+    "model_version": "mars-6m-v2-f56f3dbb14f1",
+    "production_model_changed": false,
+    "selection": "F2 на калибровочном отрезке; тестовые исходы не использованы при выборе порога.",
+    "counts": {
+      "train": {
+        "n": 9628,
+        "issuers": 455,
+        "positive": 104,
+        "negative": 9524,
+        "unknown": 0,
+        "positive_issuers": 35,
+        "negative_issuers": 446
+      },
+      "validation": {
+        "n": 2341,
+        "issuers": 277,
+        "positive": 9,
+        "negative": 2332,
+        "unknown": 0,
+        "positive_issuers": 2,
+        "negative_issuers": 276
+      },
+      "calibration": {
+        "n": 3706,
+        "issuers": 347,
+        "positive": 28,
+        "negative": 3678,
+        "unknown": 0,
+        "positive_issuers": 6,
+        "negative_issuers": 346
+      },
+      "test": {
+        "n": 5146,
+        "issuers": 461,
+        "positive": 137,
+        "negative": 5009,
+        "unknown": 0,
+        "positive_issuers": 35,
+        "negative_issuers": 454
+      }
+    },
+    "original": {
+      "roc_auc": 0.7927394922715754,
+      "pr_auc": 0.24190912312834606,
+      "precision": 0.8,
+      "recall": 0.058394160583941604,
+      "f1": 0.10884353741496598,
+      "brier": 0.025393195452710175,
+      "confusion": [
+        [
+          5007,
+          2
+        ],
+        [
+          129,
+          8
+        ]
+      ],
+      "threshold": 0.09334894159035952,
+      "calibration": [
+        [
+          0.006193537018329849,
+          0.0
+        ],
+        [
+          0.00654290832654836,
+          0.0011655011655011655
+        ],
+        [
+          0.006925433879505606,
+          0.01866977829638273
+        ],
+        [
+          0.007438536826704323,
+          0.024504084014002333
+        ],
+        [
+          0.008536960019756111,
+          0.03496503496503497
+        ],
+        [
+          0.01615270817607903,
+          0.08041958041958042
+        ]
+      ]
+    },
+    "candidate": {
+      "roc_auc": 0.7927394922715754,
+      "pr_auc": 0.24190912312834606,
+      "precision": 0.8,
+      "recall": 0.058394160583941604,
+      "f1": 0.10884353741496598,
+      "brier": 0.025393195452710175,
+      "confusion": [
+        [
+          5007,
+          2
+        ],
+        [
+          129,
+          8
+        ]
+      ],
+      "threshold": 0.09334894159035952,
+      "calibration": [
+        [
+          0.006193537018329849,
+          0.0
+        ],
+        [
+          0.00654290832654836,
+          0.0011655011655011655
+        ],
+        [
+          0.006925433879505606,
+          0.01866977829638273
+        ],
+        [
+          0.007438536826704323,
+          0.024504084014002333
+        ],
+        [
+          0.008536960019756111,
+          0.03496503496503497
+        ],
+        [
+          0.01615270817607903,
+          0.08041958041958042
+        ]
+      ]
+    },
+    "alternatives": [
+      {
+        "policy": "F4 на калибровке",
+        "metrics": {
+          "roc_auc": 0.7927394922715754,
+          "pr_auc": 0.24190912312834606,
+          "precision": 0.03551983406792844,
+          "recall": 1.0,
+          "f1": 0.06860290435653481,
+          "brier": 0.025393195452710175,
+          "confusion": [
+            [
+              1289,
+              3720
+            ],
+            [
+              0,
+              137
+            ]
+          ],
+          "threshold": 0.006548601903597169,
+          "calibration": [
+            [
+              0.006193537018329849,
+              0.0
+            ],
+            [
+              0.00654290832654836,
+              0.0011655011655011655
+            ],
+            [
+              0.006925433879505606,
+              0.01866977829638273
+            ],
+            [
+              0.007438536826704323,
+              0.024504084014002333
+            ],
+            [
+              0.008536960019756111,
+              0.03496503496503497
+            ],
+            [
+              0.01615270817607903,
+              0.08041958041958042
+            ]
+          ]
+        }
+      },
+      {
+        "policy": "Максимальная precision при recall ≥0.5 на калибровке",
+        "metrics": {
+          "roc_auc": 0.7927394922715754,
+          "pr_auc": 0.24190912312834606,
+          "precision": 0.03551983406792844,
+          "recall": 1.0,
+          "f1": 0.06860290435653481,
+          "brier": 0.025393195452710175,
+          "confusion": [
+            [
+              1289,
+              3720
+            ],
+            [
+              0,
+              137
+            ]
+          ],
+          "threshold": 0.006548601903597169,
+          "calibration": [
+            [
+              0.006193537018329849,
+              0.0
+            ],
+            [
+              0.00654290832654836,
+              0.0011655011655011655
+            ],
+            [
+              0.006925433879505606,
+              0.01866977829638273
+            ],
+            [
+              0.007438536826704323,
+              0.024504084014002333
+            ],
+            [
+              0.008536960019756111,
+              0.03496503496503497
+            ],
+            [
+              0.01615270817607903,
+              0.08041958041958042
+            ]
+          ]
+        }
+      }
+    ],
+    "years": [
+      {
+        "year": "2025",
+        "n": 3646,
+        "positive": 83,
+        "original": {
+          "roc_auc": 0.7684873651214457,
+          "pr_auc": 0.2550674832131519,
+          "precision": 1.0,
+          "recall": 0.060240963855421686,
+          "f1": 0.11363636363636363,
+          "brier": 0.02163180246248893,
+          "confusion": [
+            [
+              3563,
+              0
+            ],
+            [
+              78,
+              5
+            ]
+          ],
+          "threshold": 0.09334894159035952,
+          "calibration": [
+            [
+              0.006235962564982087,
+              0.0
+            ],
+            [
+              0.006670175067503252,
+              0.004934210526315789
+            ],
+            [
+              0.007080931864450471,
+              0.018121911037891267
+            ],
+            [
+              0.00770621699501077,
+              0.02471169686985173
+            ],
+            [
+              0.008845357126943768,
+              0.024671052631578948
+            ],
+            [
+              0.016405824390096028,
+              0.06414473684210527
+            ]
+          ]
+        },
+        "candidate": {
+          "roc_auc": 0.7684873651214457,
+          "pr_auc": 0.2550674832131519,
+          "precision": 1.0,
+          "recall": 0.060240963855421686,
+          "f1": 0.11363636363636363,
+          "brier": 0.02163180246248893,
+          "confusion": [
+            [
+              3563,
+              0
+            ],
+            [
+              78,
+              5
+            ]
+          ],
+          "threshold": 0.09334894159035952,
+          "calibration": [
+            [
+              0.006235962564982087,
+              0.0
+            ],
+            [
+              0.006670175067503252,
+              0.004934210526315789
+            ],
+            [
+              0.007080931864450471,
+              0.018121911037891267
+            ],
+            [
+              0.00770621699501077,
+              0.02471169686985173
+            ],
+            [
+              0.008845357126943768,
+              0.024671052631578948
+            ],
+            [
+              0.016405824390096028,
+              0.06414473684210527
+            ]
+          ]
+        }
+      },
+      {
+        "year": "2026",
+        "n": 1500,
+        "positive": 54,
+        "original": {
+          "roc_auc": 0.8607781363659649,
+          "pr_auc": 0.2835634953818335,
+          "precision": 0.6,
+          "recall": 0.05555555555555555,
+          "f1": 0.1016949152542373,
+          "brier": 0.0345358880142746,
+          "confusion": [
+            [
+              1444,
+              2
+            ],
+            [
+              51,
+              3
+            ]
+          ],
+          "threshold": 0.09334894159035952,
+          "calibration": [
+            [
+              0.006154023987141575,
+              0.0
+            ],
+            [
+              0.0063467578949485065,
+              0.0
+            ],
+            [
+              0.006612923254577972,
+              0.016
+            ],
+            [
+              0.006972808906973118,
+              0.012
+            ],
+            [
+              0.0076312124834988625,
+              0.064
+            ],
+            [
+              0.015266589123058765,
+              0.124
+            ]
+          ]
+        },
+        "candidate": {
+          "roc_auc": 0.8607781363659649,
+          "pr_auc": 0.2835634953818335,
+          "precision": 0.6,
+          "recall": 0.05555555555555555,
+          "f1": 0.1016949152542373,
+          "brier": 0.0345358880142746,
+          "confusion": [
+            [
+              1444,
+              2
+            ],
+            [
+              51,
+              3
+            ]
+          ],
+          "threshold": 0.09334894159035952,
+          "calibration": [
+            [
+              0.006154023987141575,
+              0.0
+            ],
+            [
+              0.0063467578949485065,
+              0.0
+            ],
+            [
+              0.006612923254577972,
+              0.016
+            ],
+            [
+              0.006972808906973118,
+              0.012
+            ],
+            [
+              0.0076312124834988625,
+              0.064
+            ],
+            [
+              0.015266589123058765,
+              0.124
+            ]
+          ]
+        }
+      }
+    ],
+    "unseen": {
+      "n": 1325,
+      "issuers": 149,
+      "original": {
+        "roc_auc": 0.8252068439232068,
+        "pr_auc": 0.3376345023254933,
+        "precision": 0.75,
+        "recall": 0.05084745762711865,
+        "f1": 0.09523809523809523,
+        "brier": 0.04252870414524874,
+        "confusion": [
+          [
+            1265,
+            1
+          ],
+          [
+            56,
+            3
+          ]
+        ],
+        "threshold": 0.09334894159035952,
+        "calibration": [
+          [
+            0.00615213908832883,
+            0.0
+          ],
+          [
+            0.006442516669846081,
+            0.0
+          ],
+          [
+            0.006777640185505496,
+            0.00904977375565611
+          ],
+          [
+            0.007080526039525556,
+            0.05
+          ],
+          [
+            0.007693681373302712,
+            0.07692307692307693
+          ],
+          [
+            0.015932493153086758,
+            0.13122171945701358
+          ]
+        ]
+      },
+      "candidate": {
+        "roc_auc": 0.8252068439232068,
+        "pr_auc": 0.3376345023254933,
+        "precision": 0.75,
+        "recall": 0.05084745762711865,
+        "f1": 0.09523809523809523,
+        "brier": 0.04252870414524874,
+        "confusion": [
+          [
+            1265,
+            1
+          ],
+          [
+            56,
+            3
+          ]
+        ],
+        "threshold": 0.09334894159035952,
+        "calibration": [
+          [
+            0.00615213908832883,
+            0.0
+          ],
+          [
+            0.006442516669846081,
+            0.0
+          ],
+          [
+            0.006777640185505496,
+            0.00904977375565611
+          ],
+          [
+            0.007080526039525556,
+            0.05
+          ],
+          [
+            0.007693681373302712,
+            0.07692307692307693
+          ],
+          [
+            0.015932493153086758,
+            0.13122171945701358
+          ]
+        ]
+      }
+    },
+    "recall_delta_issuer_interval": [
+      0.0,
+      0.0
+    ],
+    "excluded_cases": [
+      "eurotrans",
+      "samolet"
+    ],
+    "reproduction_error": 0.0,
+    "importance": [
+      {
+        "index": 0,
+        "features": [
+          "market_price"
+        ],
+        "mean_abs_logit": 0.13621202656582113
+      },
+      {
+        "index": 1,
+        "features": [
+          "market_yield",
+          "market_maturity_days"
+        ],
+        "mean_abs_logit": 0.1174974947675153
+      },
+      {
+        "index": 2,
+        "features": [
+          "market_yield",
+          "market_return_1m"
+        ],
+        "mean_abs_logit": 0.007646421169621407
+      }
+    ],
+    "limitation": "Это исследование порога той же модели, не новая модель и не улучшение калибровки. Калибровка и подбор порога используют один отрезок; положительных эмитентов на нём мало. Тест уже изучался ранее, поэтому результат требует нового внешнего периода. Производственный порог сохранён."
+  },
+  "sources": [
+    {
+      "url": "https://www.moex.com/a23",
+      "purpose": "Определения событий; отсутствие строки в реестре не доказывает отрицательный исход."
+    },
+    {
+      "url": "https://acra-ratings.ru/research/2816/?lang=ru",
+      "purpose": "Агрегированная статистика не даёт индивидуальных отрицательных окон."
+    },
+    {
+      "url": "https://www.nsd.ru/files/4kbz8yqb346d7r123g3tg4dgws/",
+      "purpose": "Правила НРД, а не полный архив исполнения по эмитенту."
+    },
+    {
+      "url": "https://www.ratings.ru/ratings/press-releases/Krialenergo-RA-020724/",
+      "purpose": "Подтверждённое событие Завода КЭС; точная дата первого дефолта не установлена."
+    }
+  ]
+}

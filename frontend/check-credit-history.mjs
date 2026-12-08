@@ -46,6 +46,7 @@ const forecasts = [];
 for await (const line of lines("data/processed/issuer_observations.jsonl.gz")) {
   const row=JSON.parse(line);
   const { issuer_id:id,date:t }=row;
+  if(process.argv.includes("--export-cases") && !["samolet","eurotrans"].includes(id))continue;
   const history=all.get(id);
   if (!history) throw Error("Issuer quote index mismatch: " + id);
   const eligible=[...history].map(([isin,series]) => {
@@ -60,7 +61,10 @@ for await (const line of lines("data/processed/issuer_observations.jsonl.gz")) {
     status:diagnosis.status, coverage:diagnosis.coverage,pd,sourcePrice:row.features.market_min_price,
     sourceReturn:row.features.market_worst_return_90d,price:marketAt.price,
     warning:diagnosis.negatives.map((f) => f.text).join(", "), financialDate:diagnosis.groups.financial.date,
-    rating:diagnosis.groups.credit.factors.find((f) => f.id==="rating")?.text });
+    rating:diagnosis.groups.credit.factors.find((f) => f.id==="rating")?.text,
+    horizon:row.horizon,z:row.z,zVersion:row.z_version,reportAvailable:row.report_date,
+    yield:marketAt.yield,financialSource:diagnosis.groups.financial.source,marketSources:marketAt.sources,
+    ratingSources:diagnosis.groups.credit.factors.map(f=>f.source).filter(Boolean) });
 }
 const modelThreshold=research.experiments.find((x) => x.target==="board" && x.variant==="B").metrics.threshold;
 const test=forecasts.filter((r) => r.t>="2025-03-01");
@@ -159,5 +163,6 @@ for (const id of caseIds) {
   const d=catalog.get(id);
   report.push(tableRow([issuers.get(id).name,d.status,d.score,d.coverage]));
 }
-writeFileSync(new URL("reports/credit_diagnostic_backtest.md",root),report.join("\n")+"\n");
+if(process.argv.includes("--export-cases")) writeFileSync(new URL("frontend/public/data/study-cases.json",root),JSON.stringify({version:diagnosticVersion,researchVersion:research.version,excluded:research.excluded,rows:forecasts.filter(r=>["samolet","eurotrans"].includes(r.id))}));
+else writeFileSync(new URL("reports/credit_diagnostic_backtest.md",root),report.join("\n")+"\n");
 console.log("Срезов",forecasts.length,"· заключений в каталоге",complete,"из",catalog.size);

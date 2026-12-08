@@ -151,6 +151,13 @@ try {
   await diagnosis.locator(".credit-badge").waitFor();
   assert.equal(await diagnosis.locator(".credit-badge").innerText(), catalogDiagnosis);
   await page.goto(base + "#/models");
+  const studyPanel=page.locator(".panel").filter({has:page.getByRole("heading",{name:"Юридическая PD и независимая проверка",exact:true})});
+  await studyPanel.getByRole("heading").first().waitFor();
+  assert.match(await studyPanel.innerText(),/отрицательных окон/);
+  await studyPanel.getByText("Сравнение MARS и Альтмана по Default_6M",{exact:true}).click();
+  assert.match(await studyPanel.innerText(),/Z-score/);
+  await studyPanel.getByText("Исследование Recall и порогов режима «Д»",{exact:true}).click();
+  assert.match(await studyPanel.innerText(),/Производственный порог сохранён/);
   await page.getByText("Подробные эксперименты, параметры и графики",{exact:true}).click();
   await page.getByRole("heading", { name: "Рыночные сигналы перед подтверждённым дефолтом" }).waitFor();
   const casePanel = page.locator(".panel").filter({ has: page.getByRole("heading", { name: /Ретроспектива.*ЕвроТранс/i }) });

@@ -1,3 +1,4 @@
+import {uploadedPrediction} from "./uploadPrediction";
 import React, { useState } from "react";
 import { UploadCloud, Download } from "lucide-react";
 import { featureName } from "./research";
@@ -188,7 +189,7 @@ export function Upload({ db }) {
     const x = { ...observedFeatures, ...features };
     const proxy =
       proxyModel && asOf >= proxyModel.usable_from
-        ? predict(proxyModel, x, asOf)
+        ? uploadedPrediction(proxyModel, x, asOf, meta.published)
         : { pd: null, reason: "Нет модели для доступных данных на эту дату" };
     const score =
       model?.usable_from && model.usable_from > asOf
@@ -197,7 +198,7 @@ export function Upload({ db }) {
             reason: "Модель обучена позднее даты публикации",
             factors: [],
           }
-        : predict(model, features, asOf);
+        : uploadedPrediction(model, features, asOf, meta.published);
     setResult({
       source: file,
       model_version: db.research.version,

@@ -1,3 +1,4 @@
+import {ResearchStudy} from "./study";
 import React, { useState } from "react";
 import { Panel, Table, Empty, Source, Chart, date, fmt } from "./components";
 import { MarsFormula } from "./formula";
@@ -274,6 +275,7 @@ export function Results({ db }) {
  ["Альтман","Формула финансовой устойчивости по отчётности","Z-score и зона устойчивости; не шестимесячная вероятность дефолта без калибровки."],
  ["Кредитная диагностика","Прозрачный скоринг рыночных, финансовых и кредитных признаков","Статус и балл 0–100; не юридическая PD."]
  ]}/></Panel>
+      <ResearchStudy db={db}/>
       <Panel title="Временная проверка" sub={r.version}>
         <p>{r.reason}</p>
         <p>

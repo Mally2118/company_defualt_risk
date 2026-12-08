@@ -1,3 +1,4 @@
+import {IssuerConclusion} from "./study";
 import {RiskHistory} from "./riskHistory.jsx";
 import {Dataset,issuerGroup} from "./dataset";
 import {DiagnosisExplanation} from "./creditDiagnosis";
@@ -525,6 +526,7 @@ export function Issuer({ db, id }) {
   return (
     <>
       <CreditDiagnosis diagnosis={db.diagnostics.get(id)} issuerName={i.name} issuerInn={i.inn} db={db} forecast={db.proxy(id)} title="Итог кредитного анализа" />
+      <IssuerConclusion db={db} issuer={i} diagnosis={db.diagnostics.get(id)}/>
       <RiskHistory db={db} issuer={i}/>
       <Panel
         title={i.name}

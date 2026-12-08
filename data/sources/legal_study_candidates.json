@@ -1,0 +1,18 @@
+[
+  {
+    "issuer_id": "1655294699",
+    "inn": "1655294699",
+    "issuer_name": "ООО «Завод КриалЭнергоСтрой»",
+    "isin": "RU000A106QS9",
+    "type": "confirmed",
+    "date": null,
+    "onset": "2024-06-14",
+    "documented_by": "2024-07-02",
+    "published": "2024-07-02",
+    "verification": "Агентство подтвердило дефолт после льготного срока; точная дата первого юридического дефолта в первоисточнике не указана",
+    "source": "https://www.ratings.ru/ratings/press-releases/Krialenergo-RA-020724/",
+    "document": "https://www.ratings.ru/upload/iblock/e45/enzaqbj1kkqw0e9cr5xn788uc5aazwrk/NCR_Krialenergo_wdw_020724.pdf",
+    "eligible_for_default_6m": false,
+    "reason": "Нельзя подменять дату первого юридического дефолта датой снижения рейтинга. Нужен датированный документ первого события и проверка предшествующей истории."
+  }
+]
