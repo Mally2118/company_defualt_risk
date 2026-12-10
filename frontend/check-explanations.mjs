@@ -47,9 +47,56 @@ const errors=[];
 try{
  const page=await browser.newPage();page.on("pageerror",e=>errors.push(e.message));
  const stories=new Set();
+  const market = JSON.parse(await readFile(resolve(root, "data/market.json"), "utf8"));
+  const research = JSON.parse(await readFile(resolve(root, "data/research.json"), "utf8"));
+  const withForecast = new Set(research.predictions.filter(row => row.target === "board" && row.pd != null).map(row => row.issuer_id));
+  const missing = market.issuers.find(issuer => !withForecast.has(issuer.id));
+  assert.ok(missing);
  for(const theme of ["light","dark"]){for(const width of [1440,390,360]){
   await page.setViewportSize({width,height:1000});await page.goto(base);await page.getByText("Данные загружены",{exact:true}).waitFor({state:"attached"});
   await page.evaluate(t=>{document.documentElement.dataset.theme=t;localStorage.setItem("bondrisk-theme",t)},theme);
+  for (const id of ["5607019523", "1433000147", "1650032058", "2309085638"]) {
+   await page.goto(base + "#/issuer/" + id);
+   const button = page.getByRole("button", {name: "Как MARS рассчитала прогноз?", exact: true});
+   await button.click();
+   const forecast = page.getByRole("dialog", {name: "Как MARS рассчитала прогноз?", exact: true});
+   const result = forecast.locator(".explanation-result");
+   assert.match(await result.innerText(), new RegExp(id));
+   const technical = forecast.locator(".explanation-math");
+   assert.equal(await technical.getAttribute("open"), null);
+   await technical.locator(":scope > summary").click();
+   await technical.getByText("Как модель преобразует результат в вероятность?", {exact: true}).click();
+   await technical.locator(".katex:visible").first().waitFor();
+   assert.equal(await technical.locator(".katex-error").count(), 0);
+   const artifactLink = forecast.getByRole("link", {name: /research.json/});
+   assert.equal((await page.request.get(new URL(await artifactLink.getAttribute("href"), page.url()).href)).ok(), true);
+   const bounds = await forecast.boundingBox();
+   assert.ok(bounds.x >= 0 && bounds.x + bounds.width <= width + 1);
+   if (id === "5607019523") {
+    assert.match(await result.innerText(), /30.10.2026/);
+    assert.match(await result.innerText(), /30.04.2027/);
+    assert.match(await result.innerText(), /5[,.]159%/);
+    assert.match(await technical.innerText(), /0.5822255867754589/);
+    await technical.getByText("Базисные функции и их вклады", {exact: true}).click();
+    for (const summary of await technical.locator("summary").filter({hasText: /^B[1-3] ·/}).all()) {
+     await summary.click();
+     await summary.locator("..").locator(".katex").first().waitFor();
+    }
+    assert.equal(await technical.locator(".katex-error").count(), 0);
+    await page.screenshot({path:join(out, `mars-${theme}-${width}.png`)});
+   }
+   await page.keyboard.press("Escape");
+   assert.equal(await button.evaluate(e => document.activeElement === e), true);
+   if (id === "5607019523") {
+    await page.locator(".issuer-mars-forecast select").selectOption("2026-09-30");
+    await button.click();
+    assert.match(await result.innerText(), /30.09.2026/);
+    assert.match(await result.innerText(), /2[,.]083%/);
+    await page.keyboard.press("Escape");
+   }
+  }
+  await page.goto(base + "#/issuer/" + missing.id);
+  await page.getByText("Для данной компании нет доступного исторического прогноза MARS", {exact: true}).waitFor();
   for(const id of ["samolet","eurotrans","lsr","baltic","jetlend","etalon"]){
    await page.goto(base+"#/issuer/"+id);
    const trigger=page.locator(".credit-diagnosis").getByRole("button",{name:"Как получен результат?",exact:true}).first();

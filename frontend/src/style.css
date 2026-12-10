@@ -895,3 +895,13 @@ svg{flex-shrink:0}
 .explanation-math{margin:20px 0;border:1px solid var(--border);border-radius:8px;padding:14px}.explanation-math>summary{font-weight:600;line-height:1.5}.explanation-math>div{padding-top:12px}.explanation-math .formula-math{margin:12px 0}.event-callout{padding:12px;border-left:3px solid var(--risk-red);margin:14px 0}
 .risk-scale{position:relative;margin:25px 6px 8px;padding-top:4px}.risk-scale-bands{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));height:10px;gap:2px;border-radius:5px}.risk-band{background:var(--mint)}.band-0{background:#3d9174}.band-1{background:#88a961}.band-2{background:#c9ad4b}.band-3{background:#d58c4c}.band-4{background:#bf626a}.risk-marker{position:absolute;top:-18px;transform:translateX(-50%);color:var(--tone-74);font-size:17px}.risk-scale-labels{display:flex;justify-content:space-between;font-size:.75rem;color:var(--dim);margin:0 4px}
 @media(max-width:450px){.explanation-result{padding:12px}.explanation-math{padding:10px}.explanation-factor{padding:10px}.explanation-overview{font-size:.88rem}}
+
+.issuer-mars-forecast{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem;min-width:0}
+.issuer-mars-forecast label,.issuer-mars-forecast select,.issuer-mars-forecast .formula-wrap{max-width:100%}
+.issuer-mars-forecast .formula-wrap{margin:0}
+.issuer-mars-forecast .formula-explain{white-space:normal;text-align:left}
+.mars-chain{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:.5rem;padding-left:1.75rem}
+.mars-chain li,.mars-calculation details{border:1px solid var(--border);border-radius:8px;padding:.65rem;min-width:0;overflow-wrap:anywhere}
+.mars-chain strong{display:block}
+.mars-calculation details{margin:.5rem 0}
+.mars-calculation summary{font-weight:600;cursor:pointer}

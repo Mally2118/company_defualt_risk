@@ -1,0 +1,3480 @@
+{
+  "audit_date": "2026-12-08",
+  "scope": "research_only_public_document_pilot_not_label_certification",
+  "training_performed": false,
+  "production_updates": false,
+  "input_sha256": {
+    "reports/pd_protocol_audit.json": "6cec60f39e1aedfd89481aa051d9be6c8c7dbfb8d74d1877840e3b50d9cfc35a",
+    "reports/pd_protocol_audit.md": "7210b0088fd78012edbdb49a956858061df1840a26ea16e9be0278dc41c643e8",
+    "data/processed/market_registry.json.gz": "c30752b201090c5c21cf81984151a1daa185b8afb4e74a397fea977fe4e917a0",
+    "data/processed/issuer_observations.jsonl.gz": "5470550f55b902ba9103e0aea5c43a6fcf4322b9ac8d5c8ce652bb01a7984658",
+    "frontend/public/data/evidence.json": "dfb567b876c9e130df924e928e797fac99402ef091d3693ca6fe9b6861cce659",
+    "data/raw/chayko_v1.zip": "04608a28e1db2c0f48cefb3d6e7bf6c2bd94c240d5b27b00ac82429b12c21033"
+  },
+  "source_catalog": [
+    {
+      "id": "S01",
+      "name": "Московская биржа: дефолты и решения",
+      "url": "https://www.moex.com/a23",
+      "event_types": "Техническое нарушение, дефолт по выпуску, последующее исполнение; решения о режимах торгов отдельно.",
+      "scope": "Облигации, попавшие в раскрываемый биржевой реестр; не банковские кредиты и не все долговые обязательства.",
+      "historical_dates": "Есть начало просрочки и исполнение в API; публикацию/юридическую дату часто нужно искать отдельно.",
+      "negative_label_capability": "Нет: отсутствие строки не доказывает нулевой исход.",
+      "access_without_paid_subscription": "Публичные страницы и используемый проектом API; доступ к отдельным URL при проверке нестабилен.",
+      "inn_linkage": "ИНН в сохранённом API, ISIN и номер выпуска в решениях.",
+      "accessed_on": "2026-12-08"
+    },
+    {
+      "id": "S02",
+      "name": "ISS и архив торгов MOEX",
+      "url": "https://www.moex.com/ru/marketdata/archive/",
+      "event_types": "Котировки, сделки, листинг; не факт надлежащей выплаты.",
+      "scope": "Инструменты/режимы Биржи; текущий список не гарантирует все исторические обязательства.",
+      "historical_dates": "Даты торгов и параметров; не даты юридического дефолта.",
+      "negative_label_capability": "Нет.",
+      "access_without_paid_subscription": "ISS используется проектом; файловый архив торгов на указанной странице требует подписки. Это разные продукты.",
+      "inn_linkage": "Справочник эмитент—ИНН—ISIN; нужна историческая сверка.",
+      "accessed_on": "2026-12-08"
+    },
+    {
+      "id": "S03",
+      "name": "Банк России: реестры ценных бумаг",
+      "url": "https://www.cbr.ru/registries/rcb/reestr-cb",
+      "event_types": "Регистрация и атрибуты выпусков, идентификаторы.",
+      "scope": "Российские ценные бумаги в реестре; полнота старых/ограниченных записей отдельно проверяется.",
+      "historical_dates": "Сведения о выпусках, не журнал выплат.",
+      "negative_label_capability": "Только для восстановления периметра; не источник нулевых меток.",
+      "access_without_paid_subscription": "Публичный поиск.",
+      "inn_linkage": "Поиск по ИНН, ОГРН, ISIN, регистрационному номеру; https://cbr.ru/registries/rcb/ecb/ содержит оговорку об ограниченном раскрытии.",
+      "accessed_on": "2026-12-08"
+    },
+    {
+      "id": "S04",
+      "name": "НРД / NSDData",
+      "url": "https://nsddata.ru/ru/faq",
+      "event_types": "Корпоративные действия и обслуживание выплат; различать извещение и фактическое исполнение.",
+      "scope": "Учитываемые НРД выпуски и корпоративные действия, не все кредиты эмитента.",
+      "historical_dates": "Плановые/расчётные даты, сообщения и обновления; точный состав фактических полей надо согласовать.",
+      "negative_label_capability": "Возможен компонент доказательства по облигациям при полном журнале исполнения и покрытии всех выпусков; не автоматически.",
+      "access_without_paid_subscription": "Платная информационная услуга; бесплатный тест ограничен коллекцией бумаг. Полный бесплатный исторический экспорт не получен.",
+      "inn_linkage": "Организации и ISIN в API; требуется точное юридическое лицо.",
+      "accessed_on": "2026-12-08"
+    },
+    {
+      "id": "S05",
+      "name": "Интерфакс: раскрытия эмитентов и ПВО",
+      "url": "https://www.e-disclosure.ru/portal/files.aspx?id=38433&type=5",
+      "event_types": "Неисполнение, исполнение, оферты, отчёты, изменения условий.",
+      "scope": "Только опубликованные документы соответствующего раскрывающего лица.",
+      "historical_dates": "Дата факта и публикации могут различаться; ZIP/PDF надо читать.",
+      "negative_label_capability": "Возможно при непрерывной отчётности/реестре обязательств и платежей; отсутствие сообщения не достаточно.",
+      "access_without_paid_subscription": "Публичные карточки/документы доступны; массовая выгрузка/API отдельно, бесплатность не установлена.",
+      "inn_linkage": "ИНН в карточке. ИНН ПВО не ИНН эмитента.",
+      "accessed_on": "2026-12-08"
+    },
+    {
+      "id": "S06",
+      "name": "Сайты эмитентов и финансовая отчётность",
+      "url": "https://kskkaluga.ru/upload/iblock/8f1/pn339lk1xipr8exyqutb6mm47xiuig1e/fin_report_2023.pdf",
+      "event_types": "Долговые примечания, суммы погашений, просрочки, последующие события.",
+      "scope": "Конкретное юрлицо или группа согласно отчётности; группа не равна эмитенту.",
+      "historical_dates": "Отчётная дата отдельно от подписания и публикации.",
+      "negative_label_capability": "Агрегированного денежного потока недостаточно; нужны примечания о просрочках и покрытие всего окна.",
+      "access_without_paid_subscription": "Найдены бесплатные PDF; полный архив каждого эмитента не гарантирован.",
+      "inn_linkage": "Титул/реквизиты, сверка с ЕГРЮЛ и реестром.",
+      "accessed_on": "2026-12-08"
+    },
+    {
+      "id": "S07",
+      "name": "Представители владельцев облигаций",
+      "url": "https://lcpis.ru/upload/iblock/73c/73c85cb7c898bcfd455f692031f94e1b.pdf",
+      "event_types": "Нарушения, претензии, суды, исполнение по представляемому выпуску.",
+      "scope": "Только выпуски и период соответствующего ПВО, важны смены представителя.",
+      "historical_dates": "Даты нарушения и отчётный период, публикация может быть позднее.",
+      "negative_label_capability": "Наиболее полезный бесплатный путь: полный отчёт за интервал плюс все выпуски и платёжный календарь; не любой годовой отчёт достаточен.",
+      "access_without_paid_subscription": "Найден бесплатный годовой отчёт ПВО; общая полнота архивов не установлена.",
+      "inn_linkage": "ISIN/номер выпуска, связать с реестром; карточка ПВО имеет собственный ИНН.",
+      "accessed_on": "2026-12-08"
+    },
+    {
+      "id": "S08",
+      "name": "Эксперт РА",
+      "url": "https://raexpert.ru/releases/2021/dec03o",
+      "event_types": "Рейтинговые действия и описанные причины ruD.",
+      "scope": "Рейтингуемые компании/группы и конкретные выпуски; не весь рынок.",
+      "historical_dates": "Датированные релизы; дата рейтинга не обязательно дата события.",
+      "negative_label_capability": "Не-D и отсутствие релиза не подтверждают ноль; определения рейтингового дефолта нужно сопоставлять с целью.",
+      "access_without_paid_subscription": "Релизы читаются без подписки; массовое использование регулируется условиями сайта.",
+      "inn_linkage": "Карточка компании плюс ISIN/номер выпуска, сверка юрлица.",
+      "accessed_on": "2026-12-08"
+    },
+    {
+      "id": "S09",
+      "name": "АКРА",
+      "url": "https://www.acra-ratings.ru/upload/iblock/80e/6yorxzp6owgtreedw9coqyu5whua6x51/20241227_Definitions.pdf",
+      "event_types": "D/SD и рейтинговые основания, включая случаи, отличающиеся от простого пропуска платежа.",
+      "scope": "Рейтингуемые лица/инструменты.",
+      "historical_dates": "История релизов и версия методологии обязательны.",
+      "negative_label_capability": "Отсутствие D не является доказательством отсутствия юридического дефолта.",
+      "access_without_paid_subscription": "Публичная методология доступна; полный экспорт не получен.",
+      "inn_linkage": "Через карточку/документ и выпуск, нельзя переносить рейтинг группы на SPV.",
+      "accessed_on": "2026-12-08"
+    },
+    {
+      "id": "S10",
+      "name": "НКР",
+      "url": "https://www.ratings.ru/ratings/press-releases/Krialenergo-RA-020724/",
+      "event_types": "Рейтинговые действия с описанием просрочки и истечения льготного срока.",
+      "scope": "Рейтингуемые компании.",
+      "historical_dates": "Дата релиза 02.07.2024; не точная первая юридическая дата ЗаводКЭС.",
+      "negative_label_capability": "Сам по себе рейтинг нулевые метки не подтверждает.",
+      "access_without_paid_subscription": "Пример релиза/публичного PDF был найден в предыдущем исследовании; полного экспорта нет.",
+      "inn_linkage": "Сверять полное юрлицо, ИНН и выпуск; пример не новый случай этого пилота.",
+      "accessed_on": "2026-12-08"
+    },
+    {
+      "id": "S11",
+      "name": "Cbonds",
+      "url": "https://cbonds.ru/calendar/defaults/",
+      "event_types": "Календарь дефолтов, новости, статусы выпусков.",
+      "scope": "База облигаций и выбранные фильтры, не гарантированная история всех долгов.",
+      "historical_dates": "Фильтры дат и типов событий; нужны определения и выгрузка.",
+      "negative_label_capability": "Только при заявленной и проверенной полноте источника, не по отсутствию новости.",
+      "access_without_paid_subscription": "Публичная оболочка и части карточек доступны; полный календарь/экспорт в проверке не получен, предлагается доступ/демо.",
+      "inn_linkage": "В карточках ИНН/ISIN; связь проверять на уровне юрлица.",
+      "accessed_on": "2026-12-08"
+    },
+    {
+      "id": "S12",
+      "name": "Mendeley / Chayko v1",
+      "url": "https://data.mendeley.com/datasets/h2v5cfydx5/1",
+      "event_types": "Итоговый default_flag по выпуску, не журнал первого юридического дефолта.",
+      "scope": "1836 ISIN в сохранённом XLSX; кодбука и ИНН в ZIP нет.",
+      "historical_dates": "Опубликован 02.02.2026; поля дат размещения требуют проверки смысла.",
+      "negative_label_capability": "Не подтверждает ни широкую цель, ни автоматически первую облигационную цель.",
+      "access_without_paid_subscription": "ZIP уже доступен локально без подписки.",
+      "inn_linkage": "Только через ISIN и внешний реестр; названия недостаточны.",
+      "accessed_on": "2026-12-08"
+    },
+    {
+      "id": "S13",
+      "name": "КАД / ЕФРСБ",
+      "url": "https://kad.arbitr.ru/",
+      "event_types": "Судебные акты, банкротство, требования кредиторов; дата банкротства не дата первого дефолта.",
+      "scope": "Только опубликованные дела/процедуры, нет полного журнала обслуженных долгов.",
+      "historical_dates": "Дата обязательства, судебного акта и размещения отдельно.",
+      "negative_label_capability": "Отсутствие дела/банкротства не доказывает ноль.",
+      "access_without_paid_subscription": "Публичные поисковые порталы; прямой оригинал найденного судебного акта в пилоте не получен. Копии СудАкт/ГАРАНТ не названы первоисточником.",
+      "inn_linkage": "ИНН/ОГРН и номер дела; копии могут обезличивать реквизиты.",
+      "accessed_on": "2026-12-08"
+    },
+    {
+      "id": "S14",
+      "name": "Депозитарии брокеров / FinamBonds",
+      "url": "https://brokerkf.ru/about/depository/global_operation/14-02-2025-pogashenie-annulirovanie-vypuska-tsennykh-bumag-po-obligatsiyam-emitenta-ooo-sibenergomash/",
+      "event_types": "Уведомления НРД, списания/поступления у депозитария; Finam также вторичные новости.",
+      "scope": "Бумаги клиентов/собственная лента, не все выплаты всем владельцам.",
+      "historical_dates": "Дата сообщения, плана и операции раздельно.",
+      "negative_label_capability": "Компонент цепочки доказательств, не полное шестимесячное покрытие.",
+      "access_without_paid_subscription": "Найдены публичные исторические страницы, полнота не установлена.",
+      "inn_linkage": "Часто ИНН и ISIN; не переносить суммы из соседних строк.",
+      "accessed_on": "2026-12-08"
+    },
+    {
+      "id": "S15",
+      "name": "Операторы ЦФА",
+      "url": "https://alfabank.servicecdn.ru/site-upload/1d/0f/5053/reshenie_LKMB-1-DT-092025-00001_14032024.pdf",
+      "event_types": "Решения о денежных требованиях/условиях ЦФА; не факт размещения или исполнения.",
+      "scope": "Только соответствующая информационная система, ЦФА отсутствуют в облигационном ISS.",
+      "historical_dates": "Датированный документ, публикация отдельно.",
+      "negative_label_capability": "Нужны фактическое размещение и журнал исполнения; одного решения недостаточно.",
+      "access_without_paid_subscription": "Публичный PDF найден; полный журнал выплат не получен.",
+      "inn_linkage": "Наименование и реквизиты решения; отдельный ID, не ISIN.",
+      "accessed_on": "2026-12-08"
+    }
+  ],
+  "documents": [
+    {
+      "id": "P01a",
+      "url": "https://old.brokerkf.ru/soprovozhdenie_klientov/information-depository/other-information/index.php?ELEMENT_ID=361318",
+      "source_kind": "depositary_notice",
+      "accessed_on": "2026-12-08",
+      "access_method": "indexed_public_document",
+      "published": "2024-11-28",
+      "event_date": null,
+      "finding": "Уведомление о погашении RU000A104B61 опубликовано до даты погашения; не подтверждает выплату.",
+      "proves_six_month_nondefault": false
+    },
+    {
+      "id": "P01b",
+      "url": "https://alfabank.servicecdn.ru/site-upload/1d/0f/5053/reshenie_LKMB-1-DT-092025-00001_14032024.pdf",
+      "source_kind": "operator_issue_decision",
+      "accessed_on": "2026-12-08",
+      "access_method": "full_pdf_parsed",
+      "published": null,
+      "event_date": "2024-03-14",
+      "finding": "Решение о ЦФА ЛКМБ-РТ от 14.03.2024: денежное требование вне облигационного ISS. Решение не доказывает фактический объём размещения и исполнение.",
+      "proves_six_month_nondefault": false
+    },
+    {
+      "id": "P02a",
+      "url": "https://www.moex.com/ru/bonds/ru000a0jxpu3",
+      "source_kind": "exchange_security_card",
+      "accessed_on": "2026-12-08",
+      "access_method": "indexed_public_document",
+      "published": null,
+      "event_date": null,
+      "finding": "Калашников: начало торгов 27.04.2017; погашение по параметрам 21.04.2022.",
+      "proves_six_month_nondefault": false
+    },
+    {
+      "id": "P02b",
+      "url": "https://www.finproinvest.ru/wp-content/uploads/2022/03/InfoDeponent_20220331_282939_Kontsern_Kalashnikov_obbP01.pdf",
+      "source_kind": "nsd_notice_copy",
+      "accessed_on": "2026-12-08",
+      "access_method": "indexed_public_document",
+      "published": "2022-03-31",
+      "event_date": null,
+      "finding": "Предварительное уведомление НРД; дата фиксации 20.04.2022; уведомление не равно перечислению денег.",
+      "proves_six_month_nondefault": false
+    },
+    {
+      "id": "P03a",
+      "url": "https://www.moex.com/ru/bonds/ru000a104k37",
+      "source_kind": "exchange_security_card",
+      "accessed_on": "2026-12-08",
+      "access_method": "indexed_public_document",
+      "published": null,
+      "event_date": null,
+      "finding": "Сибэнергомаш-БКЗ: начало торгов 17.02.2022, погашение по параметрам 13.02.2025.",
+      "proves_six_month_nondefault": false
+    },
+    {
+      "id": "P03b",
+      "url": "https://bonds.finam.ru/issue/details0312900008/default.asp",
+      "source_kind": "secondary_security_card",
+      "accessed_on": "2026-12-08",
+      "access_method": "indexed_public_document",
+      "published": null,
+      "event_date": null,
+      "finding": "Начало размещения 17.02.2022; окончание 21.03.2023. Последняя дата совпала с началом интервала исследовательского архива.",
+      "proves_six_month_nondefault": false
+    },
+    {
+      "id": "P03c",
+      "url": "https://brokerkf.ru/about/depository/global_operation/14-02-2025-pogashenie-annulirovanie-vypuska-tsennykh-bumag-po-obligatsiyam-emitenta-ooo-sibenergomash/",
+      "source_kind": "depositary_operation",
+      "accessed_on": "2026-12-08",
+      "access_method": "indexed_public_document",
+      "published": "2025-02-14",
+      "event_date": "2025-02-13",
+      "finding": "Сообщение о списании погашенного RU000A104K37 13.02.2025; ИНН 2224173758. Подтверждает операцию, не всю историю своевременных выплат.",
+      "proves_six_month_nondefault": false
+    },
+    {
+      "id": "P04a",
+      "url": "https://www.moex.com/n70943?nt=101",
+      "source_kind": "exchange_decision",
+      "accessed_on": "2026-12-08",
+      "access_method": "indexed_public_document",
+      "published": "2024-07-04",
+      "event_date": "2024-07-04",
+      "finding": "ЛК Дельта: исключение RU000A103CD8 в связи с погашением.",
+      "proves_six_month_nondefault": false
+    },
+    {
+      "id": "P04b",
+      "url": "https://www.aton.ru/support/notice/issuer/?p=4840",
+      "source_kind": "nsd_notice_copy",
+      "accessed_on": "2026-12-08",
+      "access_method": "indexed_public_document",
+      "published": "2024-07-03",
+      "event_date": null,
+      "finding": "Референс 609103: купон 6.54 RUB, плановая и расчётная дата 01.07.2024; это реквизиты КД, не подтверждение получения денег каждым владельцем.",
+      "proves_six_month_nondefault": false
+    },
+    {
+      "id": "P05a",
+      "url": "https://www.moex.com/n68654?nt=101",
+      "source_kind": "exchange_decision",
+      "accessed_on": "2026-12-08",
+      "access_method": "indexed_public_document",
+      "published": null,
+      "event_date": null,
+      "finding": "ХимТэк: исключение из Сектора Роста с 01.04.2024 по письму организации; не сообщение о дефолте.",
+      "proves_six_month_nondefault": false
+    },
+    {
+      "id": "P05b",
+      "url": "https://www.e-disclosure.ru/portal/files.aspx?id=38433&type=5",
+      "source_kind": "issuer_disclosure_index",
+      "accessed_on": "2026-12-08",
+      "access_method": "indexed_public_document",
+      "published": "2025-04-30",
+      "event_date": null,
+      "finding": "Индекс содержит отчёт за 2024 год с датой размещения 30.04.2025; содержание ZIP в этом пилоте не проверено.",
+      "proves_six_month_nondefault": false
+    },
+    {
+      "id": "P05c",
+      "url": "https://bonds.finam.ru/issue/details02F2400008/default.asp",
+      "source_kind": "secondary_security_card",
+      "accessed_on": "2026-12-08",
+      "access_method": "indexed_public_document",
+      "published": null,
+      "event_date": null,
+      "finding": "RU000A103H25 обозначен погашенным; статус не доказывает отсутствие прежних нарушений.",
+      "proves_six_month_nondefault": false
+    },
+    {
+      "id": "P06a",
+      "url": "https://www.moex.com/n53557",
+      "source_kind": "exchange_decision",
+      "accessed_on": "2026-12-08",
+      "access_method": "indexed_public_document",
+      "published": "2022-12-14",
+      "event_date": "2022-12-14",
+      "finding": "Труд: исключение RU000A101624 в связи с погашением, решение 14.12.2022.",
+      "proves_six_month_nondefault": false
+    },
+    {
+      "id": "P06b",
+      "url": "https://www.dohod.ru/assets/dist/upload/docs/scha-po-30062022.pdf",
+      "source_kind": "fund_asset_disclosure",
+      "accessed_on": "2026-12-08",
+      "access_method": "indexed_public_document",
+      "published": null,
+      "event_date": null,
+      "finding": "Состав активов фонда на 30.06.2022 связывает ИНН 3812035570 и RU000A101624; не подтверждает исполнение эмитентом всех выплат.",
+      "proves_six_month_nondefault": false
+    },
+    {
+      "id": "P07a",
+      "url": "https://www.moex.com/n66067?nt=101",
+      "source_kind": "exchange_decision",
+      "accessed_on": "2026-12-08",
+      "access_method": "indexed_public_document",
+      "published": "2023-12-13",
+      "event_date": "2023-12-13",
+      "finding": "Калужская СК: исключение RU000A0ZZYL5 из списка по погашению.",
+      "proves_six_month_nondefault": false
+    },
+    {
+      "id": "P07b",
+      "url": "https://kskkaluga.ru/upload/iblock/8f1/pn339lk1xipr8exyqutb6mm47xiuig1e/fin_report_2023.pdf",
+      "source_kind": "issuer_financial_report",
+      "accessed_on": "2026-12-08",
+      "access_method": "indexed_public_document",
+      "published": null,
+      "event_date": null,
+      "finding": "Доступна годовая отчётность за 2023 год; агрегированные показатели не являются журналом всех обязательств и платежей.",
+      "proves_six_month_nondefault": false
+    },
+    {
+      "id": "P08a",
+      "url": "https://www.moex.com/n39174?nt=104",
+      "source_kind": "exchange_decision",
+      "accessed_on": "2026-12-08",
+      "access_method": "indexed_public_document",
+      "published": null,
+      "event_date": "2021-12-23",
+      "finding": "Начало торгов ГК ЕКС RU000A104BU2 23.12.2021.",
+      "proves_six_month_nondefault": false
+    },
+    {
+      "id": "P08b",
+      "url": "https://www.moex.com/n76362?nt=0",
+      "source_kind": "exchange_decision",
+      "accessed_on": "2026-12-08",
+      "access_method": "indexed_public_document",
+      "published": null,
+      "event_date": null,
+      "finding": "Исключение RU000A104BU2 в связи с погашением; точная дата публикации не зафиксирована в прочитанном фрагменте.",
+      "proves_six_month_nondefault": false
+    },
+    {
+      "id": "P09a",
+      "url": "https://www.moex.com/n56649?nt=101",
+      "source_kind": "exchange_decision",
+      "accessed_on": "2026-12-08",
+      "access_method": "indexed_public_document",
+      "published": "2023-06-09",
+      "event_date": "2023-06-09",
+      "finding": "С-Инновации: исключение RU000A1037S4 в связи с погашением.",
+      "proves_six_month_nondefault": false
+    },
+    {
+      "id": "P09b",
+      "url": "https://bonds.finam.ru/issue/details02587/default.asp",
+      "source_kind": "secondary_security_card",
+      "accessed_on": "2026-12-08",
+      "access_method": "indexed_public_document",
+      "published": null,
+      "event_date": null,
+      "finding": "С-Инновации: карточка второго проверяемого ISIN RU000A100HW3, статус погашен.",
+      "proves_six_month_nondefault": false
+    },
+    {
+      "id": "P10a",
+      "url": "https://www.moex.com/n75235",
+      "source_kind": "exchange_decision",
+      "accessed_on": "2026-12-08",
+      "access_method": "indexed_public_document",
+      "published": "2024-11-27",
+      "event_date": null,
+      "finding": "Авангард-Агро: сообщение о досрочном погашении RU000A0ZYC31 и исключении из индекса. Дата изменения индекса не равна дате выплаты.",
+      "proves_six_month_nondefault": false
+    },
+    {
+      "id": "P10b",
+      "url": "https://www.moex.com/n75323?nt=108",
+      "source_kind": "exchange_decision",
+      "accessed_on": "2026-12-08",
+      "access_method": "indexed_public_document",
+      "published": "2024-11-29",
+      "event_date": null,
+      "finding": "То же RU000A0ZYC31: позднее сообщение с иной датой изменения индекса 02.12.2024; требуется сверка редакций.",
+      "proves_six_month_nondefault": false
+    },
+    {
+      "id": "P10c",
+      "url": "https://www.moex.com/n75714",
+      "source_kind": "exchange_decision",
+      "accessed_on": "2026-12-08",
+      "access_method": "full_html_parsed",
+      "published": "2024-12-11",
+      "event_date": "2024-12-11",
+      "finding": "Авангард-Агро: исключение RU000A105AS5 по погашению.",
+      "proves_six_month_nondefault": false
+    },
+    {
+      "id": "P11a",
+      "url": "https://www.moex.com/ru/bonds/ru000a1049m2",
+      "source_kind": "exchange_security_card",
+      "accessed_on": "2026-12-08",
+      "access_method": "indexed_public_document",
+      "published": null,
+      "event_date": null,
+      "finding": "Инкаб: начало торгов 29.12.2021, дата погашения в параметрах 25.12.2024.",
+      "proves_six_month_nondefault": false
+    },
+    {
+      "id": "P11b",
+      "url": "https://www.moex.com/n76521",
+      "source_kind": "exchange_decision",
+      "accessed_on": "2026-12-08",
+      "access_method": "indexed_public_document",
+      "published": null,
+      "event_date": null,
+      "finding": "Исключение Инкаб RU000A1049M2 по погашению; точная дата публикации не подтверждена в прочитанном фрагменте.",
+      "proves_six_month_nondefault": false
+    },
+    {
+      "id": "P12a",
+      "url": "https://www.moex.com/n22357?nt=104",
+      "source_kind": "exchange_decision",
+      "accessed_on": "2026-12-08",
+      "access_method": "indexed_public_document",
+      "published": null,
+      "event_date": "2019-01-23",
+      "finding": "ЮАИЗ RU000A1001L5: начало торгов 23.01.2019, ранее начала архивного интервала 28.03.2019.",
+      "proves_six_month_nondefault": false
+    },
+    {
+      "id": "P12b",
+      "url": "https://www.moex.com/n72019",
+      "source_kind": "exchange_decision",
+      "accessed_on": "2026-12-08",
+      "access_method": "full_html_parsed",
+      "published": "2024-08-15",
+      "event_date": "2024-08-15",
+      "finding": "ЮАИЗ RU000A100Q92: исключение по погашению.",
+      "proves_six_month_nondefault": false
+    },
+    {
+      "id": "P12c",
+      "url": "https://boomin.ru/publications/news/vladelcy-obligacij-uaiz-vprave-trebovat-dosrocnogo-pogasenia-bumag",
+      "source_kind": "organizer_news",
+      "accessed_on": "2026-12-08",
+      "access_method": "indexed_public_document",
+      "published": "2022-12-29",
+      "event_date": null,
+      "finding": "Право досрочного погашения двух выпусков связано с решением о реорганизации от 13.12.2022, а не с установленным платёжным дефолтом.",
+      "proves_six_month_nondefault": false
+    },
+    {
+      "id": "N01",
+      "url": "https://raexpert.ru/releases/2021/dec03o",
+      "source_kind": "rating_agency_release",
+      "accessed_on": "2026-12-08",
+      "access_method": "full_html_parsed",
+      "published": "2021-12-03",
+      "event_date": "2021-12-01",
+      "finding": "ОВК Финанс объявила 01.12.2021 дефолт по купонам серии 01; рейтинг ruD от 03.12.2021. Требуются условия выпуска и проверка первой даты.",
+      "proves_six_month_nondefault": false
+    },
+    {
+      "id": "N02",
+      "url": "https://www.moex.com/n19578?nt=111",
+      "source_kind": "exchange_decision",
+      "accessed_on": "2026-12-08",
+      "access_method": "indexed_public_document",
+      "published": "2018-05-16",
+      "event_date": null,
+      "finding": "Биржа 16.05.2018 установила факт дефолта Домашних денег по приобретению RU000A0JXPH0 и ограничила торги с 17.05.2018.",
+      "proves_six_month_nondefault": false
+    },
+    {
+      "id": "N03",
+      "url": "https://sudact.ru/arbitral/doc/2mBSYWcQU5b1/",
+      "source_kind": "court_judgment_copy",
+      "accessed_on": "2026-12-08",
+      "access_method": "full_html_parsed",
+      "published": null,
+      "event_date": null,
+      "finding": "А45-15230/2021: полный текст решения 10.03.2022. НРД подтвердил непоступление денег для купонов 11.05, 08.06, 08.07.2021 по БО-П01 Дяди Дёнера; нужен оригинал КАД и проверка БО-П02.",
+      "proves_six_month_nondefault": false
+    },
+    {
+      "id": "N03b",
+      "url": "https://boomin.ru/publications/news/dyadya-dyener-dopustil-tekhnicheskiy-defolt-pri-vyplate-14-go-kupona-po-vtoromu-vypusku-obligatsiy",
+      "source_kind": "organizer_news",
+      "accessed_on": "2026-12-08",
+      "access_method": "full_html_parsed",
+      "published": "2021-05-11",
+      "event_date": null,
+      "finding": "Сообщение о техническом нарушении по RU000A101HQ3; не принимать за дату юридического дефолта.",
+      "proves_six_month_nondefault": false
+    },
+    {
+      "id": "N03c",
+      "url": "https://boomin.ru/publications/news/nachalo-razmeshcheniya-zelyenykh-i-defolt",
+      "source_kind": "organizer_news",
+      "accessed_on": "2026-12-08",
+      "access_method": "indexed_public_document",
+      "published": "2021-06-25",
+      "event_date": null,
+      "finding": "К 25.06.2021 организатор сообщает уже о дефолте БО-П01; точная первая юридическая дата требует первичного документа.",
+      "proves_six_month_nondefault": false
+    },
+    {
+      "id": "N04",
+      "url": "https://bonds.finam.ru/news/item/finstoun-ne-ispolnil-trebovaniya-o-dosrochnom-pogashenii-obligaciiy-serii-01/",
+      "source_kind": "secondary_news",
+      "accessed_on": "2026-12-08",
+      "access_method": "full_html_parsed",
+      "published": "2021-06-08",
+      "event_date": "2021-06-07",
+      "finding": "Финстоун не исполнил требование 07.06.2021, новость 08.06.2021. Дата 30.04.2019 в поисковой выдаче относится к соседней новости, не к этому факту.",
+      "proves_six_month_nondefault": false
+    },
+    {
+      "id": "N04b",
+      "url": "https://base.garant.ru/69432271/",
+      "source_kind": "court_judgment_copy",
+      "accessed_on": "2026-12-08",
+      "access_method": "indexed_public_document",
+      "published": null,
+      "event_date": null,
+      "finding": "Постановление 29.07.2024 Ф05-6757/23, А40-135691/2021 упоминает раскрытие неисполнения 08.06.2021; дата решения не приравнена к дате интернет-публикации.",
+      "proves_six_month_nondefault": false
+    },
+    {
+      "id": "N02b",
+      "url": "https://www.vedomosti.ru/finance/articles/2018/05/16/769729-mikrofinansovoi-organizatsii",
+      "source_kind": "secondary_news",
+      "accessed_on": "2026-12-08",
+      "access_method": "indexed_public_document",
+      "published": "2018-05-16",
+      "event_date": "2018-04-26",
+      "finding": "Начало неисполнения оферты 26.04.2018 по вторичному источнику; не присваивать эту дату первому юридическому дефолту.",
+      "proves_six_month_nondefault": false
+    }
+  ],
+  "pilot_selection": "First 12 rows with negative_windows > 0 in audit coverage_ledger, ordered by issuer_id; selection independent of external findings.",
+  "pilot": [
+    {
+      "issuer_id": "1655099271",
+      "name": "ЛКМБ-РТ",
+      "archive_isins": [
+        "RU000A104B61"
+      ],
+      "registry_domestic_isins": [
+        "RU000A104B61"
+      ],
+      "registry_non_ru_isins": [],
+      "archive_intervals": [
+        {
+          "issuer_id": "1655099271",
+          "isin": "RU000A104B61",
+          "start": "2021-12-23",
+          "end": "2024-12-19",
+          "available_from": "2026-02-02",
+          "published": "2026-02-02",
+          "scope": "confirmed",
+          "source": "https://data.mendeley.com/datasets/h2v5cfydx5/1",
+          "verification": "Все российские ISIN эмитента в ISS найдены среди погашенных с default_flag=0"
+        }
+      ],
+      "existing_candidate_windows": 6,
+      "windows": [
+        {
+          "date": "2023-07-31",
+          "horizon": "2024-01-31",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2023-09-29",
+          "horizon": "2024-03-29",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2023-12-29",
+          "horizon": "2024-06-29",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2024-01-31",
+          "horizon": "2024-07-31",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2024-02-29",
+          "horizon": "2024-08-29",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2024-03-29",
+          "horizon": "2024-09-29",
+          "existing_panel_label": 0,
+          "audit_label": null
+        }
+      ],
+      "representative_window": {
+        "date": "2024-03-29",
+        "horizon": "2024-09-29"
+      },
+      "document_ids": [
+        "P01a",
+        "P01b"
+      ],
+      "issue_universe_complete": false,
+      "all_payments_covered": false,
+      "first_event_history_verified": false,
+      "audit_label_broad": null,
+      "audit_label_public_bonds": null,
+      "status": "unverified_negative_candidate",
+      "finding": "Нужны фактические выплаты по облигации и проверка иных долгов. Решение о ЦФА 2024 года показывает дополнительный периметр для широкой цели; не доказывает дефолт или фактический выпуск."
+    },
+    {
+      "issuer_id": "1832090230",
+      "name": "Концерн Калашников",
+      "archive_isins": [
+        "RU000A0JXPU3"
+      ],
+      "registry_domestic_isins": [
+        "RU000A0JXPU3"
+      ],
+      "registry_non_ru_isins": [],
+      "archive_intervals": [
+        {
+          "issuer_id": "1832090230",
+          "isin": "RU000A0JXPU3",
+          "start": "2017-04-27",
+          "end": "2022-04-21",
+          "available_from": "2026-02-02",
+          "published": "2026-02-02",
+          "scope": "confirmed",
+          "source": "https://data.mendeley.com/datasets/h2v5cfydx5/1",
+          "verification": "Все российские ISIN эмитента в ISS найдены среди погашенных с default_flag=0"
+        }
+      ],
+      "existing_candidate_windows": 45,
+      "windows": [
+        {
+          "date": "2017-04-28",
+          "horizon": "2017-10-28",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2017-05-31",
+          "horizon": "2017-11-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2017-06-30",
+          "horizon": "2017-12-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2017-07-31",
+          "horizon": "2018-01-31",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2017-08-31",
+          "horizon": "2018-02-28",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2017-09-29",
+          "horizon": "2018-03-29",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2017-10-31",
+          "horizon": "2018-04-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2017-12-29",
+          "horizon": "2018-06-29",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2018-01-31",
+          "horizon": "2018-07-31",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2018-02-28",
+          "horizon": "2018-08-28",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2018-03-30",
+          "horizon": "2018-09-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2018-05-31",
+          "horizon": "2018-11-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2018-06-29",
+          "horizon": "2018-12-29",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2018-07-31",
+          "horizon": "2019-01-31",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2018-08-31",
+          "horizon": "2019-02-28",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2018-09-28",
+          "horizon": "2019-03-28",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2018-10-31",
+          "horizon": "2019-04-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2018-11-30",
+          "horizon": "2019-05-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2018-12-29",
+          "horizon": "2019-06-29",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2019-01-31",
+          "horizon": "2019-07-31",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2019-02-28",
+          "horizon": "2019-08-28",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2019-03-29",
+          "horizon": "2019-09-29",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2019-04-30",
+          "horizon": "2019-10-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2019-05-31",
+          "horizon": "2019-11-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2019-06-28",
+          "horizon": "2019-12-28",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2019-07-31",
+          "horizon": "2020-01-31",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2019-08-30",
+          "horizon": "2020-02-29",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2019-09-30",
+          "horizon": "2020-03-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2020-05-29",
+          "horizon": "2020-11-29",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2020-06-30",
+          "horizon": "2020-12-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2020-07-31",
+          "horizon": "2021-01-31",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2020-08-31",
+          "horizon": "2021-02-28",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2020-09-30",
+          "horizon": "2021-03-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2020-10-30",
+          "horizon": "2021-04-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2020-11-30",
+          "horizon": "2021-05-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2020-12-30",
+          "horizon": "2021-06-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2021-01-29",
+          "horizon": "2021-07-29",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2021-02-26",
+          "horizon": "2021-08-26",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2021-03-31",
+          "horizon": "2021-09-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2021-04-30",
+          "horizon": "2021-10-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2021-05-31",
+          "horizon": "2021-11-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2021-06-30",
+          "horizon": "2021-12-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2021-07-30",
+          "horizon": "2022-01-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2021-08-31",
+          "horizon": "2022-02-28",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2021-09-30",
+          "horizon": "2022-03-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        }
+      ],
+      "representative_window": {
+        "date": "2021-09-30",
+        "horizon": "2022-03-30"
+      },
+      "document_ids": [
+        "P02a",
+        "P02b"
+      ],
+      "issue_universe_complete": false,
+      "all_payments_covered": false,
+      "first_event_history_verified": false,
+      "audit_label_broad": null,
+      "audit_label_public_bonds": null,
+      "status": "unverified_negative_candidate",
+      "finding": "Предварительное уведомление не доказывает выплату; погашение в 2022 году не покрывает все прежние купоны и прочие долги."
+    },
+    {
+      "issuer_id": "2224173758",
+      "name": "Сибэнергомаш-БКЗ",
+      "archive_isins": [
+        "RU000A104K37"
+      ],
+      "registry_domestic_isins": [
+        "RU000A104K37"
+      ],
+      "registry_non_ru_isins": [],
+      "archive_intervals": [
+        {
+          "issuer_id": "2224173758",
+          "isin": "RU000A104K37",
+          "start": "2023-03-21",
+          "end": "2025-02-13",
+          "available_from": "2026-02-02",
+          "published": "2026-02-02",
+          "scope": "confirmed",
+          "source": "https://data.mendeley.com/datasets/h2v5cfydx5/1",
+          "verification": "Все российские ISIN эмитента в ISS найдены среди погашенных с default_flag=0"
+        }
+      ],
+      "existing_candidate_windows": 17,
+      "windows": [
+        {
+          "date": "2023-03-31",
+          "horizon": "2023-09-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2023-04-28",
+          "horizon": "2023-10-28",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2023-05-31",
+          "horizon": "2023-11-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2023-06-30",
+          "horizon": "2023-12-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2023-07-31",
+          "horizon": "2024-01-31",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2023-08-31",
+          "horizon": "2024-02-29",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2023-09-29",
+          "horizon": "2024-03-29",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2023-10-31",
+          "horizon": "2024-04-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2023-11-30",
+          "horizon": "2024-05-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2023-12-29",
+          "horizon": "2024-06-29",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2024-01-31",
+          "horizon": "2024-07-31",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2024-02-29",
+          "horizon": "2024-08-29",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2024-03-29",
+          "horizon": "2024-09-29",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2024-04-30",
+          "horizon": "2024-10-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2024-05-31",
+          "horizon": "2024-11-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2024-06-28",
+          "horizon": "2024-12-28",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2024-07-31",
+          "horizon": "2025-01-31",
+          "existing_panel_label": 0,
+          "audit_label": null
+        }
+      ],
+      "representative_window": {
+        "date": "2024-07-31",
+        "horizon": "2025-01-31"
+      },
+      "document_ids": [
+        "P03a",
+        "P03b",
+        "P03c"
+      ],
+      "issue_universe_complete": false,
+      "all_payments_covered": false,
+      "first_event_history_verified": false,
+      "audit_label_broad": null,
+      "audit_label_public_bonds": null,
+      "status": "unverified_negative_candidate",
+      "finding": "Архивный старт 21.03.2023 — окончание размещения; торги начались 17.02.2022. Списание 2025 года не подтверждает всю историю."
+    },
+    {
+      "issuer_id": "2463057784",
+      "name": "Лизинговая компания Дельта",
+      "archive_isins": [
+        "RU000A103CD8"
+      ],
+      "registry_domestic_isins": [
+        "RU000A103CD8"
+      ],
+      "registry_non_ru_isins": [],
+      "archive_intervals": [
+        {
+          "issuer_id": "2463057784",
+          "isin": "RU000A103CD8",
+          "start": "2021-07-05",
+          "end": "2024-07-01",
+          "available_from": "2026-02-02",
+          "published": "2026-02-02",
+          "scope": "confirmed",
+          "source": "https://data.mendeley.com/datasets/h2v5cfydx5/1",
+          "verification": "Все российские ISIN эмитента в ISS найдены среди погашенных с default_flag=0"
+        }
+      ],
+      "existing_candidate_windows": 30,
+      "windows": [
+        {
+          "date": "2021-07-30",
+          "horizon": "2022-01-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2021-08-31",
+          "horizon": "2022-02-28",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2021-09-30",
+          "horizon": "2022-03-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2021-10-29",
+          "horizon": "2022-04-29",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2021-11-30",
+          "horizon": "2022-05-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2021-12-30",
+          "horizon": "2022-06-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2022-01-31",
+          "horizon": "2022-07-31",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2022-02-25",
+          "horizon": "2022-08-25",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2022-03-31",
+          "horizon": "2022-09-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2022-04-29",
+          "horizon": "2022-10-29",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2022-05-31",
+          "horizon": "2022-11-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2022-06-30",
+          "horizon": "2022-12-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2022-07-29",
+          "horizon": "2023-01-29",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2022-08-31",
+          "horizon": "2023-02-28",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2022-09-30",
+          "horizon": "2023-03-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2022-10-31",
+          "horizon": "2023-04-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2022-11-30",
+          "horizon": "2023-05-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2022-12-30",
+          "horizon": "2023-06-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2023-01-31",
+          "horizon": "2023-07-31",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2023-02-28",
+          "horizon": "2023-08-28",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2023-03-31",
+          "horizon": "2023-09-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2023-04-28",
+          "horizon": "2023-10-28",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2023-05-31",
+          "horizon": "2023-11-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2023-06-30",
+          "horizon": "2023-12-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2023-07-31",
+          "horizon": "2024-01-31",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2023-08-31",
+          "horizon": "2024-02-29",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2023-09-29",
+          "horizon": "2024-03-29",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2023-10-31",
+          "horizon": "2024-04-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2023-11-30",
+          "horizon": "2024-05-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2023-12-29",
+          "horizon": "2024-06-29",
+          "existing_panel_label": 0,
+          "audit_label": null
+        }
+      ],
+      "representative_window": {
+        "date": "2023-12-29",
+        "horizon": "2024-06-29"
+      },
+      "document_ids": [
+        "P04a",
+        "P04b"
+      ],
+      "issue_universe_complete": false,
+      "all_payments_covered": false,
+      "first_event_history_verified": false,
+      "audit_label_broad": null,
+      "audit_label_public_bonds": null,
+      "status": "unverified_negative_candidate",
+      "finding": "Исключение по погашению и реквизиты одного КД не подтверждают своевременность всех выплат. Не путать с Дельта-Финанс."
+    },
+    {
+      "issuer_id": "3123357373",
+      "name": "НПО Химтэк",
+      "archive_isins": [
+        "RU000A103H25"
+      ],
+      "registry_domestic_isins": [
+        "RU000A103H25"
+      ],
+      "registry_non_ru_isins": [],
+      "archive_intervals": [
+        {
+          "issuer_id": "3123357373",
+          "isin": "RU000A103H25",
+          "start": "2021-08-05",
+          "end": "2025-07-31",
+          "available_from": "2026-02-02",
+          "published": "2026-02-02",
+          "scope": "confirmed",
+          "source": "https://data.mendeley.com/datasets/h2v5cfydx5/1",
+          "verification": "Все российские ISIN эмитента в ISS найдены среди погашенных с default_flag=0"
+        }
+      ],
+      "existing_candidate_windows": 42,
+      "windows": [
+        {
+          "date": "2021-08-31",
+          "horizon": "2022-02-28",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2021-09-30",
+          "horizon": "2022-03-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2021-10-29",
+          "horizon": "2022-04-29",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2021-11-30",
+          "horizon": "2022-05-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2021-12-30",
+          "horizon": "2022-06-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2022-01-31",
+          "horizon": "2022-07-31",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2022-02-25",
+          "horizon": "2022-08-25",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2022-03-31",
+          "horizon": "2022-09-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2022-04-29",
+          "horizon": "2022-10-29",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2022-05-31",
+          "horizon": "2022-11-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2022-06-30",
+          "horizon": "2022-12-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2022-07-29",
+          "horizon": "2023-01-29",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2022-08-31",
+          "horizon": "2023-02-28",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2022-09-30",
+          "horizon": "2023-03-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2022-10-31",
+          "horizon": "2023-04-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2022-11-30",
+          "horizon": "2023-05-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2022-12-30",
+          "horizon": "2023-06-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2023-01-31",
+          "horizon": "2023-07-31",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2023-02-28",
+          "horizon": "2023-08-28",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2023-03-31",
+          "horizon": "2023-09-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2023-04-28",
+          "horizon": "2023-10-28",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2023-05-31",
+          "horizon": "2023-11-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2023-06-30",
+          "horizon": "2023-12-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2023-07-31",
+          "horizon": "2024-01-31",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2023-08-31",
+          "horizon": "2024-02-29",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2023-09-29",
+          "horizon": "2024-03-29",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2023-10-31",
+          "horizon": "2024-04-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2023-11-30",
+          "horizon": "2024-05-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2023-12-29",
+          "horizon": "2024-06-29",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2024-01-31",
+          "horizon": "2024-07-31",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2024-02-29",
+          "horizon": "2024-08-29",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2024-03-29",
+          "horizon": "2024-09-29",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2024-04-30",
+          "horizon": "2024-10-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2024-05-31",
+          "horizon": "2024-11-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2024-06-28",
+          "horizon": "2024-12-28",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2024-07-31",
+          "horizon": "2025-01-31",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2024-08-30",
+          "horizon": "2025-02-28",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2024-09-30",
+          "horizon": "2025-03-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2024-10-31",
+          "horizon": "2025-04-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2024-11-29",
+          "horizon": "2025-05-29",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2024-12-30",
+          "horizon": "2025-06-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2025-01-31",
+          "horizon": "2025-07-31",
+          "existing_panel_label": 0,
+          "audit_label": null
+        }
+      ],
+      "representative_window": {
+        "date": "2025-01-31",
+        "horizon": "2025-07-31"
+      },
+      "document_ids": [
+        "P05a",
+        "P05b",
+        "P05c"
+      ],
+      "issue_universe_complete": false,
+      "all_payments_covered": false,
+      "first_event_history_verified": false,
+      "audit_label_broad": null,
+      "audit_label_public_bonds": null,
+      "status": "unverified_negative_candidate",
+      "finding": "Выход из Сектора Роста по письму не дефолт. Получен индекс отчётов; ZIP с содержанием не проверен."
+    },
+    {
+      "issuer_id": "3812035570",
+      "name": "Труд",
+      "archive_isins": [
+        "RU000A101624"
+      ],
+      "registry_domestic_isins": [
+        "RU000A101624"
+      ],
+      "registry_non_ru_isins": [],
+      "archive_intervals": [
+        {
+          "issuer_id": "3812035570",
+          "isin": "RU000A101624",
+          "start": "2019-12-13",
+          "end": "2022-12-09",
+          "available_from": "2026-02-02",
+          "published": "2026-02-02",
+          "scope": "confirmed",
+          "source": "https://data.mendeley.com/datasets/h2v5cfydx5/1",
+          "verification": "Все российские ISIN эмитента в ISS найдены среди погашенных с default_flag=0"
+        }
+      ],
+      "existing_candidate_windows": 25,
+      "windows": [
+        {
+          "date": "2020-05-29",
+          "horizon": "2020-11-29",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2020-06-30",
+          "horizon": "2020-12-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2020-07-31",
+          "horizon": "2021-01-31",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2020-08-31",
+          "horizon": "2021-02-28",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2020-09-30",
+          "horizon": "2021-03-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2020-10-30",
+          "horizon": "2021-04-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2020-11-30",
+          "horizon": "2021-05-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2020-12-30",
+          "horizon": "2021-06-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2021-01-29",
+          "horizon": "2021-07-29",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2021-02-26",
+          "horizon": "2021-08-26",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2021-03-31",
+          "horizon": "2021-09-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2021-04-30",
+          "horizon": "2021-10-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2021-05-31",
+          "horizon": "2021-11-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2021-06-30",
+          "horizon": "2021-12-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2021-07-30",
+          "horizon": "2022-01-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2021-08-31",
+          "horizon": "2022-02-28",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2021-09-30",
+          "horizon": "2022-03-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2021-10-29",
+          "horizon": "2022-04-29",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2021-11-30",
+          "horizon": "2022-05-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2021-12-30",
+          "horizon": "2022-06-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2022-01-31",
+          "horizon": "2022-07-31",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2022-02-25",
+          "horizon": "2022-08-25",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2022-03-31",
+          "horizon": "2022-09-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2022-04-29",
+          "horizon": "2022-10-29",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2022-05-31",
+          "horizon": "2022-11-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        }
+      ],
+      "representative_window": {
+        "date": "2022-05-31",
+        "horizon": "2022-11-30"
+      },
+      "document_ids": [
+        "P06a",
+        "P06b"
+      ],
+      "issue_universe_complete": false,
+      "all_payments_covered": false,
+      "first_event_history_verified": false,
+      "audit_label_broad": null,
+      "audit_label_public_bonds": null,
+      "status": "unverified_negative_candidate",
+      "finding": "Состав активов фонда подтверждает идентификацию, решение Биржи — исключение; не полное покрытие платежей."
+    },
+    {
+      "issuer_id": "4029030252",
+      "name": "Калужская СК",
+      "archive_isins": [
+        "RU000A0ZZYL5"
+      ],
+      "registry_domestic_isins": [
+        "RU000A0ZZYL5"
+      ],
+      "registry_non_ru_isins": [],
+      "archive_intervals": [
+        {
+          "issuer_id": "4029030252",
+          "isin": "RU000A0ZZYL5",
+          "start": "2021-12-01",
+          "end": "2023-12-11",
+          "available_from": "2026-02-02",
+          "published": "2026-02-02",
+          "scope": "confirmed",
+          "source": "https://data.mendeley.com/datasets/h2v5cfydx5/1",
+          "verification": "Все российские ISIN эмитента в ISS найдены среди погашенных с default_flag=0"
+        }
+      ],
+      "existing_candidate_windows": 18,
+      "windows": [
+        {
+          "date": "2021-12-30",
+          "horizon": "2022-06-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2022-01-31",
+          "horizon": "2022-07-31",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2022-02-25",
+          "horizon": "2022-08-25",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2022-03-31",
+          "horizon": "2022-09-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2022-04-29",
+          "horizon": "2022-10-29",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2022-05-31",
+          "horizon": "2022-11-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2022-06-30",
+          "horizon": "2022-12-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2022-07-29",
+          "horizon": "2023-01-29",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2022-08-31",
+          "horizon": "2023-02-28",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2022-09-30",
+          "horizon": "2023-03-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2022-10-31",
+          "horizon": "2023-04-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2022-11-30",
+          "horizon": "2023-05-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2022-12-30",
+          "horizon": "2023-06-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2023-01-31",
+          "horizon": "2023-07-31",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2023-02-28",
+          "horizon": "2023-08-28",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2023-03-31",
+          "horizon": "2023-09-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2023-04-28",
+          "horizon": "2023-10-28",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2023-05-31",
+          "horizon": "2023-11-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        }
+      ],
+      "representative_window": {
+        "date": "2023-05-31",
+        "horizon": "2023-11-30"
+      },
+      "document_ids": [
+        "P07a",
+        "P07b"
+      ],
+      "issue_universe_complete": false,
+      "all_payments_covered": false,
+      "first_event_history_verified": false,
+      "audit_label_broad": null,
+      "audit_label_public_bonds": null,
+      "status": "unverified_negative_candidate",
+      "finding": "Годовой отчёт и исключение по погашению не доказывают отсутствие любой шестимесячной просрочки. Начало размещения в открытых материалах раньше архивного старта."
+    },
+    {
+      "issuer_id": "5012000639",
+      "name": "ГК ЕКС",
+      "archive_isins": [
+        "RU000A104BU2"
+      ],
+      "registry_domestic_isins": [
+        "RU000A104BU2"
+      ],
+      "registry_non_ru_isins": [],
+      "archive_intervals": [
+        {
+          "issuer_id": "5012000639",
+          "isin": "RU000A104BU2",
+          "start": "2021-12-23",
+          "end": "2024-12-19",
+          "available_from": "2026-02-02",
+          "published": "2026-02-02",
+          "scope": "confirmed",
+          "source": "https://data.mendeley.com/datasets/h2v5cfydx5/1",
+          "verification": "Все российские ISIN эмитента в ISS найдены среди погашенных с default_flag=0"
+        }
+      ],
+      "existing_candidate_windows": 30,
+      "windows": [
+        {
+          "date": "2021-12-30",
+          "horizon": "2022-06-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2022-01-31",
+          "horizon": "2022-07-31",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2022-02-25",
+          "horizon": "2022-08-25",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2022-03-31",
+          "horizon": "2022-09-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2022-04-29",
+          "horizon": "2022-10-29",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2022-05-31",
+          "horizon": "2022-11-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2022-06-30",
+          "horizon": "2022-12-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2022-07-29",
+          "horizon": "2023-01-29",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2022-08-31",
+          "horizon": "2023-02-28",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2022-09-30",
+          "horizon": "2023-03-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2022-10-31",
+          "horizon": "2023-04-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2022-11-30",
+          "horizon": "2023-05-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2022-12-30",
+          "horizon": "2023-06-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2023-01-31",
+          "horizon": "2023-07-31",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2023-02-28",
+          "horizon": "2023-08-28",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2023-03-31",
+          "horizon": "2023-09-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2023-04-28",
+          "horizon": "2023-10-28",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2023-05-31",
+          "horizon": "2023-11-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2023-06-30",
+          "horizon": "2023-12-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2023-07-31",
+          "horizon": "2024-01-31",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2023-08-31",
+          "horizon": "2024-02-29",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2023-09-29",
+          "horizon": "2024-03-29",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2023-10-31",
+          "horizon": "2024-04-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2023-11-30",
+          "horizon": "2024-05-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2023-12-29",
+          "horizon": "2024-06-29",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2024-01-31",
+          "horizon": "2024-07-31",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2024-02-29",
+          "horizon": "2024-08-29",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2024-03-29",
+          "horizon": "2024-09-29",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2024-04-30",
+          "horizon": "2024-10-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2024-05-31",
+          "horizon": "2024-11-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        }
+      ],
+      "representative_window": {
+        "date": "2024-05-31",
+        "horizon": "2024-11-30"
+      },
+      "document_ids": [
+        "P08a",
+        "P08b"
+      ],
+      "issue_universe_complete": false,
+      "all_payments_covered": false,
+      "first_event_history_verified": false,
+      "audit_label_broad": null,
+      "audit_label_public_bonds": null,
+      "status": "unverified_negative_candidate",
+      "finding": "Найдены начало торгов и исключение по погашению; нет полного журнала фактических платежей."
+    },
+    {
+      "issuer_id": "5032242530",
+      "name": "С-Инновации",
+      "archive_isins": [
+        "RU000A100HW3",
+        "RU000A1037S4"
+      ],
+      "registry_domestic_isins": [
+        "RU000A100HW3",
+        "RU000A1037S4"
+      ],
+      "registry_non_ru_isins": [],
+      "archive_intervals": [
+        {
+          "issuer_id": "5032242530",
+          "isin": "RU000A100HW3",
+          "start": "2019-07-10",
+          "end": "2021-06-30",
+          "available_from": "2026-02-02",
+          "published": "2026-02-02",
+          "scope": "confirmed",
+          "source": "https://data.mendeley.com/datasets/h2v5cfydx5/1",
+          "verification": "Все российские ISIN эмитента в ISS найдены среди погашенных с default_flag=0"
+        },
+        {
+          "issuer_id": "5032242530",
+          "isin": "RU000A1037S4",
+          "start": "2021-06-10",
+          "end": "2023-06-07",
+          "available_from": "2026-02-02",
+          "published": "2026-02-02",
+          "scope": "confirmed",
+          "source": "https://data.mendeley.com/datasets/h2v5cfydx5/1",
+          "verification": "Все российские ISIN эмитента в ISS найдены среди погашенных с default_flag=0"
+        }
+      ],
+      "existing_candidate_windows": 28,
+      "windows": [
+        {
+          "date": "2019-07-31",
+          "horizon": "2020-01-31",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2019-08-30",
+          "horizon": "2020-02-29",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2019-09-30",
+          "horizon": "2020-03-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2020-05-29",
+          "horizon": "2020-11-29",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2020-07-31",
+          "horizon": "2021-01-31",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2020-08-31",
+          "horizon": "2021-02-28",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2020-09-30",
+          "horizon": "2021-03-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2020-10-30",
+          "horizon": "2021-04-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2020-11-30",
+          "horizon": "2021-05-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2020-12-30",
+          "horizon": "2021-06-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2021-06-30",
+          "horizon": "2021-12-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2021-07-30",
+          "horizon": "2022-01-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2021-08-31",
+          "horizon": "2022-02-28",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2021-09-30",
+          "horizon": "2022-03-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2021-10-29",
+          "horizon": "2022-04-29",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2021-11-30",
+          "horizon": "2022-05-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2021-12-30",
+          "horizon": "2022-06-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2022-01-31",
+          "horizon": "2022-07-31",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2022-02-25",
+          "horizon": "2022-08-25",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2022-03-31",
+          "horizon": "2022-09-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2022-04-29",
+          "horizon": "2022-10-29",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2022-05-31",
+          "horizon": "2022-11-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2022-06-30",
+          "horizon": "2022-12-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2022-07-29",
+          "horizon": "2023-01-29",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2022-08-31",
+          "horizon": "2023-02-28",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2022-09-30",
+          "horizon": "2023-03-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2022-10-31",
+          "horizon": "2023-04-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2022-11-30",
+          "horizon": "2023-05-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        }
+      ],
+      "representative_window": {
+        "date": "2022-11-30",
+        "horizon": "2023-05-30"
+      },
+      "document_ids": [
+        "P09a",
+        "P09b"
+      ],
+      "issue_universe_complete": false,
+      "all_payments_covered": false,
+      "first_event_history_verified": false,
+      "audit_label_broad": null,
+      "audit_label_public_bonds": null,
+      "status": "unverified_negative_candidate",
+      "finding": "Из двух архивных выпусков биржевое решение проверено для БО-П02, карточка для БО-П01; нужна история обоих выпусков и досрочных требований."
+    },
+    {
+      "issuer_id": "5722033117",
+      "name": "Авангард-Агро",
+      "archive_isins": [
+        "RU000A0JUW56",
+        "RU000A0ZYC31",
+        "RU000A0ZYH02",
+        "RU000A105AS5"
+      ],
+      "registry_domestic_isins": [
+        "RU000A0JUW56",
+        "RU000A0ZYC31",
+        "RU000A0ZYH02",
+        "RU000A105AS5"
+      ],
+      "registry_non_ru_isins": [],
+      "archive_intervals": [
+        {
+          "issuer_id": "5722033117",
+          "isin": "RU000A0JUW56",
+          "start": "2014-10-14",
+          "end": "2017-10-10",
+          "available_from": "2026-02-02",
+          "published": "2026-02-02",
+          "scope": "confirmed",
+          "source": "https://data.mendeley.com/datasets/h2v5cfydx5/1",
+          "verification": "Все российские ISIN эмитента в ISS найдены среди погашенных с default_flag=0"
+        },
+        {
+          "issuer_id": "5722033117",
+          "isin": "RU000A0ZYC31",
+          "start": "2017-10-05",
+          "end": "2024-11-26",
+          "available_from": "2026-02-02",
+          "published": "2026-02-02",
+          "scope": "confirmed",
+          "source": "https://data.mendeley.com/datasets/h2v5cfydx5/1",
+          "verification": "Все российские ISIN эмитента в ISS найдены среди погашенных с default_flag=0"
+        },
+        {
+          "issuer_id": "5722033117",
+          "isin": "RU000A0ZYH02",
+          "start": "2017-11-28",
+          "end": "2024-08-22",
+          "available_from": "2026-02-02",
+          "published": "2026-02-02",
+          "scope": "confirmed",
+          "source": "https://data.mendeley.com/datasets/h2v5cfydx5/1",
+          "verification": "Все российские ISIN эмитента в ISS найдены среди погашенных с default_flag=0"
+        },
+        {
+          "issuer_id": "5722033117",
+          "isin": "RU000A105AS5",
+          "start": "2022-11-25",
+          "end": "2024-12-09",
+          "available_from": "2026-02-02",
+          "published": "2026-02-02",
+          "scope": "confirmed",
+          "source": "https://data.mendeley.com/datasets/h2v5cfydx5/1",
+          "verification": "Все российские ISIN эмитента в ISS найдены среди погашенных с default_flag=0"
+        }
+      ],
+      "existing_candidate_windows": 35,
+      "windows": [
+        {
+          "date": "2016-05-31",
+          "horizon": "2016-11-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2016-11-30",
+          "horizon": "2017-05-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2016-12-30",
+          "horizon": "2017-06-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2019-01-31",
+          "horizon": "2019-07-31",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2019-02-28",
+          "horizon": "2019-08-28",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2019-05-31",
+          "horizon": "2019-11-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2019-07-31",
+          "horizon": "2020-01-31",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2019-08-30",
+          "horizon": "2020-02-29",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2019-09-30",
+          "horizon": "2020-03-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2020-09-30",
+          "horizon": "2021-03-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2021-04-30",
+          "horizon": "2021-10-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2021-05-31",
+          "horizon": "2021-11-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2021-07-30",
+          "horizon": "2022-01-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2021-08-31",
+          "horizon": "2022-02-28",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2021-09-30",
+          "horizon": "2022-03-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2022-03-31",
+          "horizon": "2022-09-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2022-04-29",
+          "horizon": "2022-10-29",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2022-05-31",
+          "horizon": "2022-11-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2022-10-31",
+          "horizon": "2023-04-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2022-11-30",
+          "horizon": "2023-05-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2023-02-28",
+          "horizon": "2023-08-28",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2023-03-31",
+          "horizon": "2023-09-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2023-04-28",
+          "horizon": "2023-10-28",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2023-05-31",
+          "horizon": "2023-11-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2023-07-31",
+          "horizon": "2024-01-31",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2023-08-31",
+          "horizon": "2024-02-29",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2023-09-29",
+          "horizon": "2024-03-29",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2023-10-31",
+          "horizon": "2024-04-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2023-11-30",
+          "horizon": "2024-05-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2023-12-29",
+          "horizon": "2024-06-29",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2024-01-31",
+          "horizon": "2024-07-31",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2024-02-29",
+          "horizon": "2024-08-29",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2024-03-29",
+          "horizon": "2024-09-29",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2024-04-30",
+          "horizon": "2024-10-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2024-05-31",
+          "horizon": "2024-11-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        }
+      ],
+      "representative_window": {
+        "date": "2024-05-31",
+        "horizon": "2024-11-30"
+      },
+      "document_ids": [
+        "P10a",
+        "P10b",
+        "P10c"
+      ],
+      "issue_universe_complete": false,
+      "all_payments_covered": false,
+      "first_event_history_verified": false,
+      "audit_label_broad": null,
+      "audit_label_public_bonds": null,
+      "status": "unverified_negative_candidate",
+      "finding": "Из четырёх архивных ISIN найдены первичные сообщения по двум; RU000A0JUW56 и RU000A0ZYH02 документами выплат в пилоте не закрыты. Даты индексных изменений не даты платежей."
+    },
+    {
+      "issuer_id": "5904199692",
+      "name": "Инкаб",
+      "archive_isins": [
+        "RU000A1049M2"
+      ],
+      "registry_domestic_isins": [
+        "RU000A1049M2"
+      ],
+      "registry_non_ru_isins": [],
+      "archive_intervals": [
+        {
+          "issuer_id": "5904199692",
+          "isin": "RU000A1049M2",
+          "start": "2021-12-29",
+          "end": "2024-12-25",
+          "available_from": "2026-02-02",
+          "published": "2026-02-02",
+          "scope": "confirmed",
+          "source": "https://data.mendeley.com/datasets/h2v5cfydx5/1",
+          "verification": "Все российские ISIN эмитента в ISS найдены среди погашенных с default_flag=0"
+        }
+      ],
+      "existing_candidate_windows": 30,
+      "windows": [
+        {
+          "date": "2021-12-30",
+          "horizon": "2022-06-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2022-01-31",
+          "horizon": "2022-07-31",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2022-02-25",
+          "horizon": "2022-08-25",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2022-03-31",
+          "horizon": "2022-09-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2022-04-29",
+          "horizon": "2022-10-29",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2022-05-31",
+          "horizon": "2022-11-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2022-06-30",
+          "horizon": "2022-12-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2022-07-29",
+          "horizon": "2023-01-29",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2022-08-31",
+          "horizon": "2023-02-28",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2022-09-30",
+          "horizon": "2023-03-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2022-10-31",
+          "horizon": "2023-04-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2022-11-30",
+          "horizon": "2023-05-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2022-12-30",
+          "horizon": "2023-06-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2023-01-31",
+          "horizon": "2023-07-31",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2023-02-28",
+          "horizon": "2023-08-28",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2023-03-31",
+          "horizon": "2023-09-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2023-04-28",
+          "horizon": "2023-10-28",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2023-05-31",
+          "horizon": "2023-11-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2023-06-30",
+          "horizon": "2023-12-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2023-07-31",
+          "horizon": "2024-01-31",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2023-08-31",
+          "horizon": "2024-02-29",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2023-09-29",
+          "horizon": "2024-03-29",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2023-10-31",
+          "horizon": "2024-04-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2023-11-30",
+          "horizon": "2024-05-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2023-12-29",
+          "horizon": "2024-06-29",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2024-01-31",
+          "horizon": "2024-07-31",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2024-02-29",
+          "horizon": "2024-08-29",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2024-03-29",
+          "horizon": "2024-09-29",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2024-04-30",
+          "horizon": "2024-10-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2024-05-31",
+          "horizon": "2024-11-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        }
+      ],
+      "representative_window": {
+        "date": "2024-05-31",
+        "horizon": "2024-11-30"
+      },
+      "document_ids": [
+        "P11a",
+        "P11b"
+      ],
+      "issue_universe_complete": false,
+      "all_payments_covered": false,
+      "first_event_history_verified": false,
+      "audit_label_broad": null,
+      "audit_label_public_bonds": null,
+      "status": "unverified_negative_candidate",
+      "finding": "Параметры выпуска и решение по погашению доступны; промежуточные выплаты и иные долги не покрыты."
+    },
+    {
+      "issuer_id": "6164235725",
+      "name": "ЮАИЗ",
+      "archive_isins": [
+        "RU000A1001L5",
+        "RU000A100Q92"
+      ],
+      "registry_domestic_isins": [
+        "RU000A1001L5",
+        "RU000A100Q92"
+      ],
+      "registry_non_ru_isins": [],
+      "archive_intervals": [
+        {
+          "issuer_id": "6164235725",
+          "isin": "RU000A1001L5",
+          "start": "2019-03-28",
+          "end": "2024-01-22",
+          "available_from": "2026-02-02",
+          "published": "2026-02-02",
+          "scope": "confirmed",
+          "source": "https://data.mendeley.com/datasets/h2v5cfydx5/1",
+          "verification": "Все российские ISIN эмитента в ISS найдены среди погашенных с default_flag=0"
+        },
+        {
+          "issuer_id": "6164235725",
+          "isin": "RU000A100Q92",
+          "start": "2019-11-13",
+          "end": "2024-08-13",
+          "available_from": "2026-02-02",
+          "published": "2026-02-02",
+          "scope": "confirmed",
+          "source": "https://data.mendeley.com/datasets/h2v5cfydx5/1",
+          "verification": "Все российские ISIN эмитента в ISS найдены среди погашенных с default_flag=0"
+        }
+      ],
+      "existing_candidate_windows": 49,
+      "windows": [
+        {
+          "date": "2019-03-29",
+          "horizon": "2019-09-29",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2019-04-30",
+          "horizon": "2019-10-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2019-07-31",
+          "horizon": "2020-01-31",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2019-08-30",
+          "horizon": "2020-02-29",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2019-09-30",
+          "horizon": "2020-03-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2020-05-29",
+          "horizon": "2020-11-29",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2020-06-30",
+          "horizon": "2020-12-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2020-07-31",
+          "horizon": "2021-01-31",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2020-08-31",
+          "horizon": "2021-02-28",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2020-09-30",
+          "horizon": "2021-03-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2020-10-30",
+          "horizon": "2021-04-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2020-11-30",
+          "horizon": "2021-05-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2020-12-30",
+          "horizon": "2021-06-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2021-01-29",
+          "horizon": "2021-07-29",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2021-02-26",
+          "horizon": "2021-08-26",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2021-03-31",
+          "horizon": "2021-09-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2021-04-30",
+          "horizon": "2021-10-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2021-05-31",
+          "horizon": "2021-11-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2021-06-30",
+          "horizon": "2021-12-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2021-07-30",
+          "horizon": "2022-01-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2021-08-31",
+          "horizon": "2022-02-28",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2021-09-30",
+          "horizon": "2022-03-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2021-10-29",
+          "horizon": "2022-04-29",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2021-11-30",
+          "horizon": "2022-05-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2021-12-30",
+          "horizon": "2022-06-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2022-01-31",
+          "horizon": "2022-07-31",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2022-02-25",
+          "horizon": "2022-08-25",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2022-03-31",
+          "horizon": "2022-09-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2022-04-29",
+          "horizon": "2022-10-29",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2022-05-31",
+          "horizon": "2022-11-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2022-06-30",
+          "horizon": "2022-12-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2022-07-29",
+          "horizon": "2023-01-29",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2022-08-31",
+          "horizon": "2023-02-28",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2022-09-30",
+          "horizon": "2023-03-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2022-10-31",
+          "horizon": "2023-04-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2022-11-30",
+          "horizon": "2023-05-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2022-12-30",
+          "horizon": "2023-06-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2023-01-31",
+          "horizon": "2023-07-31",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2023-02-28",
+          "horizon": "2023-08-28",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2023-03-31",
+          "horizon": "2023-09-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2023-04-28",
+          "horizon": "2023-10-28",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2023-05-31",
+          "horizon": "2023-11-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2023-06-30",
+          "horizon": "2023-12-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2023-07-31",
+          "horizon": "2024-01-31",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2023-08-31",
+          "horizon": "2024-02-29",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2023-09-29",
+          "horizon": "2024-03-29",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2023-10-31",
+          "horizon": "2024-04-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2023-11-30",
+          "horizon": "2024-05-30",
+          "existing_panel_label": 0,
+          "audit_label": null
+        },
+        {
+          "date": "2023-12-29",
+          "horizon": "2024-06-29",
+          "existing_panel_label": 0,
+          "audit_label": null
+        }
+      ],
+      "representative_window": {
+        "date": "2023-12-29",
+        "horizon": "2024-06-29"
+      },
+      "document_ids": [
+        "P12a",
+        "P12b",
+        "P12c"
+      ],
+      "issue_universe_complete": false,
+      "all_payments_covered": false,
+      "first_event_history_verified": false,
+      "audit_label_broad": null,
+      "audit_label_public_bonds": null,
+      "status": "unverified_negative_candidate",
+      "finding": "Право досрочного погашения связано с реорганизацией; требуется проверить предъявления и исполнение. Биржевое начало 23.01.2019 ранее архивного 28.03.2019."
+    }
+  ],
+  "new_case_dossiers": [
+    {
+      "issuer_id": "7805233787",
+      "name": "ОВК Финанс",
+      "isin": "RU000A0JUBD5",
+      "document_ids": [
+        "N01"
+      ],
+      "payment_due_or_missed_date": null,
+      "source_declared_default_date": "2021-12-01",
+      "legal_first_event_date": null,
+      "publication_date": "2021-12-03",
+      "firstness_verified": false,
+      "eligible_for_Default_6M": false,
+      "new_to_existing_evidence": true,
+      "existing_panel_rows": 20,
+      "panel_first_date": "2016-01-29",
+      "panel_last_date": "2020-05-29",
+      "provisional_date_interval": [
+        "2021-12-01",
+        "2021-12-01"
+      ],
+      "provisional_windows_covering_interval": [],
+      "status": "documented_event_pending_first_legal_date_verification",
+      "limitation": "Подтверждённое сообщение агентства о дефолте. Не подтверждены контрактная дата юридического события, первый характер и отсутствие более раннего дефолта. Панель не достигает преддефолтного полугодия."
+    },
+    {
+      "issuer_id": "7714699186",
+      "name": "Домашние деньги",
+      "isin": "RU000A0JXPH0",
+      "document_ids": [
+        "N02",
+        "N02b"
+      ],
+      "payment_due_or_missed_date": null,
+      "source_declared_default_date": null,
+      "legal_first_event_date": null,
+      "publication_date": "2018-05-16",
+      "firstness_verified": false,
+      "eligible_for_Default_6M": false,
+      "new_to_existing_evidence": true,
+      "existing_panel_rows": 21,
+      "panel_first_date": "2016-02-29",
+      "panel_last_date": "2018-06-29",
+      "provisional_date_interval": [
+        "2018-04-26",
+        "2018-05-16"
+      ],
+      "provisional_windows_covering_interval": [
+        {
+          "date": "2017-11-30",
+          "horizon": "2018-05-30",
+          "nonmissing_feature_count": 36,
+          "label": null
+        },
+        {
+          "date": "2017-12-29",
+          "horizon": "2018-06-29",
+          "nonmissing_feature_count": 30,
+          "label": null
+        },
+        {
+          "date": "2018-01-31",
+          "horizon": "2018-07-31",
+          "nonmissing_feature_count": 30,
+          "label": null
+        },
+        {
+          "date": "2018-02-28",
+          "horizon": "2018-08-28",
+          "nonmissing_feature_count": 27,
+          "label": null
+        },
+        {
+          "date": "2018-03-30",
+          "horizon": "2018-09-30",
+          "nonmissing_feature_count": 30,
+          "label": null
+        }
+      ],
+      "status": "documented_event_pending_first_legal_date_verification",
+      "limitation": "Биржа подтвердила факт дефолта по оферте. Не смешивать начало просрочки 26.04 (вторичный источник), дату установления 16.05 и ограничение торгов 17.05. Требуется первая юридическая дата и предыдущая история."
+    },
+    {
+      "issuer_id": "5404404583",
+      "name": "Дядя Дёнер",
+      "isin": "RU000A0ZZ7R8",
+      "document_ids": [
+        "N03",
+        "N03b",
+        "N03c"
+      ],
+      "payment_due_or_missed_date": "2021-05-11",
+      "source_declared_default_date": null,
+      "legal_first_event_date": null,
+      "publication_date": null,
+      "firstness_verified": false,
+      "eligible_for_Default_6M": false,
+      "new_to_existing_evidence": true,
+      "existing_panel_rows": 28,
+      "panel_first_date": "2018-05-31",
+      "panel_last_date": "2021-04-30",
+      "provisional_date_interval": [
+        "2021-05-11",
+        "2021-06-25"
+      ],
+      "provisional_windows_covering_interval": [
+        {
+          "date": "2020-12-30",
+          "horizon": "2021-06-30",
+          "nonmissing_feature_count": 36,
+          "label": null
+        },
+        {
+          "date": "2021-01-29",
+          "horizon": "2021-07-29",
+          "nonmissing_feature_count": 36,
+          "label": null
+        },
+        {
+          "date": "2021-02-26",
+          "horizon": "2021-08-26",
+          "nonmissing_feature_count": 24,
+          "label": null
+        },
+        {
+          "date": "2021-03-31",
+          "horizon": "2021-09-30",
+          "nonmissing_feature_count": 36,
+          "label": null
+        },
+        {
+          "date": "2021-04-30",
+          "horizon": "2021-10-30",
+          "nonmissing_feature_count": 36,
+          "label": null
+        }
+      ],
+      "status": "documented_event_pending_first_legal_date_verification",
+      "limitation": "Судебный акт доступен в копии, дата изготовления 10.03.2022, дата публикации не установлена. Нужен оригинал КАД и первичное сообщение ПВО, в том числе по RU000A101HQ3. Начало просрочки не юридическая дата."
+    },
+    {
+      "issuer_id": "7701874112",
+      "name": "Финстоун",
+      "isin": "RU000A0JUDX9",
+      "document_ids": [
+        "N04",
+        "N04b"
+      ],
+      "payment_due_or_missed_date": "2021-06-07",
+      "source_declared_default_date": null,
+      "legal_first_event_date": null,
+      "publication_date": "2021-06-08",
+      "firstness_verified": false,
+      "eligible_for_Default_6M": false,
+      "new_to_existing_evidence": true,
+      "existing_panel_rows": 3,
+      "panel_first_date": "2016-04-29",
+      "panel_last_date": "2017-02-28",
+      "provisional_date_interval": [
+        "2021-06-07",
+        "2021-06-07"
+      ],
+      "provisional_windows_covering_interval": [],
+      "status": "documented_event_pending_first_legal_date_verification",
+      "limitation": "Вторичная новость и копия позднего судебного акта. Требуются первичное раскрытие, условия новации/оферты и льготный срок; первый характер не установлен. Панель не достигает 2021 года."
+    }
+  ],
+  "summary": {
+    "pilot_issuers": 12,
+    "pilot_archive_isins": 17,
+    "pilot_existing_candidate_windows": 355,
+    "new_certified_negative_windows": 0,
+    "new_certified_positive_windows": 0,
+    "new_certified_first_default_issuers": 0,
+    "new_case_dossiers": 4,
+    "provisional_positive_window_candidates": 10,
+    "provisional_candidates_are_labels": false,
+    "all_existing_labels_unchanged": true
+  }
+}

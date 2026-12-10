@@ -1,0 +1,2137 @@
+{
+  "training_performed": false,
+  "metrics": null,
+  "dates": [
+    "2022-04-01",
+    "2023-08-01",
+    "2025-03-01"
+  ],
+  "excluded_cases": [
+    "eurotrans",
+    "samolet"
+  ],
+  "input_sha256": {
+    "ml\\audit_pd_protocols.py": "38763427c8ed4e956e221c746151144239e8293716bbe306cfb15d4ed4cceff7",
+    "ml\\observations.py": "f830aa0d1238a64b0e9949461ddacc5cb6a85d898449d91168ca2a4b43d0217c",
+    "ml\\research.py": "aa9a481540a15e99e914892380ec53a772b73e4c90c1a1b0bb678e591194fbcd",
+    "ml\\legal_study.py": "0d278232a0a7166cc1ad9faa3127c13455e705cd2fb5241b31ac770e67574443",
+    "ml\\collect_research_data.py": "3c0eb45314bb5df88298afefdd18c62bf5e666966d6ea57f5991cd7b793d74b5",
+    "ml\\collect_evidence.py": "0d2fb05783ad335857d4957492b72d4f6a63f0eaa5c00bb9e9c0040c74b16a2f",
+    "reports\\legal_pd_study.md": "0313a2c443f90c5c94ac4782615f2f549ce3bee69ce49bc4697d5ec2fe7d41bb",
+    "data\\raw\\chayko_v1.zip": "04608a28e1db2c0f48cefb3d6e7bf6c2bd94c240d5b27b00ac82429b12c21033",
+    "data\\processed\\market_registry.json.gz": "c30752b201090c5c21cf81984151a1daa185b8afb4e74a397fea977fe4e917a0",
+    "data\\processed\\coverage_chayko.json": "eaac2b9c6f12db2a6e6b688129c7fe1becd1a53096cf41b2e2dba8e5b1fbf8f2",
+    "data\\processed\\issuer_observations.jsonl.gz": "5470550f55b902ba9103e0aea5c43a6fcf4322b9ac8d5c8ce652bb01a7984658",
+    "frontend\\public\\data\\evidence.json": "dfb567b876c9e130df924e928e797fac99402ef091d3693ca6fe9b6861cce659"
+  },
+  "panel_rows": 29325,
+  "existing_labels": {
+    "positive_windows": 44,
+    "negative_windows": 951,
+    "positive_issuers": 11,
+    "negative_issuers": 35
+  },
+  "unknown_rows": 28330,
+  "archive": {
+    "member": "“Dataset for Master’s Thesis The impact of market/final_result.xlsx",
+    "rows": 1836,
+    "unique_isins": 1836,
+    "default_flags": {
+      "0": 1644,
+      "1": 192
+    },
+    "issuer_inn_field_present": false,
+    "codebook_in_zip": false,
+    "isins_absent_from_registry": [
+      "CH0226274261",
+      "CH0522690715",
+      "JP90B0049BP6",
+      "RU000A0JTRM4",
+      "RU000A0JTUG0",
+      "RU000A0JTWR3",
+      "RU000A0JV8S8",
+      "RU000A0JVAT1",
+      "RU000A0JVQ87",
+      "RU000A0JVX96",
+      "RU000A0JVXA3",
+      "RU000A0JWR93",
+      "RU000A0JWRT3",
+      "RU000A0JWZR0",
+      "RU000A0JX0D5",
+      "RU000A0JX3B3",
+      "RU000A0JXL72",
+      "RU000A0JXSA9",
+      "RU000A0JXSC5",
+      "RU000A0JXUN8",
+      "RU000A0JXVZ0",
+      "RU000A0JXYC3",
+      "RU000A0JXYY7",
+      "RU000A0JXZE6",
+      "RU000A0JY0F9",
+      "RU000A0ZYBK8",
+      "RU000A0ZYE88",
+      "RU000A0ZYKN3",
+      "RU000A0ZYKP8",
+      "RU000A0ZYUH4",
+      "RU000A0ZYW29",
+      "RU000A0ZYZZ5",
+      "RU000A0ZZ6G3",
+      "RU000A0ZZ6Z3",
+      "RU000A0ZZCU2",
+      "RU000A0ZZG10",
+      "RU000A0ZZKE9",
+      "RU000A0ZZN03",
+      "RU000A0ZZVG1",
+      "RU000A0ZZX92",
+      "RU000A100G11",
+      "RU000A100KC9",
+      "RU000A100RX0",
+      "RU000A100UL9",
+      "RU000A100WY8",
+      "RU000A1016D0",
+      "RU000A1016E8",
+      "RU000A1017A4",
+      "RU000A101F37",
+      "RU000A102T48",
+      "RU000A103F01",
+      "RU000A103FD1",
+      "RU000A103KW1",
+      "RU000A103TJ9",
+      "RU000A103YA8",
+      "RU000A104QW6",
+      "RU000A104UY4",
+      "RU000A104V59",
+      "RU000A104VE4",
+      "RU000A104ZH8",
+      "RU000A1053S1",
+      "RU000A1053U7",
+      "RU000A105SM0",
+      "RU000A105U34",
+      "RU000A105WT7",
+      "RU000A105X15",
+      "RU000A105X72",
+      "RU000A1061C8",
+      "RU000A1062X2",
+      "RU000A106359",
+      "RU000A106458",
+      "RU000A1064H1",
+      "RU000A1066F0",
+      "RU000A1068Y7",
+      "RU000A1069S7",
+      "RU000A106B69",
+      "RU000A106D26",
+      "RU000A106DZ2",
+      "RU000A106EA3",
+      "RU000A106F57",
+      "RU000A106F73",
+      "RU000A106FG7",
+      "RU000A106MH1",
+      "RU000A106N40",
+      "RU000A106PM4",
+      "RU000A106PS1",
+      "RU000A106PU7",
+      "RU000A106RF4",
+      "RU000A106UD3",
+      "RU000A106UE1",
+      "RU000A106UF8",
+      "RU000A106UG6",
+      "RU000A106UH4",
+      "RU000A106UJ0",
+      "RU000A106UN2",
+      "RU000A106UX1",
+      "RU000A106UY9",
+      "RU000A106V08",
+      "RU000A106V24",
+      "RU000A106ZE0",
+      "RU000A1070Z0",
+      "RU000A1071P9",
+      "RU000A107415",
+      "RU000A1075B0",
+      "RU000A107647",
+      "RU000A107779",
+      "RU000A107AL6",
+      "RU000A107AN2",
+      "RU000A107BG4",
+      "RU000A107EG8",
+      "RU000A107EY1",
+      "RU000A107HF3",
+      "TRSVTBC21518",
+      "XS0885873322",
+      "XS1001757894",
+      "XS1117300753",
+      "XS1150570148",
+      "XS1307381928",
+      "XS1843431690",
+      "XS2264174785",
+      "XS2325740384"
+    ],
+    "redeemed_with_default_flag_one": [
+      "RU000A0JTYS7",
+      "RU000A0JUHV4",
+      "RU000A100TL1",
+      "RU000A102L46",
+      "RU000A0ZYB81",
+      "RU000A0ZYLR2",
+      "RU000A101RA6",
+      "RU000A102101",
+      "RU000A0JVN80",
+      "RU000A1047Z8",
+      "RU000A106KY0",
+      "RU000A1053R3",
+      "RU000A102S23",
+      "RU000A1049P5",
+      "XS1961080501",
+      "RU000A103SV6",
+      "RU000A0JU807",
+      "RU000A0JU7L6",
+      "RU000A0JUS37",
+      "RU000A103G83"
+    ]
+  },
+  "coverage_issuers": 43,
+  "coverage_intervals": 61,
+  "issuers_with_negative_windows": 35,
+  "certified_issuer_wide_negative_windows": 0,
+  "certified_issuer_wide_negative_issuers": 0,
+  "negative_date_range": [
+    "2016-04-29",
+    "2025-03-31"
+  ],
+  "coverage_ledger": [
+    {
+      "issuer_id": "1655099271",
+      "names": [
+        "ЛКМБ-РТ"
+      ],
+      "archive_intervals": [
+        {
+          "issuer_id": "1655099271",
+          "isin": "RU000A104B61",
+          "start": "2021-12-23",
+          "end": "2024-12-19",
+          "available_from": "2026-02-02",
+          "published": "2026-02-02",
+          "scope": "confirmed",
+          "source": "https://data.mendeley.com/datasets/h2v5cfydx5/1",
+          "verification": "Все российские ISIN эмитента в ISS найдены среди погашенных с default_flag=0"
+        }
+      ],
+      "selected_isins": [
+        "RU000A104B61"
+      ],
+      "registry_domestic_isins": [
+        "RU000A104B61"
+      ],
+      "registry_missing_from_coverage": [],
+      "archive_same_name_additional_isins": [],
+      "registry_non_ru_isins": [],
+      "inconsistent_archive_rows": [],
+      "negative_windows": 6,
+      "registry_inn_mismatches": []
+    },
+    {
+      "issuer_id": "1832090230",
+      "names": [
+        "Концерн Калашников"
+      ],
+      "archive_intervals": [
+        {
+          "issuer_id": "1832090230",
+          "isin": "RU000A0JXPU3",
+          "start": "2017-04-27",
+          "end": "2022-04-21",
+          "available_from": "2026-02-02",
+          "published": "2026-02-02",
+          "scope": "confirmed",
+          "source": "https://data.mendeley.com/datasets/h2v5cfydx5/1",
+          "verification": "Все российские ISIN эмитента в ISS найдены среди погашенных с default_flag=0"
+        }
+      ],
+      "selected_isins": [
+        "RU000A0JXPU3"
+      ],
+      "registry_domestic_isins": [
+        "RU000A0JXPU3"
+      ],
+      "registry_missing_from_coverage": [],
+      "archive_same_name_additional_isins": [],
+      "registry_non_ru_isins": [],
+      "inconsistent_archive_rows": [],
+      "negative_windows": 45,
+      "registry_inn_mismatches": []
+    },
+    {
+      "issuer_id": "2224173758",
+      "names": [
+        "Сибэнергомаш-БКЗ"
+      ],
+      "archive_intervals": [
+        {
+          "issuer_id": "2224173758",
+          "isin": "RU000A104K37",
+          "start": "2023-03-21",
+          "end": "2025-02-13",
+          "available_from": "2026-02-02",
+          "published": "2026-02-02",
+          "scope": "confirmed",
+          "source": "https://data.mendeley.com/datasets/h2v5cfydx5/1",
+          "verification": "Все российские ISIN эмитента в ISS найдены среди погашенных с default_flag=0"
+        }
+      ],
+      "selected_isins": [
+        "RU000A104K37"
+      ],
+      "registry_domestic_isins": [
+        "RU000A104K37"
+      ],
+      "registry_missing_from_coverage": [],
+      "archive_same_name_additional_isins": [],
+      "registry_non_ru_isins": [],
+      "inconsistent_archive_rows": [],
+      "negative_windows": 17,
+      "registry_inn_mismatches": []
+    },
+    {
+      "issuer_id": "2463057784",
+      "names": [
+        "Лизинговая компания Дельта"
+      ],
+      "archive_intervals": [
+        {
+          "issuer_id": "2463057784",
+          "isin": "RU000A103CD8",
+          "start": "2021-07-05",
+          "end": "2024-07-01",
+          "available_from": "2026-02-02",
+          "published": "2026-02-02",
+          "scope": "confirmed",
+          "source": "https://data.mendeley.com/datasets/h2v5cfydx5/1",
+          "verification": "Все российские ISIN эмитента в ISS найдены среди погашенных с default_flag=0"
+        }
+      ],
+      "selected_isins": [
+        "RU000A103CD8"
+      ],
+      "registry_domestic_isins": [
+        "RU000A103CD8"
+      ],
+      "registry_missing_from_coverage": [],
+      "archive_same_name_additional_isins": [],
+      "registry_non_ru_isins": [],
+      "inconsistent_archive_rows": [],
+      "negative_windows": 30,
+      "registry_inn_mismatches": []
+    },
+    {
+      "issuer_id": "2632082033",
+      "names": [
+        "Россети Северный Кавказ"
+      ],
+      "archive_intervals": [
+        {
+          "issuer_id": "2632082033",
+          "isin": "RU000A0JWF06",
+          "start": "2016-04-28",
+          "end": "2021-04-22",
+          "available_from": "2026-02-02",
+          "published": "2026-02-02",
+          "scope": "confirmed",
+          "source": "https://data.mendeley.com/datasets/h2v5cfydx5/1",
+          "verification": "Все российские ISIN эмитента в ISS найдены среди погашенных с default_flag=0"
+        }
+      ],
+      "selected_isins": [
+        "RU000A0JWF06"
+      ],
+      "registry_domestic_isins": [
+        "RU000A0JWF06"
+      ],
+      "registry_missing_from_coverage": [],
+      "archive_same_name_additional_isins": [],
+      "registry_non_ru_isins": [],
+      "inconsistent_archive_rows": [],
+      "negative_windows": 0,
+      "registry_inn_mismatches": []
+    },
+    {
+      "issuer_id": "3123357373",
+      "names": [
+        "НПО Химтэк"
+      ],
+      "archive_intervals": [
+        {
+          "issuer_id": "3123357373",
+          "isin": "RU000A103H25",
+          "start": "2021-08-05",
+          "end": "2025-07-31",
+          "available_from": "2026-02-02",
+          "published": "2026-02-02",
+          "scope": "confirmed",
+          "source": "https://data.mendeley.com/datasets/h2v5cfydx5/1",
+          "verification": "Все российские ISIN эмитента в ISS найдены среди погашенных с default_flag=0"
+        }
+      ],
+      "selected_isins": [
+        "RU000A103H25"
+      ],
+      "registry_domestic_isins": [
+        "RU000A103H25"
+      ],
+      "registry_missing_from_coverage": [],
+      "archive_same_name_additional_isins": [],
+      "registry_non_ru_isins": [],
+      "inconsistent_archive_rows": [],
+      "negative_windows": 42,
+      "registry_inn_mismatches": []
+    },
+    {
+      "issuer_id": "3812035570",
+      "names": [
+        "Труд"
+      ],
+      "archive_intervals": [
+        {
+          "issuer_id": "3812035570",
+          "isin": "RU000A101624",
+          "start": "2019-12-13",
+          "end": "2022-12-09",
+          "available_from": "2026-02-02",
+          "published": "2026-02-02",
+          "scope": "confirmed",
+          "source": "https://data.mendeley.com/datasets/h2v5cfydx5/1",
+          "verification": "Все российские ISIN эмитента в ISS найдены среди погашенных с default_flag=0"
+        }
+      ],
+      "selected_isins": [
+        "RU000A101624"
+      ],
+      "registry_domestic_isins": [
+        "RU000A101624"
+      ],
+      "registry_missing_from_coverage": [],
+      "archive_same_name_additional_isins": [],
+      "registry_non_ru_isins": [],
+      "inconsistent_archive_rows": [],
+      "negative_windows": 25,
+      "registry_inn_mismatches": []
+    },
+    {
+      "issuer_id": "3917022667",
+      "names": [
+        "ГК Литана (Девелопмент)"
+      ],
+      "archive_intervals": [
+        {
+          "issuer_id": "3917022667",
+          "isin": "RU000A1032S5",
+          "start": "2021-05-06",
+          "end": "2024-05-01",
+          "available_from": "2026-02-02",
+          "published": "2026-02-02",
+          "scope": "confirmed",
+          "source": "https://data.mendeley.com/datasets/h2v5cfydx5/1",
+          "verification": "Все российские ISIN эмитента в ISS найдены среди погашенных с default_flag=0"
+        }
+      ],
+      "selected_isins": [
+        "RU000A1032S5"
+      ],
+      "registry_domestic_isins": [
+        "RU000A1032S5"
+      ],
+      "registry_missing_from_coverage": [],
+      "archive_same_name_additional_isins": [],
+      "registry_non_ru_isins": [],
+      "inconsistent_archive_rows": [],
+      "negative_windows": 0,
+      "registry_inn_mismatches": []
+    },
+    {
+      "issuer_id": "4029030252",
+      "names": [
+        "Калужская СК"
+      ],
+      "archive_intervals": [
+        {
+          "issuer_id": "4029030252",
+          "isin": "RU000A0ZZYL5",
+          "start": "2021-12-01",
+          "end": "2023-12-11",
+          "available_from": "2026-02-02",
+          "published": "2026-02-02",
+          "scope": "confirmed",
+          "source": "https://data.mendeley.com/datasets/h2v5cfydx5/1",
+          "verification": "Все российские ISIN эмитента в ISS найдены среди погашенных с default_flag=0"
+        }
+      ],
+      "selected_isins": [
+        "RU000A0ZZYL5"
+      ],
+      "registry_domestic_isins": [
+        "RU000A0ZZYL5"
+      ],
+      "registry_missing_from_coverage": [],
+      "archive_same_name_additional_isins": [],
+      "registry_non_ru_isins": [],
+      "inconsistent_archive_rows": [],
+      "negative_windows": 18,
+      "registry_inn_mismatches": []
+    },
+    {
+      "issuer_id": "5012000639",
+      "names": [
+        "ГК ЕКС"
+      ],
+      "archive_intervals": [
+        {
+          "issuer_id": "5012000639",
+          "isin": "RU000A104BU2",
+          "start": "2021-12-23",
+          "end": "2024-12-19",
+          "available_from": "2026-02-02",
+          "published": "2026-02-02",
+          "scope": "confirmed",
+          "source": "https://data.mendeley.com/datasets/h2v5cfydx5/1",
+          "verification": "Все российские ISIN эмитента в ISS найдены среди погашенных с default_flag=0"
+        }
+      ],
+      "selected_isins": [
+        "RU000A104BU2"
+      ],
+      "registry_domestic_isins": [
+        "RU000A104BU2"
+      ],
+      "registry_missing_from_coverage": [],
+      "archive_same_name_additional_isins": [],
+      "registry_non_ru_isins": [],
+      "inconsistent_archive_rows": [],
+      "negative_windows": 30,
+      "registry_inn_mismatches": []
+    },
+    {
+      "issuer_id": "5032242530",
+      "names": [
+        "С-Инновации"
+      ],
+      "archive_intervals": [
+        {
+          "issuer_id": "5032242530",
+          "isin": "RU000A100HW3",
+          "start": "2019-07-10",
+          "end": "2021-06-30",
+          "available_from": "2026-02-02",
+          "published": "2026-02-02",
+          "scope": "confirmed",
+          "source": "https://data.mendeley.com/datasets/h2v5cfydx5/1",
+          "verification": "Все российские ISIN эмитента в ISS найдены среди погашенных с default_flag=0"
+        },
+        {
+          "issuer_id": "5032242530",
+          "isin": "RU000A1037S4",
+          "start": "2021-06-10",
+          "end": "2023-06-07",
+          "available_from": "2026-02-02",
+          "published": "2026-02-02",
+          "scope": "confirmed",
+          "source": "https://data.mendeley.com/datasets/h2v5cfydx5/1",
+          "verification": "Все российские ISIN эмитента в ISS найдены среди погашенных с default_flag=0"
+        }
+      ],
+      "selected_isins": [
+        "RU000A100HW3",
+        "RU000A1037S4"
+      ],
+      "registry_domestic_isins": [
+        "RU000A100HW3",
+        "RU000A1037S4"
+      ],
+      "registry_missing_from_coverage": [],
+      "archive_same_name_additional_isins": [],
+      "registry_non_ru_isins": [],
+      "inconsistent_archive_rows": [],
+      "negative_windows": 28,
+      "registry_inn_mismatches": []
+    },
+    {
+      "issuer_id": "5722033117",
+      "names": [
+        "Авангард-Агро"
+      ],
+      "archive_intervals": [
+        {
+          "issuer_id": "5722033117",
+          "isin": "RU000A0JUW56",
+          "start": "2014-10-14",
+          "end": "2017-10-10",
+          "available_from": "2026-02-02",
+          "published": "2026-02-02",
+          "scope": "confirmed",
+          "source": "https://data.mendeley.com/datasets/h2v5cfydx5/1",
+          "verification": "Все российские ISIN эмитента в ISS найдены среди погашенных с default_flag=0"
+        },
+        {
+          "issuer_id": "5722033117",
+          "isin": "RU000A0ZYC31",
+          "start": "2017-10-05",
+          "end": "2024-11-26",
+          "available_from": "2026-02-02",
+          "published": "2026-02-02",
+          "scope": "confirmed",
+          "source": "https://data.mendeley.com/datasets/h2v5cfydx5/1",
+          "verification": "Все российские ISIN эмитента в ISS найдены среди погашенных с default_flag=0"
+        },
+        {
+          "issuer_id": "5722033117",
+          "isin": "RU000A0ZYH02",
+          "start": "2017-11-28",
+          "end": "2024-08-22",
+          "available_from": "2026-02-02",
+          "published": "2026-02-02",
+          "scope": "confirmed",
+          "source": "https://data.mendeley.com/datasets/h2v5cfydx5/1",
+          "verification": "Все российские ISIN эмитента в ISS найдены среди погашенных с default_flag=0"
+        },
+        {
+          "issuer_id": "5722033117",
+          "isin": "RU000A105AS5",
+          "start": "2022-11-25",
+          "end": "2024-12-09",
+          "available_from": "2026-02-02",
+          "published": "2026-02-02",
+          "scope": "confirmed",
+          "source": "https://data.mendeley.com/datasets/h2v5cfydx5/1",
+          "verification": "Все российские ISIN эмитента в ISS найдены среди погашенных с default_flag=0"
+        }
+      ],
+      "selected_isins": [
+        "RU000A0JUW56",
+        "RU000A0ZYC31",
+        "RU000A0ZYH02",
+        "RU000A105AS5"
+      ],
+      "registry_domestic_isins": [
+        "RU000A0JUW56",
+        "RU000A0ZYC31",
+        "RU000A0ZYH02",
+        "RU000A105AS5"
+      ],
+      "registry_missing_from_coverage": [],
+      "archive_same_name_additional_isins": [],
+      "registry_non_ru_isins": [],
+      "inconsistent_archive_rows": [],
+      "negative_windows": 35,
+      "registry_inn_mismatches": []
+    },
+    {
+      "issuer_id": "5904199692",
+      "names": [
+        "Инкаб"
+      ],
+      "archive_intervals": [
+        {
+          "issuer_id": "5904199692",
+          "isin": "RU000A1049M2",
+          "start": "2021-12-29",
+          "end": "2024-12-25",
+          "available_from": "2026-02-02",
+          "published": "2026-02-02",
+          "scope": "confirmed",
+          "source": "https://data.mendeley.com/datasets/h2v5cfydx5/1",
+          "verification": "Все российские ISIN эмитента в ISS найдены среди погашенных с default_flag=0"
+        }
+      ],
+      "selected_isins": [
+        "RU000A1049M2"
+      ],
+      "registry_domestic_isins": [
+        "RU000A1049M2"
+      ],
+      "registry_missing_from_coverage": [],
+      "archive_same_name_additional_isins": [],
+      "registry_non_ru_isins": [],
+      "inconsistent_archive_rows": [],
+      "negative_windows": 30,
+      "registry_inn_mismatches": []
+    },
+    {
+      "issuer_id": "6163047214",
+      "names": [
+        "ДОНСКОЕ"
+      ],
+      "archive_intervals": [
+        {
+          "issuer_id": "6163047214",
+          "isin": "RU000A1024R4",
+          "start": "2020-09-30",
+          "end": "2023-09-02",
+          "available_from": "2026-02-02",
+          "published": "2026-02-02",
+          "scope": "confirmed",
+          "source": "https://data.mendeley.com/datasets/h2v5cfydx5/1",
+          "verification": "Все российские ISIN эмитента в ISS найдены среди погашенных с default_flag=0"
+        }
+      ],
+      "selected_isins": [
+        "RU000A1024R4"
+      ],
+      "registry_domestic_isins": [
+        "RU000A1024R4"
+      ],
+      "registry_missing_from_coverage": [],
+      "archive_same_name_additional_isins": [],
+      "registry_non_ru_isins": [],
+      "inconsistent_archive_rows": [],
+      "negative_windows": 0,
+      "registry_inn_mismatches": []
+    },
+    {
+      "issuer_id": "6164235725",
+      "names": [
+        "ЮАИЗ"
+      ],
+      "archive_intervals": [
+        {
+          "issuer_id": "6164235725",
+          "isin": "RU000A1001L5",
+          "start": "2019-03-28",
+          "end": "2024-01-22",
+          "available_from": "2026-02-02",
+          "published": "2026-02-02",
+          "scope": "confirmed",
+          "source": "https://data.mendeley.com/datasets/h2v5cfydx5/1",
+          "verification": "Все российские ISIN эмитента в ISS найдены среди погашенных с default_flag=0"
+        },
+        {
+          "issuer_id": "6164235725",
+          "isin": "RU000A100Q92",
+          "start": "2019-11-13",
+          "end": "2024-08-13",
+          "available_from": "2026-02-02",
+          "published": "2026-02-02",
+          "scope": "confirmed",
+          "source": "https://data.mendeley.com/datasets/h2v5cfydx5/1",
+          "verification": "Все российские ISIN эмитента в ISS найдены среди погашенных с default_flag=0"
+        }
+      ],
+      "selected_isins": [
+        "RU000A1001L5",
+        "RU000A100Q92"
+      ],
+      "registry_domestic_isins": [
+        "RU000A1001L5",
+        "RU000A100Q92"
+      ],
+      "registry_missing_from_coverage": [],
+      "archive_same_name_additional_isins": [],
+      "registry_non_ru_isins": [],
+      "inconsistent_archive_rows": [],
+      "negative_windows": 49,
+      "registry_inn_mismatches": []
+    },
+    {
+      "issuer_id": "6313553082",
+      "names": [
+        "Теплант Запад"
+      ],
+      "archive_intervals": [
+        {
+          "issuer_id": "6313553082",
+          "isin": "RU000A100QY0",
+          "start": "2019-09-03",
+          "end": "2022-08-16",
+          "available_from": "2026-02-02",
+          "published": "2026-02-02",
+          "scope": "confirmed",
+          "source": "https://data.mendeley.com/datasets/h2v5cfydx5/1",
+          "verification": "Все российские ISIN эмитента в ISS найдены среди погашенных с default_flag=0"
+        },
+        {
+          "issuer_id": "6313553082",
+          "isin": "RU000A101UD4",
+          "start": "2020-11-27",
+          "end": "2025-06-23",
+          "available_from": "2026-02-02",
+          "published": "2026-02-02",
+          "scope": "confirmed",
+          "source": "https://data.mendeley.com/datasets/h2v5cfydx5/1",
+          "verification": "Все российские ISIN эмитента в ISS найдены среди погашенных с default_flag=0"
+        }
+      ],
+      "selected_isins": [
+        "RU000A100QY0",
+        "RU000A101UD4"
+      ],
+      "registry_domestic_isins": [
+        "RU000A100QY0",
+        "RU000A101UD4"
+      ],
+      "registry_missing_from_coverage": [],
+      "archive_same_name_additional_isins": [],
+      "registry_non_ru_isins": [],
+      "inconsistent_archive_rows": [],
+      "negative_windows": 22,
+      "registry_inn_mismatches": []
+    },
+    {
+      "issuer_id": "6367052981",
+      "names": [
+        "Вита Лайн"
+      ],
+      "archive_intervals": [
+        {
+          "issuer_id": "6367052981",
+          "isin": "RU000A101DU4",
+          "start": "2020-02-07",
+          "end": "2023-02-03",
+          "available_from": "2026-02-02",
+          "published": "2026-02-02",
+          "scope": "confirmed",
+          "source": "https://data.mendeley.com/datasets/h2v5cfydx5/1",
+          "verification": "Все российские ISIN эмитента в ISS найдены среди погашенных с default_flag=0"
+        },
+        {
+          "issuer_id": "6367052981",
+          "isin": "RU000A102200",
+          "start": "2020-08-24",
+          "end": "2024-08-19",
+          "available_from": "2026-02-02",
+          "published": "2026-02-02",
+          "scope": "confirmed",
+          "source": "https://data.mendeley.com/datasets/h2v5cfydx5/1",
+          "verification": "Все российские ISIN эмитента в ISS найдены среди погашенных с default_flag=0"
+        },
+        {
+          "issuer_id": "6367052981",
+          "isin": "RU000A102B97",
+          "start": "2020-11-03",
+          "end": "2025-10-28",
+          "available_from": "2026-02-02",
+          "published": "2026-02-02",
+          "scope": "confirmed",
+          "source": "https://data.mendeley.com/datasets/h2v5cfydx5/1",
+          "verification": "Все российские ISIN эмитента в ISS найдены среди погашенных с default_flag=0"
+        },
+        {
+          "issuer_id": "6367052981",
+          "isin": "RU000A1036X6",
+          "start": "2021-06-03",
+          "end": "2025-05-29",
+          "available_from": "2026-02-02",
+          "published": "2026-02-02",
+          "scope": "confirmed",
+          "source": "https://data.mendeley.com/datasets/h2v5cfydx5/1",
+          "verification": "Все российские ISIN эмитента в ISS найдены среди погашенных с default_flag=0"
+        }
+      ],
+      "selected_isins": [
+        "RU000A101DU4",
+        "RU000A102200",
+        "RU000A102B97",
+        "RU000A1036X6"
+      ],
+      "registry_domestic_isins": [
+        "RU000A101DU4",
+        "RU000A102200",
+        "RU000A102B97",
+        "RU000A1036X6"
+      ],
+      "registry_missing_from_coverage": [],
+      "archive_same_name_additional_isins": [],
+      "registry_non_ru_isins": [],
+      "inconsistent_archive_rows": [],
+      "negative_windows": 59,
+      "registry_inn_mismatches": []
+    },
+    {
+      "issuer_id": "7203395212",
+      "names": [
+        "СЗ Энко.Боровский"
+      ],
+      "archive_intervals": [
+        {
+          "issuer_id": "7203395212",
+          "isin": "RU000A1018U0",
+          "start": "2019-12-26",
+          "end": "2021-12-23",
+          "available_from": "2026-02-02",
+          "published": "2026-02-02",
+          "scope": "confirmed",
+          "source": "https://data.mendeley.com/datasets/h2v5cfydx5/1",
+          "verification": "Все российские ISIN эмитента в ISS найдены среди погашенных с default_flag=0"
+        }
+      ],
+      "selected_isins": [
+        "RU000A1018U0"
+      ],
+      "registry_domestic_isins": [
+        "RU000A1018U0"
+      ],
+      "registry_missing_from_coverage": [],
+      "archive_same_name_additional_isins": [],
+      "registry_non_ru_isins": [],
+      "inconsistent_archive_rows": [],
+      "negative_windows": 1,
+      "registry_inn_mismatches": []
+    },
+    {
+      "issuer_id": "7401000473",
+      "names": [
+        "Ашинский метзавод"
+      ],
+      "archive_intervals": [
+        {
+          "issuer_id": "7401000473",
+          "isin": "RU000A0JUQC5",
+          "start": "2014-06-30",
+          "end": "2024-06-17",
+          "available_from": "2026-02-02",
+          "published": "2026-02-02",
+          "scope": "confirmed",
+          "source": "https://data.mendeley.com/datasets/h2v5cfydx5/1",
+          "verification": "Все российские ISIN эмитента в ISS найдены среди погашенных с default_flag=0"
+        }
+      ],
+      "selected_isins": [
+        "RU000A0JUQC5"
+      ],
+      "registry_domestic_isins": [
+        "RU000A0JUQC5"
+      ],
+      "registry_missing_from_coverage": [],
+      "archive_same_name_additional_isins": [],
+      "registry_non_ru_isins": [],
+      "inconsistent_archive_rows": [],
+      "negative_windows": 68,
+      "registry_inn_mismatches": []
+    },
+    {
+      "issuer_id": "7447014976",
+      "names": [
+        "Теплант Восток"
+      ],
+      "archive_intervals": [
+        {
+          "issuer_id": "7447014976",
+          "isin": "RU000A0ZZD39",
+          "start": "2019-02-08",
+          "end": "2021-07-12",
+          "available_from": "2026-02-02",
+          "published": "2026-02-02",
+          "scope": "confirmed",
+          "source": "https://data.mendeley.com/datasets/h2v5cfydx5/1",
+          "verification": "Все российские ISIN эмитента в ISS найдены среди погашенных с default_flag=0"
+        },
+        {
+          "issuer_id": "7447014976",
+          "isin": "RU000A100DF7",
+          "start": "2019-09-13",
+          "end": "2022-05-23",
+          "available_from": "2026-02-02",
+          "published": "2026-02-02",
+          "scope": "confirmed",
+          "source": "https://data.mendeley.com/datasets/h2v5cfydx5/1",
+          "verification": "Все российские ISIN эмитента в ISS найдены среди погашенных с default_flag=0"
+        },
+        {
+          "issuer_id": "7447014976",
+          "isin": "RU000A101NJ6",
+          "start": "2020-09-30",
+          "end": "2025-05-08",
+          "available_from": "2026-02-02",
+          "published": "2026-02-02",
+          "scope": "confirmed",
+          "source": "https://data.mendeley.com/datasets/h2v5cfydx5/1",
+          "verification": "Все российские ISIN эмитента в ISS найдены среди погашенных с default_flag=0"
+        }
+      ],
+      "selected_isins": [
+        "RU000A0ZZD39",
+        "RU000A100DF7",
+        "RU000A101NJ6"
+      ],
+      "registry_domestic_isins": [
+        "RU000A0ZZD39",
+        "RU000A100DF7",
+        "RU000A101NJ6"
+      ],
+      "registry_missing_from_coverage": [],
+      "archive_same_name_additional_isins": [],
+      "registry_non_ru_isins": [],
+      "inconsistent_archive_rows": [],
+      "negative_windows": 25,
+      "registry_inn_mismatches": []
+    },
+    {
+      "issuer_id": "7453094401",
+      "names": [
+        "ЮУ КЖСИ"
+      ],
+      "archive_intervals": [
+        {
+          "issuer_id": "7453094401",
+          "isin": "RU000A0JTGC8",
+          "start": "2013-02-26",
+          "end": "2016-02-23",
+          "available_from": "2026-02-02",
+          "published": "2026-02-02",
+          "scope": "confirmed",
+          "source": "https://data.mendeley.com/datasets/h2v5cfydx5/1",
+          "verification": "Все российские ISIN эмитента в ISS найдены среди погашенных с default_flag=0"
+        }
+      ],
+      "selected_isins": [
+        "RU000A0JTGC8"
+      ],
+      "registry_domestic_isins": [
+        "RU000A0JTGC8"
+      ],
+      "registry_missing_from_coverage": [],
+      "archive_same_name_additional_isins": [],
+      "registry_non_ru_isins": [],
+      "inconsistent_archive_rows": [],
+      "negative_windows": 0,
+      "registry_inn_mismatches": []
+    },
+    {
+      "issuer_id": "7702330901",
+      "names": [
+        "ТРИНФИКО Холдингс"
+      ],
+      "archive_intervals": [
+        {
+          "issuer_id": "7702330901",
+          "isin": "RU000A100790",
+          "start": "2019-03-27",
+          "end": "2024-03-20",
+          "available_from": "2026-02-02",
+          "published": "2026-02-02",
+          "scope": "confirmed",
+          "source": "https://data.mendeley.com/datasets/h2v5cfydx5/1",
+          "verification": "Все российские ISIN эмитента в ISS найдены среди погашенных с default_flag=0"
+        }
+      ],
+      "selected_isins": [
+        "RU000A100790"
+      ],
+      "registry_domestic_isins": [
+        "RU000A100790"
+      ],
+      "registry_missing_from_coverage": [],
+      "archive_same_name_additional_isins": [],
+      "registry_non_ru_isins": [],
+      "inconsistent_archive_rows": [],
+      "negative_windows": 16,
+      "registry_inn_mismatches": []
+    },
+    {
+      "issuer_id": "7702352454",
+      "names": [
+        "ФГУП Росморпорт"
+      ],
+      "archive_intervals": [
+        {
+          "issuer_id": "7702352454",
+          "isin": "RU000A1029A9",
+          "start": "2020-10-21",
+          "end": "2025-10-15",
+          "available_from": "2026-02-02",
+          "published": "2026-02-02",
+          "scope": "confirmed",
+          "source": "https://data.mendeley.com/datasets/h2v5cfydx5/1",
+          "verification": "Все российские ISIN эмитента в ISS найдены среди погашенных с default_flag=0"
+        }
+      ],
+      "selected_isins": [
+        "RU000A1029A9"
+      ],
+      "registry_domestic_isins": [
+        "RU000A1029A9"
+      ],
+      "registry_missing_from_coverage": [],
+      "archive_same_name_additional_isins": [],
+      "registry_non_ru_isins": [],
+      "inconsistent_archive_rows": [],
+      "negative_windows": 39,
+      "registry_inn_mismatches": []
+    },
+    {
+      "issuer_id": "7703408540",
+      "names": [
+        "Первый Ювелирный – драгоценные металлы"
+      ],
+      "archive_intervals": [
+        {
+          "issuer_id": "7703408540",
+          "isin": "RU000A0ZZ8A2",
+          "start": "2019-04-25",
+          "end": "2023-05-04",
+          "available_from": "2026-02-02",
+          "published": "2026-02-02",
+          "scope": "confirmed",
+          "source": "https://data.mendeley.com/datasets/h2v5cfydx5/1",
+          "verification": "Все российские ISIN эмитента в ISS найдены среди погашенных с default_flag=0"
+        },
+        {
+          "issuer_id": "7703408540",
+          "isin": "RU000A1020K7",
+          "start": "2020-08-11",
+          "end": "2025-07-16",
+          "available_from": "2026-02-02",
+          "published": "2026-02-02",
+          "scope": "confirmed",
+          "source": "https://data.mendeley.com/datasets/h2v5cfydx5/1",
+          "verification": "Все российские ISIN эмитента в ISS найдены среди погашенных с default_flag=0"
+        },
+        {
+          "issuer_id": "7703408540",
+          "isin": "RU000A103WC8",
+          "start": "2021-10-20",
+          "end": "2024-10-04",
+          "available_from": "2026-02-02",
+          "published": "2026-02-02",
+          "scope": "confirmed",
+          "source": "https://data.mendeley.com/datasets/h2v5cfydx5/1",
+          "verification": "Все российские ISIN эмитента в ISS найдены среди погашенных с default_flag=0"
+        }
+      ],
+      "selected_isins": [
+        "RU000A0ZZ8A2",
+        "RU000A1020K7",
+        "RU000A103WC8"
+      ],
+      "registry_domestic_isins": [
+        "RU000A0ZZ8A2",
+        "RU000A1020K7",
+        "RU000A103WC8"
+      ],
+      "registry_missing_from_coverage": [],
+      "archive_same_name_additional_isins": [],
+      "registry_non_ru_isins": [],
+      "inconsistent_archive_rows": [],
+      "negative_windows": 8,
+      "registry_inn_mismatches": []
+    },
+    {
+      "issuer_id": "7704841080",
+      "names": [
+        "Онлайн Микрофинанс"
+      ],
+      "archive_intervals": [
+        {
+          "issuer_id": "7704841080",
+          "isin": "RU000A100CT0",
+          "start": "2019-05-23",
+          "end": "2022-05-19",
+          "available_from": "2026-02-02",
+          "published": "2026-02-02",
+          "scope": "confirmed",
+          "source": "https://data.mendeley.com/datasets/h2v5cfydx5/1",
+          "verification": "Все российские ISIN эмитента в ISS найдены среди погашенных с default_flag=0"
+        },
+        {
+          "issuer_id": "7704841080",
+          "isin": "RU000A101JF2",
+          "start": "2020-03-19",
+          "end": "2023-03-15",
+          "available_from": "2026-02-02",
+          "published": "2026-02-02",
+          "scope": "confirmed",
+          "source": "https://data.mendeley.com/datasets/h2v5cfydx5/1",
+          "verification": "Все российские ISIN эмитента в ISS найдены среди погашенных с default_flag=0"
+        },
+        {
+          "issuer_id": "7704841080",
+          "isin": "RU000A102CZ3",
+          "start": "2020-11-20",
+          "end": "2023-11-02",
+          "available_from": "2026-02-02",
+          "published": "2026-02-02",
+          "scope": "confirmed",
+          "source": "https://data.mendeley.com/datasets/h2v5cfydx5/1",
+          "verification": "Все российские ISIN эмитента в ISS найдены среди погашенных с default_flag=0"
+        },
+        {
+          "issuer_id": "7704841080",
+          "isin": "RU000A103406",
+          "start": "2021-05-24",
+          "end": "2024-05-04",
+          "available_from": "2026-02-02",
+          "published": "2026-02-02",
+          "scope": "confirmed",
+          "source": "https://data.mendeley.com/datasets/h2v5cfydx5/1",
+          "verification": "Все российские ISIN эмитента в ISS найдены среди погашенных с default_flag=0"
+        }
+      ],
+      "selected_isins": [
+        "RU000A100CT0",
+        "RU000A101JF2",
+        "RU000A102CZ3",
+        "RU000A103406"
+      ],
+      "registry_domestic_isins": [
+        "RU000A100CT0",
+        "RU000A101JF2",
+        "RU000A102CZ3",
+        "RU000A103406"
+      ],
+      "registry_missing_from_coverage": [],
+      "archive_same_name_additional_isins": [],
+      "registry_non_ru_isins": [],
+      "inconsistent_archive_rows": [],
+      "negative_windows": 6,
+      "registry_inn_mismatches": []
+    },
+    {
+      "issuer_id": "7708679022",
+      "names": [
+        "Альфа Укрфинанс"
+      ],
+      "archive_intervals": [
+        {
+          "issuer_id": "7708679022",
+          "isin": "RU000A0JTDU7",
+          "start": "2013-06-07",
+          "end": "2016-06-03",
+          "available_from": "2026-02-02",
+          "published": "2026-02-02",
+          "scope": "confirmed",
+          "source": "https://data.mendeley.com/datasets/h2v5cfydx5/1",
+          "verification": "Все российские ISIN эмитента в ISS найдены среди погашенных с default_flag=0"
+        }
+      ],
+      "selected_isins": [
+        "RU000A0JTDU7"
+      ],
+      "registry_domestic_isins": [
+        "RU000A0JTDU7"
+      ],
+      "registry_missing_from_coverage": [],
+      "archive_same_name_additional_isins": [],
+      "registry_non_ru_isins": [],
+      "inconsistent_archive_rows": [],
+      "negative_windows": 0,
+      "registry_inn_mismatches": []
+    },
+    {
+      "issuer_id": "7708797121",
+      "names": [
+        "Бизнес-Недвижимость"
+      ],
+      "archive_intervals": [
+        {
+          "issuer_id": "7708797121",
+          "isin": "RU000A1022G1",
+          "start": "2020-08-28",
+          "end": "2024-08-23",
+          "available_from": "2026-02-02",
+          "published": "2026-02-02",
+          "scope": "confirmed",
+          "source": "https://data.mendeley.com/datasets/h2v5cfydx5/1",
+          "verification": "Все российские ISIN эмитента в ISS найдены среди погашенных с default_flag=0"
+        }
+      ],
+      "selected_isins": [
+        "RU000A1022G1"
+      ],
+      "registry_domestic_isins": [
+        "RU000A1022G1"
+      ],
+      "registry_missing_from_coverage": [],
+      "archive_same_name_additional_isins": [],
+      "registry_non_ru_isins": [],
+      "inconsistent_archive_rows": [],
+      "negative_windows": 42,
+      "registry_inn_mismatches": []
+    },
+    {
+      "issuer_id": "7710758440",
+      "names": [
+        "Экспател"
+      ],
+      "archive_intervals": [
+        {
+          "issuer_id": "7710758440",
+          "isin": "RU000A0JVQ38",
+          "start": "2015-12-31",
+          "end": "2018-08-22",
+          "available_from": "2026-02-02",
+          "published": "2026-02-02",
+          "scope": "confirmed",
+          "source": "https://data.mendeley.com/datasets/h2v5cfydx5/1",
+          "verification": "Все российские ISIN эмитента в ISS найдены среди погашенных с default_flag=0"
+        }
+      ],
+      "selected_isins": [
+        "RU000A0JVQ38"
+      ],
+      "registry_domestic_isins": [
+        "RU000A0JVQ38"
+      ],
+      "registry_missing_from_coverage": [],
+      "archive_same_name_additional_isins": [],
+      "registry_non_ru_isins": [],
+      "inconsistent_archive_rows": [],
+      "negative_windows": 4,
+      "registry_inn_mismatches": []
+    },
+    {
+      "issuer_id": "7713515534",
+      "names": [
+        "ИнфоВотч"
+      ],
+      "archive_intervals": [
+        {
+          "issuer_id": "7713515534",
+          "isin": "RU000A0ZYW94",
+          "start": "2018-03-05",
+          "end": "2020-03-04",
+          "available_from": "2026-02-02",
+          "published": "2026-02-02",
+          "scope": "confirmed",
+          "source": "https://data.mendeley.com/datasets/h2v5cfydx5/1",
+          "verification": "Все российские ISIN эмитента в ISS найдены среди погашенных с default_flag=0"
+        }
+      ],
+      "selected_isins": [
+        "RU000A0ZYW94"
+      ],
+      "registry_domestic_isins": [
+        "RU000A0ZYW94"
+      ],
+      "registry_missing_from_coverage": [],
+      "archive_same_name_additional_isins": [],
+      "registry_non_ru_isins": [],
+      "inconsistent_archive_rows": [],
+      "negative_windows": 17,
+      "registry_inn_mismatches": []
+    },
+    {
+      "issuer_id": "7714303772",
+      "names": [
+        "Жилкапинвест"
+      ],
+      "archive_intervals": [
+        {
+          "issuer_id": "7714303772",
+          "isin": "RU000A0ZYSS5",
+          "start": "2018-03-06",
+          "end": "2021-03-05",
+          "available_from": "2026-02-02",
+          "published": "2026-02-02",
+          "scope": "confirmed",
+          "source": "https://data.mendeley.com/datasets/h2v5cfydx5/1",
+          "verification": "Все российские ISIN эмитента в ISS найдены среди погашенных с default_flag=0"
+        }
+      ],
+      "selected_isins": [
+        "RU000A0ZYSS5"
+      ],
+      "registry_domestic_isins": [
+        "RU000A0ZYSS5"
+      ],
+      "registry_missing_from_coverage": [],
+      "archive_same_name_additional_isins": [],
+      "registry_non_ru_isins": [],
+      "inconsistent_archive_rows": [],
+      "negative_windows": 18,
+      "registry_inn_mismatches": []
+    },
+    {
+      "issuer_id": "7714716995",
+      "names": [
+        "Наука-Связь"
+      ],
+      "archive_intervals": [
+        {
+          "issuer_id": "7714716995",
+          "isin": "RU000A0JTX74",
+          "start": "2013-05-16",
+          "end": "2018-05-10",
+          "available_from": "2026-02-02",
+          "published": "2026-02-02",
+          "scope": "confirmed",
+          "source": "https://data.mendeley.com/datasets/h2v5cfydx5/1",
+          "verification": "Все российские ISIN эмитента в ISS найдены среди погашенных с default_flag=0"
+        }
+      ],
+      "selected_isins": [
+        "RU000A0JTX74"
+      ],
+      "registry_domestic_isins": [
+        "RU000A0JTX74"
+      ],
+      "registry_missing_from_coverage": [],
+      "archive_same_name_additional_isins": [],
+      "registry_non_ru_isins": [],
+      "inconsistent_archive_rows": [],
+      "negative_windows": 0,
+      "registry_inn_mismatches": []
+    },
+    {
+      "issuer_id": "7717020170",
+      "names": [
+        "Комкор"
+      ],
+      "archive_intervals": [
+        {
+          "issuer_id": "7717020170",
+          "isin": "RU000A0JX3H0",
+          "start": "2016-12-28",
+          "end": "2019-12-13",
+          "available_from": "2026-02-02",
+          "published": "2026-02-02",
+          "scope": "confirmed",
+          "source": "https://data.mendeley.com/datasets/h2v5cfydx5/1",
+          "verification": "Все российские ISIN эмитента в ISS найдены среди погашенных с default_flag=0"
+        }
+      ],
+      "selected_isins": [
+        "RU000A0JX3H0"
+      ],
+      "registry_domestic_isins": [
+        "RU000A0JX3H0"
+      ],
+      "registry_missing_from_coverage": [],
+      "archive_same_name_additional_isins": [],
+      "registry_non_ru_isins": [],
+      "inconsistent_archive_rows": [],
+      "negative_windows": 11,
+      "registry_inn_mismatches": []
+    },
+    {
+      "issuer_id": "7723740056",
+      "names": [
+        "Некс-Т"
+      ],
+      "archive_intervals": [
+        {
+          "issuer_id": "7723740056",
+          "isin": "RU000A103WZ9",
+          "start": "2022-04-24",
+          "end": "2024-10-22",
+          "available_from": "2026-02-02",
+          "published": "2026-02-02",
+          "scope": "confirmed",
+          "source": "https://data.mendeley.com/datasets/h2v5cfydx5/1",
+          "verification": "Все российские ISIN эмитента в ISS найдены среди погашенных с default_flag=0"
+        }
+      ],
+      "selected_isins": [
+        "RU000A103WZ9"
+      ],
+      "registry_domestic_isins": [
+        "RU000A103WZ9"
+      ],
+      "registry_missing_from_coverage": [],
+      "archive_same_name_additional_isins": [],
+      "registry_non_ru_isins": [],
+      "inconsistent_archive_rows": [],
+      "negative_windows": 24,
+      "registry_inn_mismatches": []
+    },
+    {
+      "issuer_id": "7727245824",
+      "names": [
+        "Тами и КО (Henderson)"
+      ],
+      "archive_intervals": [
+        {
+          "issuer_id": "7727245824",
+          "isin": "RU000A103Q08",
+          "start": "2021-09-28",
+          "end": "2025-03-25",
+          "available_from": "2026-02-02",
+          "published": "2026-02-02",
+          "scope": "confirmed",
+          "source": "https://data.mendeley.com/datasets/h2v5cfydx5/1",
+          "verification": "Все российские ISIN эмитента в ISS найдены среди погашенных с default_flag=0"
+        }
+      ],
+      "selected_isins": [
+        "RU000A103Q08"
+      ],
+      "registry_domestic_isins": [
+        "RU000A103Q08"
+      ],
+      "registry_missing_from_coverage": [],
+      "archive_same_name_additional_isins": [],
+      "registry_non_ru_isins": [],
+      "inconsistent_archive_rows": [],
+      "negative_windows": 36,
+      "registry_inn_mismatches": []
+    },
+    {
+      "issuer_id": "7727696432",
+      "names": [
+        "ТФН"
+      ],
+      "archive_intervals": [
+        {
+          "issuer_id": "7727696432",
+          "isin": "RU000A102QY6",
+          "start": "2021-02-09",
+          "end": "2024-02-06",
+          "available_from": "2026-02-02",
+          "published": "2026-02-02",
+          "scope": "confirmed",
+          "source": "https://data.mendeley.com/datasets/h2v5cfydx5/1",
+          "verification": "Все российские ISIN эмитента в ISS найдены среди погашенных с default_flag=0"
+        }
+      ],
+      "selected_isins": [
+        "RU000A102QY6"
+      ],
+      "registry_domestic_isins": [
+        "RU000A102QY6"
+      ],
+      "registry_missing_from_coverage": [],
+      "archive_same_name_additional_isins": [],
+      "registry_non_ru_isins": [],
+      "inconsistent_archive_rows": [],
+      "negative_windows": 30,
+      "registry_inn_mismatches": []
+    },
+    {
+      "issuer_id": "7728313442",
+      "names": [
+        "Бифорком Тек"
+      ],
+      "archive_intervals": [
+        {
+          "issuer_id": "7728313442",
+          "isin": "RU000A1037L9",
+          "start": "2021-06-09",
+          "end": "2024-06-04",
+          "available_from": "2026-02-02",
+          "published": "2026-02-02",
+          "scope": "confirmed",
+          "source": "https://data.mendeley.com/datasets/h2v5cfydx5/1",
+          "verification": "Все российские ISIN эмитента в ISS найдены среди погашенных с default_flag=0"
+        }
+      ],
+      "selected_isins": [
+        "RU000A1037L9"
+      ],
+      "registry_domestic_isins": [
+        "RU000A1037L9"
+      ],
+      "registry_missing_from_coverage": [],
+      "archive_same_name_additional_isins": [],
+      "registry_non_ru_isins": [],
+      "inconsistent_archive_rows": [],
+      "negative_windows": 30,
+      "registry_inn_mismatches": []
+    },
+    {
+      "issuer_id": "7729038566",
+      "names": [
+        "Ламбумиз"
+      ],
+      "archive_intervals": [
+        {
+          "issuer_id": "7729038566",
+          "isin": "RU000A100LE3",
+          "start": "2019-07-22",
+          "end": "2024-06-20",
+          "available_from": "2026-02-02",
+          "published": "2026-02-02",
+          "scope": "confirmed",
+          "source": "https://data.mendeley.com/datasets/h2v5cfydx5/1",
+          "verification": "Все российские ISIN эмитента в ISS найдены среди погашенных с default_flag=0"
+        }
+      ],
+      "selected_isins": [
+        "RU000A100LE3"
+      ],
+      "registry_domestic_isins": [
+        "RU000A100LE3"
+      ],
+      "registry_missing_from_coverage": [],
+      "archive_same_name_additional_isins": [],
+      "registry_non_ru_isins": [],
+      "inconsistent_archive_rows": [],
+      "negative_windows": 46,
+      "registry_inn_mismatches": []
+    },
+    {
+      "issuer_id": "7730665201",
+      "names": [
+        "СИЛ"
+      ],
+      "archive_intervals": [
+        {
+          "issuer_id": "7730665201",
+          "isin": "RU000A101J82",
+          "start": "2020-03-18",
+          "end": "2023-03-02",
+          "available_from": "2026-02-02",
+          "published": "2026-02-02",
+          "scope": "confirmed",
+          "source": "https://data.mendeley.com/datasets/h2v5cfydx5/1",
+          "verification": "Все российские ISIN эмитента в ISS найдены среди погашенных с default_flag=0"
+        },
+        {
+          "issuer_id": "7730665201",
+          "isin": "RU000A101XB2",
+          "start": "2020-07-29",
+          "end": "2023-07-05",
+          "available_from": "2026-02-02",
+          "published": "2026-02-02",
+          "scope": "confirmed",
+          "source": "https://data.mendeley.com/datasets/h2v5cfydx5/1",
+          "verification": "Все российские ISIN эмитента в ISS найдены среди погашенных с default_flag=0"
+        },
+        {
+          "issuer_id": "7730665201",
+          "isin": "RU000A1037E4",
+          "start": "2021-06-11",
+          "end": "2025-05-17",
+          "available_from": "2026-02-02",
+          "published": "2026-02-02",
+          "scope": "confirmed",
+          "source": "https://data.mendeley.com/datasets/h2v5cfydx5/1",
+          "verification": "Все российские ISIN эмитента в ISS найдены среди погашенных с default_flag=0"
+        }
+      ],
+      "selected_isins": [
+        "RU000A101J82",
+        "RU000A101XB2",
+        "RU000A1037E4"
+      ],
+      "registry_domestic_isins": [
+        "RU000A101J82",
+        "RU000A101XB2",
+        "RU000A1037E4"
+      ],
+      "registry_missing_from_coverage": [],
+      "archive_same_name_additional_isins": [],
+      "registry_non_ru_isins": [],
+      "inconsistent_archive_rows": [],
+      "negative_windows": 1,
+      "registry_inn_mismatches": []
+    },
+    {
+      "issuer_id": "7731316845",
+      "names": [
+        "Солнечный свет"
+      ],
+      "archive_intervals": [
+        {
+          "issuer_id": "7731316845",
+          "isin": "RU000A1074Q1",
+          "start": "2023-10-25",
+          "end": "2025-04-17",
+          "available_from": "2026-02-02",
+          "published": "2026-02-02",
+          "scope": "confirmed",
+          "source": "https://data.mendeley.com/datasets/h2v5cfydx5/1",
+          "verification": "Все российские ISIN эмитента в ISS найдены среди погашенных с default_flag=0"
+        }
+      ],
+      "selected_isins": [
+        "RU000A1074Q1"
+      ],
+      "registry_domestic_isins": [
+        "RU000A1074Q1"
+      ],
+      "registry_missing_from_coverage": [],
+      "archive_same_name_additional_isins": [],
+      "registry_non_ru_isins": [],
+      "inconsistent_archive_rows": [],
+      "negative_windows": 12,
+      "registry_inn_mismatches": []
+    },
+    {
+      "issuer_id": "7751188020",
+      "names": [
+        "Проект-Град"
+      ],
+      "archive_intervals": [
+        {
+          "issuer_id": "7751188020",
+          "isin": "RU000A102M29",
+          "start": "2020-12-29",
+          "end": "2024-05-27",
+          "available_from": "2026-02-02",
+          "published": "2026-02-02",
+          "scope": "confirmed",
+          "source": "https://data.mendeley.com/datasets/h2v5cfydx5/1",
+          "verification": "Все российские ISIN эмитента в ISS найдены среди погашенных с default_flag=0"
+        }
+      ],
+      "selected_isins": [
+        "RU000A102M29"
+      ],
+      "registry_domestic_isins": [
+        "RU000A102M29"
+      ],
+      "registry_missing_from_coverage": [],
+      "archive_same_name_additional_isins": [],
+      "registry_non_ru_isins": [],
+      "inconsistent_archive_rows": [],
+      "negative_windows": 0,
+      "registry_inn_mismatches": []
+    },
+    {
+      "issuer_id": "7804040302",
+      "names": [
+        "МЗ Арсенал"
+      ],
+      "archive_intervals": [
+        {
+          "issuer_id": "7804040302",
+          "isin": "RU000A0JTXY7",
+          "start": "2013-06-18",
+          "end": "2016-05-30",
+          "available_from": "2026-02-02",
+          "published": "2026-02-02",
+          "scope": "confirmed",
+          "source": "https://data.mendeley.com/datasets/h2v5cfydx5/1",
+          "verification": "Все российские ISIN эмитента в ISS найдены среди погашенных с default_flag=0"
+        }
+      ],
+      "selected_isins": [
+        "RU000A0JTXY7"
+      ],
+      "registry_domestic_isins": [
+        "RU000A0JTXY7"
+      ],
+      "registry_missing_from_coverage": [],
+      "archive_same_name_additional_isins": [],
+      "registry_non_ru_isins": [],
+      "inconsistent_archive_rows": [],
+      "negative_windows": 0,
+      "registry_inn_mismatches": []
+    },
+    {
+      "issuer_id": "7814505170",
+      "names": [
+        "А Девелопмент"
+      ],
+      "archive_intervals": [
+        {
+          "issuer_id": "7814505170",
+          "isin": "RU000A104FX7",
+          "start": "2022-04-27",
+          "end": "2025-01-23",
+          "available_from": "2026-02-02",
+          "published": "2026-02-02",
+          "scope": "confirmed",
+          "source": "https://data.mendeley.com/datasets/h2v5cfydx5/1",
+          "verification": "Все российские ISIN эмитента в ISS найдены среди погашенных с default_flag=0"
+        }
+      ],
+      "selected_isins": [
+        "RU000A104FX7"
+      ],
+      "registry_domestic_isins": [
+        "RU000A104FX7"
+      ],
+      "registry_missing_from_coverage": [],
+      "archive_same_name_additional_isins": [],
+      "registry_non_ru_isins": [],
+      "inconsistent_archive_rows": [],
+      "negative_windows": 27,
+      "registry_inn_mismatches": []
+    },
+    {
+      "issuer_id": "9731078633",
+      "names": [
+        "ЦГРМ ГЕНЕТИКО"
+      ],
+      "archive_intervals": [
+        {
+          "issuer_id": "9731078633",
+          "isin": "RU000A101UL7",
+          "start": "2020-06-29",
+          "end": "2025-06-23",
+          "available_from": "2026-02-02",
+          "published": "2026-02-02",
+          "scope": "confirmed",
+          "source": "https://data.mendeley.com/datasets/h2v5cfydx5/1",
+          "verification": "Все российские ISIN эмитента в ISS найдены среди погашенных с default_flag=0"
+        }
+      ],
+      "selected_isins": [
+        "RU000A101UL7"
+      ],
+      "registry_domestic_isins": [
+        "RU000A101UL7"
+      ],
+      "registry_missing_from_coverage": [],
+      "archive_same_name_additional_isins": [],
+      "registry_non_ru_isins": [],
+      "inconsistent_archive_rows": [],
+      "negative_windows": 54,
+      "registry_inn_mismatches": []
+    }
+  ],
+  "candidate_protocols": {
+    "A": {
+      "allocated_candidates": {
+        "positive_windows": 33,
+        "negative_windows": 2,
+        "positive_issuers": 10,
+        "negative_issuers": 2
+      },
+      "variants": {
+        "A": {
+          "train": {
+            "positive_windows": 0,
+            "negative_windows": 0,
+            "positive_issuers": 0,
+            "negative_issuers": 0,
+            "certified_negative_issuers": 0,
+            "minimum_missing_positive_issuers": 3,
+            "minimum_missing_certified_negative_issuers": 3
+          },
+          "validation": {
+            "positive_windows": 0,
+            "negative_windows": 0,
+            "positive_issuers": 0,
+            "negative_issuers": 0,
+            "certified_negative_issuers": 0,
+            "minimum_missing_positive_issuers": 3,
+            "minimum_missing_certified_negative_issuers": 3
+          },
+          "calibration": {
+            "positive_windows": 5,
+            "negative_windows": 0,
+            "positive_issuers": 1,
+            "negative_issuers": 0,
+            "certified_negative_issuers": 0,
+            "minimum_missing_positive_issuers": 2,
+            "minimum_missing_certified_negative_issuers": 3
+          },
+          "test": {
+            "positive_windows": 8,
+            "negative_windows": 0,
+            "positive_issuers": 2,
+            "negative_issuers": 0,
+            "certified_negative_issuers": 0,
+            "minimum_missing_positive_issuers": 1,
+            "minimum_missing_certified_negative_issuers": 3
+          }
+        },
+        "B": {
+          "train": {
+            "positive_windows": 4,
+            "negative_windows": 0,
+            "positive_issuers": 2,
+            "negative_issuers": 0,
+            "certified_negative_issuers": 0,
+            "minimum_missing_positive_issuers": 1,
+            "minimum_missing_certified_negative_issuers": 3
+          },
+          "validation": {
+            "positive_windows": 4,
+            "negative_windows": 0,
+            "positive_issuers": 1,
+            "negative_issuers": 0,
+            "certified_negative_issuers": 0,
+            "minimum_missing_positive_issuers": 2,
+            "minimum_missing_certified_negative_issuers": 3
+          },
+          "calibration": {
+            "positive_windows": 11,
+            "negative_windows": 0,
+            "positive_issuers": 3,
+            "negative_issuers": 0,
+            "certified_negative_issuers": 0,
+            "minimum_missing_positive_issuers": 0,
+            "minimum_missing_certified_negative_issuers": 3
+          },
+          "test": {
+            "positive_windows": 14,
+            "negative_windows": 2,
+            "positive_issuers": 4,
+            "negative_issuers": 2,
+            "certified_negative_issuers": 0,
+            "minimum_missing_positive_issuers": 0,
+            "minimum_missing_certified_negative_issuers": 3
+          }
+        },
+        "C": {
+          "train": {
+            "positive_windows": 0,
+            "negative_windows": 0,
+            "positive_issuers": 0,
+            "negative_issuers": 0,
+            "certified_negative_issuers": 0,
+            "minimum_missing_positive_issuers": 3,
+            "minimum_missing_certified_negative_issuers": 3
+          },
+          "validation": {
+            "positive_windows": 0,
+            "negative_windows": 0,
+            "positive_issuers": 0,
+            "negative_issuers": 0,
+            "certified_negative_issuers": 0,
+            "minimum_missing_positive_issuers": 3,
+            "minimum_missing_certified_negative_issuers": 3
+          },
+          "calibration": {
+            "positive_windows": 5,
+            "negative_windows": 0,
+            "positive_issuers": 1,
+            "negative_issuers": 0,
+            "certified_negative_issuers": 0,
+            "minimum_missing_positive_issuers": 2,
+            "minimum_missing_certified_negative_issuers": 3
+          },
+          "test": {
+            "positive_windows": 8,
+            "negative_windows": 0,
+            "positive_issuers": 2,
+            "negative_issuers": 0,
+            "certified_negative_issuers": 0,
+            "minimum_missing_positive_issuers": 1,
+            "minimum_missing_certified_negative_issuers": 3
+          }
+        }
+      },
+      "gap_candidates": {
+        "positive_windows": 11,
+        "negative_windows": 949,
+        "positive_issuers": 4,
+        "negative_issuers": 35
+      }
+    },
+    "B": {
+      "allocated_candidates": {
+        "positive_windows": 33,
+        "negative_windows": 711,
+        "positive_issuers": 10,
+        "negative_issuers": 35
+      },
+      "variants": {
+        "A": {
+          "train": {
+            "positive_windows": 0,
+            "negative_windows": 8,
+            "positive_issuers": 0,
+            "negative_issuers": 2,
+            "certified_negative_issuers": 0,
+            "minimum_missing_positive_issuers": 3,
+            "minimum_missing_certified_negative_issuers": 3
+          },
+          "validation": {
+            "positive_windows": 0,
+            "negative_windows": 18,
+            "positive_issuers": 0,
+            "negative_issuers": 2,
+            "certified_negative_issuers": 0,
+            "minimum_missing_positive_issuers": 3,
+            "minimum_missing_certified_negative_issuers": 3
+          },
+          "calibration": {
+            "positive_windows": 5,
+            "negative_windows": 14,
+            "positive_issuers": 1,
+            "negative_issuers": 2,
+            "certified_negative_issuers": 0,
+            "minimum_missing_positive_issuers": 2,
+            "minimum_missing_certified_negative_issuers": 3
+          },
+          "test": {
+            "positive_windows": 8,
+            "negative_windows": 0,
+            "positive_issuers": 2,
+            "negative_issuers": 0,
+            "certified_negative_issuers": 0,
+            "minimum_missing_positive_issuers": 1,
+            "minimum_missing_certified_negative_issuers": 3
+          }
+        },
+        "B": {
+          "train": {
+            "positive_windows": 4,
+            "negative_windows": 330,
+            "positive_issuers": 2,
+            "negative_issuers": 27,
+            "certified_negative_issuers": 0,
+            "minimum_missing_positive_issuers": 1,
+            "minimum_missing_certified_negative_issuers": 3
+          },
+          "validation": {
+            "positive_windows": 4,
+            "negative_windows": 185,
+            "positive_issuers": 1,
+            "negative_issuers": 21,
+            "certified_negative_issuers": 0,
+            "minimum_missing_positive_issuers": 2,
+            "minimum_missing_certified_negative_issuers": 3
+          },
+          "calibration": {
+            "positive_windows": 11,
+            "negative_windows": 194,
+            "positive_issuers": 3,
+            "negative_issuers": 21,
+            "certified_negative_issuers": 0,
+            "minimum_missing_positive_issuers": 0,
+            "minimum_missing_certified_negative_issuers": 3
+          },
+          "test": {
+            "positive_windows": 14,
+            "negative_windows": 2,
+            "positive_issuers": 4,
+            "negative_issuers": 2,
+            "certified_negative_issuers": 0,
+            "minimum_missing_positive_issuers": 0,
+            "minimum_missing_certified_negative_issuers": 3
+          }
+        },
+        "C": {
+          "train": {
+            "positive_windows": 0,
+            "negative_windows": 8,
+            "positive_issuers": 0,
+            "negative_issuers": 2,
+            "certified_negative_issuers": 0,
+            "minimum_missing_positive_issuers": 3,
+            "minimum_missing_certified_negative_issuers": 3
+          },
+          "validation": {
+            "positive_windows": 0,
+            "negative_windows": 18,
+            "positive_issuers": 0,
+            "negative_issuers": 2,
+            "certified_negative_issuers": 0,
+            "minimum_missing_positive_issuers": 3,
+            "minimum_missing_certified_negative_issuers": 3
+          },
+          "calibration": {
+            "positive_windows": 5,
+            "negative_windows": 14,
+            "positive_issuers": 1,
+            "negative_issuers": 2,
+            "certified_negative_issuers": 0,
+            "minimum_missing_positive_issuers": 2,
+            "minimum_missing_certified_negative_issuers": 3
+          },
+          "test": {
+            "positive_windows": 8,
+            "negative_windows": 0,
+            "positive_issuers": 2,
+            "negative_issuers": 0,
+            "certified_negative_issuers": 0,
+            "minimum_missing_positive_issuers": 1,
+            "minimum_missing_certified_negative_issuers": 3
+          }
+        }
+      },
+      "gap_candidates": {
+        "positive_windows": 11,
+        "negative_windows": 240,
+        "positive_issuers": 4,
+        "negative_issuers": 27
+      }
+    }
+  },
+  "grouped_B_candidates": {
+    "A": {
+      "train": {
+        "positive_windows": 0,
+        "negative_windows": 4,
+        "positive_issuers": 0,
+        "negative_issuers": 1
+      },
+      "validation": {
+        "positive_windows": 0,
+        "negative_windows": 8,
+        "positive_issuers": 0,
+        "negative_issuers": 1
+      },
+      "calibration": {
+        "positive_windows": 5,
+        "negative_windows": 10,
+        "positive_issuers": 1,
+        "negative_issuers": 1
+      },
+      "test": {
+        "positive_windows": 3,
+        "negative_windows": 0,
+        "positive_issuers": 1,
+        "negative_issuers": 0
+      }
+    },
+    "B": {
+      "train": {
+        "positive_windows": 2,
+        "negative_windows": 269,
+        "positive_issuers": 1,
+        "negative_issuers": 21
+      },
+      "validation": {
+        "positive_windows": 4,
+        "negative_windows": 139,
+        "positive_issuers": 1,
+        "negative_issuers": 16
+      },
+      "calibration": {
+        "positive_windows": 9,
+        "negative_windows": 149,
+        "positive_issuers": 2,
+        "negative_issuers": 16
+      },
+      "test": {
+        "positive_windows": 6,
+        "negative_windows": 1,
+        "positive_issuers": 2,
+        "negative_issuers": 1
+      }
+    },
+    "C": {
+      "train": {
+        "positive_windows": 0,
+        "negative_windows": 4,
+        "positive_issuers": 0,
+        "negative_issuers": 1
+      },
+      "validation": {
+        "positive_windows": 0,
+        "negative_windows": 8,
+        "positive_issuers": 0,
+        "negative_issuers": 1
+      },
+      "calibration": {
+        "positive_windows": 5,
+        "negative_windows": 10,
+        "positive_issuers": 1,
+        "negative_issuers": 1
+      },
+      "test": {
+        "positive_windows": 3,
+        "negative_windows": 0,
+        "positive_issuers": 1,
+        "negative_issuers": 0
+      }
+    }
+  },
+  "global_feature_candidates": {
+    "A": {
+      "positive_windows": 18,
+      "negative_windows": 61,
+      "positive_issuers": 4,
+      "negative_issuers": 3,
+      "lower_bound_missing_positive_issuers_four_disjoint_stages": 8,
+      "missing_certified_negative_issuers_four_disjoint_stages": 12
+    },
+    "B": {
+      "positive_windows": 44,
+      "negative_windows": 951,
+      "positive_issuers": 11,
+      "negative_issuers": 35,
+      "lower_bound_missing_positive_issuers_four_disjoint_stages": 1,
+      "missing_certified_negative_issuers_four_disjoint_stages": 12
+    },
+    "C": {
+      "positive_windows": 18,
+      "negative_windows": 61,
+      "positive_issuers": 4,
+      "negative_issuers": 3,
+      "lower_bound_missing_positive_issuers_four_disjoint_stages": 8,
+      "missing_certified_negative_issuers_four_disjoint_stages": 12
+    }
+  }
+}

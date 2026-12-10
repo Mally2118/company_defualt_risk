@@ -129,25 +129,27 @@ export function predict(model, features = {}, asOf = null) {
   if (model.require_both_groups &&
       new Set(observed.map((p) => p.name.startsWith("market_"))).size < 2)
     return { pd: null, factors: [], reason: "Для MARS-C нужны финансовые и рыночные признаки" };
-  const x = data.map((p) => {
-    const value = Number.isFinite(features[p.name])
-      ? features[p.name]
-      : p.median;
-    return (Math.max(p.low, Math.min(value, p.high)) - p.median) / p.scale;
+  const preprocessing = data.map((p) => {
+    const observed = Number.isFinite(features[p.name]);
+    const raw = observed ? features[p.name] : null;
+    const input = observed ? raw : p.median;
+    const clipped = Math.max(p.low, Math.min(input, p.high));
+    return { ...p, raw, input, clipped, normalized: (clipped - p.median) / p.scale, missing: Number(!observed) };
   });
-  x.push(...data.map((p) => (Number.isFinite(features[p.name]) ? 0 : 1)));
+  const x = [...preprocessing.map(p => p.normalized), ...preprocessing.map(p => p.missing)];
   const factors = model.terms.map((term, i) => {
-    const basis = term.reduce(
-      (prod, [j, k, s]) => prod * Math.max(0, s * (x[j] - k)),
-      1,
-    );
+    const hinges = term.map(([column, knot, direction]) => ({
+      column, knot, direction, value: x[column],
+      result: Math.max(0, direction * (x[column] - knot)),
+    }));
+    const basis = hinges.reduce((product, hinge) => product * hinge.result, 1);
     const names = term.map(
       ([j]) =>
         (j >= data.length ? "Пропуск · " : "") + data[j % data.length].name,
     );
     return {
       name: names.join(" × "),
-      basis, coefficient:model.coefficients[i], term, transformed:x,
+      index: i + 1, hinges, basis, coefficient:model.coefficients[i], term, transformed:x,
       rawContribution: basis * model.coefficients[i],
       contribution: basis * model.coefficients[i] * model.calibration[0],
     };
@@ -158,6 +160,8 @@ export function predict(model, features = {}, asOf = null) {
   return {
     logit,
     rawLogit,
+    preprocessing,
+    transformed: x,
     pd: 1 / (1 + Math.exp(-logit)),
     factors: factors.sort(
       (a, b) => Math.abs(b.contribution) - Math.abs(a.contribution),

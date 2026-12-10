@@ -1,3 +1,4 @@
+import { MarsForecastExplanation } from "./mars-explanation";
 import {IssuerConclusion} from "./study";
 import {RiskHistory} from "./riskHistory.jsx";
 import {Dataset,issuerGroup} from "./dataset";
@@ -506,6 +507,23 @@ export function Bonds({ db, isin }) {
     </Panel>
   );
 }
+function IssuerMarsForecast({ db, id }) {
+  const forecasts = db.proxyHistory(id).filter(row => Number.isFinite(row.pd));
+  const [selectedDate, setSelectedDate] = useState("");
+  const row = forecasts.find(record => record.date === selectedDate) || forecasts.at(-1);
+  if (!row) return "Для данной компании нет доступного исторического прогноза MARS";
+  return <div className="issuer-mars-forecast">
+    <label>Дата прогноза{" "}
+      <select value={row.date} onChange={event => setSelectedDate(event.target.value)}>
+        {[...forecasts].reverse().map(record =>
+          <option value={record.date} key={record.date}>{date(record.date)}</option>)}
+      </select>
+    </label>
+    <strong>{fmt(row.pd * 100, 3)}%</strong>
+    <MarsForecastExplanation key={row.date} db={db} row={row} featureName={featureName} />
+  </div>;
+}
+
 export function Issuer({ db, id }) {
   const [reportIndex, setReportIndex] = useState(0);
   const i = db.byId.get(id);
@@ -556,16 +574,7 @@ export function Issuer({ db, id }) {
               : "Нет данных"}
           </dd>
           <dt>Режим «Д» · историческая оценка 6М</dt>
-          <dd>
-            {db.proxy(id) ? (
-              <>
-                {fmt(db.proxy(id).pd * 100, 2)}% на {date(db.proxy(id).date)}{" "}
-                <Passport db={db} row={db.proxy(id)} />
-              </>
-            ) : (
-              "Нет оценки"
-            )}
-          </dd>
+          <dd><IssuerMarsForecast key={id} db={db} id={id} /></dd>
           <dt>Публичная доступность источника</dt>
           <dd>{date(latest?.published)}</dd>
         </dl>

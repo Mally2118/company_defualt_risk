@@ -14,7 +14,7 @@ export const texNum = (v) =>
     : "\\text{н/д}";
 
 const MathLine = React.lazy(() => import("./math-line"));
-function Equation({ text }) {
+export function Equation({ text }) {
   return (
     <React.Suspense
       fallback={<div className="formula-math">Загрузка формулы…</div>}
@@ -37,6 +37,7 @@ export function Formula({
   children,
   overview,
   sourceSummary,
+  calculation,
 }) {
   const panel = useRef(null),
     trigger = useRef(null),
@@ -77,7 +78,7 @@ export function Formula({
           >
             <div className="formula-card relative">
               <header>
-                <h2>{overview?"Почему такая оценка?":title}</h2>
+                <h2>{overview && !calculation ? "Почему такая оценка?" : title}</h2>
                 <button
                   type="button"
                   aria-label="Закрыть формулу"
@@ -89,6 +90,7 @@ export function Formula({
               {overview}
               <TechnicalDetails collapsed={!!overview}>
               {overview&&<h3>{title}</h3>}
+              {calculation ?? <>
               <Equation text={tex} />
               {variables.length > 0 && (
                 <dl>
@@ -109,6 +111,7 @@ export function Formula({
               </p>
               <p>{meaning}</p>
               <Source url={source}>Исходные данные</Source>
+              </>}
               {children}
               </TechnicalDetails>
               {sourceSummary}
@@ -117,7 +120,7 @@ export function Formula({
                 onClick={async () => {
                   try {
                     await navigator.clipboard.writeText(
-                      [tex, substitution, panel.current?.textContent].filter(Boolean).join("\n"),
+                      [tex, substitution, ...Array.from(panel.current.querySelectorAll("annotation"), node => node.textContent), panel.current?.textContent].filter(Boolean).join("\n"),
                     );
                     setNotice("Формула скопирована");
                   } catch {
@@ -264,6 +267,7 @@ export function MarsFormula({
   triggerLabel,
   overview,
   sourceSummary,
+  calculation,
 }) {
   return (
     <Formula
@@ -272,6 +276,7 @@ export function MarsFormula({
       triggerLabel={triggerLabel}
       overview={overview}
       sourceSummary={sourceSummary}
+      calculation={calculation}
       tex={
         "\\begin{aligned} f(x)&=\\beta_0+\\sum_m\\beta_m B_m(x)\\\\ B_m(x)&=\\prod_j\\max(0,s_j(z_j-k_j))\\\\ g(x)&=a f(x)+b\\\\ p&=(1+e^{-g(x)})^{-1}\\end{aligned}"
       }
@@ -314,7 +319,7 @@ export function MarsFormula({
       }
       meaning="Вероятность относится к указанному исходу и срезу. Медианы, границы отсечения и масштабы рассчитаны на обучающей выборке. Калибровка выполнена на отдельном временном отрезке."
     >
-      {prediction?.pd != null && <p>f(x) = {model.intercept} + {prediction.factors.map(f=>`(${f.rawContribution})`).join(" + ")} = {prediction.rawLogit}. P = 1 / (1 + exp(−{prediction.logit})) = {prediction.pd}.</p>}
+      {!calculation && prediction?.pd != null && <p>f(x) = {model.intercept} + {prediction.factors.map(f=>`(${f.rawContribution})`).join(" + ")} = {prediction.rawLogit}. P = 1 / (1 + exp(−{prediction.logit})) = {prediction.pd}.</p>}
       {children}
     </Formula>
   );

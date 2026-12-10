@@ -127,7 +127,8 @@ function prepared(m: Market, e: Evidence, r: Research) {
       arr[i].change = arr[i].pd - arr[i - 1].pd;
   }
   const latest = (id: string) => points.get(id + "/confirmed")?.at(-1) || null;
-  const proxy = (id: string) => points.get(id + "/board")?.at(-1) || null;
+  const proxyHistory = (id: string) => points.get(id + "/board") || [];
+  const proxy = (id: string) => proxyHistory(id).at(-1) || null;
   const bands: [string, number][] = [
     ["До 2%", 0],
     ["От 2 до 10%", 0],
@@ -152,6 +153,7 @@ function prepared(m: Market, e: Evidence, r: Research) {
     eventLabel,
     latest,
     proxy,
+    proxyHistory,
     bands,
     defaultIds,
   };
